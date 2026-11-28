@@ -409,6 +409,26 @@
     }
   },
   "error": {
-    "USER_NOT_FOUND": "Akun Anda belum terdaftar. Silakan mendaftar terlebih dahulu."
+    "USER_NOT_FOUND": "Akun Anda belum terdaftar. Silakan mendaftar terlebih dahulu.",
+    "INVALID_REQUEST": "Permintaan tidak valid atau data tidak ditemukan.",
+    "ALREADY_VERIFIED": "Akun ini sudah diverifikasi sebelumnya. Silakan langsung login.",
+    "TOKEN_EXPIRED": "Tautan atau sesi token sudah kedaluwarsa. Silakan minta tautan baru atau login ulang.",
+    "TOKEN_REVOKED": "Sesi token sudah dicabut. Silakan login kembali.",
+    "TOKEN_ROTATED": "Token telah diperbarui. Silakan gunakan sesi terbaru atau login kembali.",
+    "INVALID_TOKEN": "Tautan atau token tidak valid atau salah.",
+    "INVALID_TOKEN_FORMAT": "Format token tidak valid.",
+    "SECURITY_ALERT": "Peringatan keamanan terdeteksi. Semua sesi telah dicabut demi keamanan.",
+    "ACCOUNT_INACTIVE": "Akun Anda ditangguhkan atau dinonaktifkan.",
+    "CANNOT_REVOKE_CURRENT_SESSION": "Gunakan tombol Logout untuk mengakhiri sesi yang sedang aktif saat ini.",
+    "SESSION_NOT_FOUND": "Sesi tidak ditemukan atau bukan milik Anda.",
+    "SESSION_ALREADY_INACTIVE": "Sesi ini sudah tidak aktif atau telah di-logout sebelumnya.",
+    "EMAIL_EXISTS": "Email sudah terdaftar. Silakan langsung login.",
+    "AUTH_FAILED": "Gagal mengautentikasi akun. Silakan coba lagi.",
+    "INVALID_CREDENTIALS": "Kata sandi atau kredensial yang dimasukkan tidak cocok.",
+    "BAD_REQUEST": "Permintaan tidak valid. Pastikan data yang dimasukkan sudah benar.",
+    "FORBIDDEN": "Akses ditolak. Autentikasi diperlukan.",
+    "UNAUTHORIZED": "Sesi tidak valid atau telah berakhir. Silakan login kembali.",
+    "INTERNAL_SERVER_ERROR": "Terjadi kesalahan pada server. Silakan coba beberapa saat lagi.",
+    "ILLEGAL_ARGUMENT": "Nilai atau data yang dimasukkan tidak valid."
   }
 }

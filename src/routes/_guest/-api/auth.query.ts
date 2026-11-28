@@ -64,14 +64,16 @@ export function useGoogleLoginMutation() {
 }
 
 export function useRegisterMutation() {
+  const { t } = useTranslation();
   return useMutation({
     mutationFn: (credentials: RegisterRequest) => api.register(credentials),
     onSuccess: () => toast.success("Register success"),
-    onError: () => toast.error("Register failed"),
+    onError: (err) => toast.error(t(errorMappingMessage(err))),
   });
 }
 
 export function useGoogleRegisterMutation() {
+  const { t } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -84,11 +86,12 @@ export function useGoogleRegisterMutation() {
       if (data?.user)
         queryClient.setQueryData(["userProfile"], { data: data.user });
     },
-    onError: () => toast.error("Register failed"),
+    onError: (err) => toast.error(t(errorMappingMessage(err))),
   });
 }
 
 export function useLogoutMutation() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const router = useRouter();
 
@@ -100,24 +103,26 @@ export function useLogoutMutation() {
       router.navigate({ to: "/login", replace: true });
       toast.success("Logout success");
     },
-    onError: () => {
+    onError: (err) => {
       authStore.clear();
       queryClient.clear();
       router.navigate({ to: "/login", replace: true });
-      toast.error("Logout failed");
+      toast.error(t(errorMappingMessage(err)));
     },
   });
 }
 
 export function useResendVerifyEmailMutation() {
+  const { t } = useTranslation();
   return useMutation({
     mutationFn: (email: string) => api.resendVerifyEmail(email),
     onSuccess: () => toast.success("Verification email resent successfully"),
-    onError: () => toast.error("Failed to resend verification email"),
+    onError: (err) => toast.error(t(errorMappingMessage(err))),
   });
 }
 
 export function useVerifyEmailMutation() {
+  const { t } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -136,7 +141,7 @@ export function useVerifyEmailMutation() {
       if (data?.user)
         queryClient.setQueryData(["userProfile"], { data: data.user });
     },
-    onError: ({ message }) => toast.error(message || "Failed to verify email"),
+    onError: (err) => toast.error(t(errorMappingMessage(err))),
   });
 }
 
@@ -149,6 +154,7 @@ export function useForgotPasswordMutation() {
 }
 
 export function useResetPasswordMutation() {
+  const { t } = useTranslation();
   const router = useRouter();
   return useMutation({
     mutationFn: ({
@@ -162,25 +168,16 @@ export function useResetPasswordMutation() {
       toast.success("Kata sandi berhasil diperbarui. Silakan login.");
       router.navigate({ to: "/login", replace: true });
     },
-    onError: (error: any) =>
-      toast.error(
-        error?.message ||
-          "Gagal mereset kata sandi. Tautan mungkin kedaluwarsa.",
-      ),
+    onError: (err) => toast.error(t(errorMappingMessage(err))),
   });
 }
 
 export function useChangePasswordMutation() {
+  const { t } = useTranslation();
   return useMutation({
     mutationFn: (data: ChangePasswordRequest) => api.changePassword(data),
     onSuccess: (response: any) =>
       toast.success(response?.message || "Kata sandi berhasil diperbarui"),
-    onError: (error: any) => {
-      toast.error(
-        error?.message ||
-          error?.response?.data?.message ||
-          "Gagal mengubah kata sandi",
-      );
-    },
+    onError: (err) => toast.error(t(errorMappingMessage(err))),
   });
 }

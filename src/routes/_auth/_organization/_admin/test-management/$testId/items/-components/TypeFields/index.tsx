@@ -3,6 +3,7 @@ import type { ItemType } from "../../../../-api/test-definitions.type";
 import LikertField from "./LikertField";
 import SingleChoice from "./SingleChoice";
 import TextInput from "./TextInput";
+import YesNoField from "./YesNoField";
 import Label from "../../../../../../../../../components/ui/Label";
 import Select from "../../../../../../../../../components/ui/Select";
 
@@ -15,9 +16,9 @@ const TYPE_OPTIONS: { value: ItemType; label: string; supported: boolean }[] = [
     label: "Pilihan paksa (forced choice)",
     supported: true,
   },
+  { value: "YES_NO", label: "Ya / Tidak (YES_NO)", supported: true },
   { value: "MULTI_CHOICE", label: "Pilihan ganda (segera)", supported: false },
   { value: "TRUE_FALSE", label: "Benar/salah (segera)", supported: false },
-  { value: "YES_NO", label: "Ya/tidak (segera)", supported: false },
   {
     value: "MOST_LEAST",
     label: "Paling / paling tidak (segera)",
@@ -32,16 +33,24 @@ export type SupportedType =
   | "SINGLE_CHOICE"
   | "LIKERT"
   | "TEXT_INPUT"
-  | "FORCED_CHOICE";
+  | "FORCED_CHOICE"
+  | "YES_NO";
 
 export const MAX_CHOICE_OPTIONS = 8;
 export const MAX_LIKERT_OPTIONS = 10;
 
 export interface DraftOption {
+  key?: string;
   label: string;
   imageUrl: string;
   points: string;
   scaleId?: string;
+  scorings?: Array<{
+    scaleId?: string;
+    scaleCode?: string;
+    points: number;
+    genderFilter?: "MALE" | "FEMALE" | null;
+  }>;
 }
 
 export type NormalizeMode = "NONE" | "TRIM_LEADING_ZEROS" | "LOWERCASE";
@@ -135,13 +144,15 @@ function TypeFields(props: {
   };
 
   const modeLabel =
-    type === "FORCED_CHOICE"
-      ? "Skala per opsi"
-      : type === "LIKERT"
-        ? "Aturan skor (poin)"
-        : isAbility
-          ? "Kunci jawaban"
-          : "Aturan skor (poin)";
+    type === "YES_NO"
+      ? "Multi-skala per opsi"
+      : type === "FORCED_CHOICE"
+        ? "Skala per opsi"
+        : type === "LIKERT"
+          ? "Aturan skor (poin)"
+          : isAbility
+            ? "Kunci jawaban"
+            : "Aturan skor (poin)";
 
   return (
     <>
@@ -201,6 +212,12 @@ function TypeFields(props: {
               addOption={addOption}
               removeOption={removeOption}
               updateOption={updateOption}
+            />
+          ) : type === "YES_NO" ? (
+            <YesNoField
+              options={options}
+              updateOption={updateOption}
+              scales={scales}
             />
           ) : (
             <SingleChoice

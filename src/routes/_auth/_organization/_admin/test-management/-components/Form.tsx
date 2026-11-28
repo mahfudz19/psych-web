@@ -9,12 +9,14 @@ import TabContent from "../../../../../../components/ui/Tabs/TabContent";
 
 import type {
   ItemOrderPolicy,
+  MinimumEducation,
   PausePolicy,
   ResultAccessLevel,
   ResultViewType,
   ScoringMode,
   TestCategory,
   TestDefinition,
+  TestDefinitionCreatePayload,
   TestPurpose,
   TestStatus,
 } from "../-api/test-definitions.type";
@@ -24,6 +26,7 @@ import {
 } from "../-api/test-definitions.query";
 import Textarea from "../../../../../../components/ui/Textarea";
 import Checkbox from "../../../../../../components/ui/Checkbox";
+import toast from "../../../../../../components/ui/Toast";
 
 interface Props {
   testDefinition?: TestDefinition;
@@ -41,43 +44,116 @@ function TestDefinitionForm({
 
   const createMutation = useCreateTestDefinition();
   const updateMutation = useUpdateTestDefinition();
-  const isLoading = false;
+  const isLoading = createMutation.isPending || updateMutation.isPending;
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
 
-    const payload = {
-      code: formData.get("code") as string,
-      name: formData.get("name") as string,
-      shortName: formData.get("shortName") as string,
-      category: formData.get("category") as TestCategory,
-      description: formData.get("description") as string,
-      instructions: formData.get("instructions") as string,
-      purposes: formData.getAll("purposes") as TestPurpose[],
-      version: formData.get("version") as string,
-      status: formData.get("status") as TestStatus,
-      scoringMode: formData.get("scoringMode") as ScoringMode,
-      scorerKey: formData.get("scorerKey") as string,
-      resultViewType: formData.get("resultViewType") as ResultViewType,
-      totalItems: Number(formData.get("totalItems") || 0),
-      estimatedMinutes: Number(formData.get("estimatedMinutes") || 0),
-      pausePolicy: formData.get("pausePolicy") as PausePolicy,
-      disconnectGraceSeconds: Number(
-        formData.get("disconnectGraceSeconds") || 120,
-      ),
-      itemOrderPolicy: formData.get("itemOrderPolicy") as ItemOrderPolicy,
-      language: formData.get("language") as string,
-      requiredFeature: formData.get("requiredFeature") as string,
-      resultAccessLevel: formData.get("resultAccessLevel") as ResultAccessLevel,
+    const code = (formData.get("code") as string)?.trim();
+    const name = (formData.get("name") as string)?.trim();
+    const shortName = (formData.get("shortName") as string)?.trim();
+    const category = formData.get("category") as TestCategory;
+    const version = (formData.get("version") as string)?.trim();
+    const status = (formData.get("status") as TestStatus) || "DRAFT";
+    const description = (formData.get("description") as string)?.trim();
+    const instructions = (formData.get("instructions") as string)?.trim();
+    const purposes = formData.getAll("purposes") as TestPurpose[];
+    const language = (formData.get("language") as string)?.trim() || "id";
+    const minEducation =
+      (formData.get("minEducation") as MinimumEducation) || null;
+    const ageMin = formData.get("targetAgeMin")
+      ? Number(formData.get("targetAgeMin"))
+      : null;
+    const ageMax = formData.get("targetAgeMax")
+      ? Number(formData.get("targetAgeMax"))
+      : null;
+    const tags = ((formData.get("tags") as string) || "")
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
+
+    const totalItems = Number(formData.get("totalItems") || 0);
+    const totalDurationSeconds = formData.get("totalDurationSeconds")
+      ? Number(formData.get("totalDurationSeconds"))
+      : null;
+    const estimatedMinutes = Number(formData.get("estimatedMinutes") || 0);
+    const disconnectGraceSeconds = Number(
+      formData.get("disconnectGraceSeconds") || 120,
+    );
+    const pausePolicy = formData.get("pausePolicy") as PausePolicy;
+    const itemOrderPolicy = formData.get("itemOrderPolicy") as ItemOrderPolicy;
+
+    let config: Record<string, any> = {};
+    const configRaw = ((formData.get("config") as string) || "").trim();
+    if (configRaw) {
+      try {
+        config = JSON.parse(configRaw);
+      } catch {
+        toast.error("Format JSON pada Konfigurasi Tambahan tidak valid");
+        return;
+      }
+    }
+
+    const scoringMode = formData.get("scoringMode") as ScoringMode;
+    const scorerKey = (formData.get("scorerKey") as string)?.trim();
+    const resultViewType = formData.get("resultViewType") as ResultViewType;
+    const resultAccessLevel = formData.get(
+      "resultAccessLevel",
+    ) as ResultAccessLevel;
+    const requiredFeature = (formData.get("requiredFeature") as string)?.trim();
+
+    let scoringConfig: Record<string, any> = {};
+    const scoringConfigRaw = (
+      (formData.get("scoringConfig") as string) || ""
+    ).trim();
+    if (scoringConfigRaw) {
+      try {
+        scoringConfig = JSON.parse(scoringConfigRaw);
+      } catch {
+        toast.error("Format JSON pada Scoring Config tidak valid");
+        return;
+      }
+    }
+
+    const payload: TestDefinitionCreatePayload = {
+      code,
+      name,
+      shortName,
+      category,
+      description,
+      instructions,
+      purposes,
+      version,
+      status,
+      language,
+      minEducation,
+      targetAge: { min: ageMin, max: ageMax },
+      tags,
+      totalItems,
+      totalDurationSeconds,
+      estimatedMinutes,
+      disconnectGraceSeconds,
+      pausePolicy,
+      itemOrderPolicy,
+      config,
+      scoringMode,
+      scorerKey,
+      scoringConfig,
+      resultViewType,
+      resultAccessLevel,
+      requiredFeature,
     };
 
-    if (isEdit && testDefinition?.id)
+    if (isEdit && testDefinition?.id) {
+      const { code: _c, ...updatePayload } = payload;
       updateMutation.mutate(
-        { id: testDefinition?.id, payload },
+        { id: testDefinition.id, payload: updatePayload },
         { onSuccess: onSuccessCallback },
       );
-    else createMutation.mutate(payload, { onSuccess: onSuccessCallback });
+    } else {
+      createMutation.mutate(payload, { onSuccess: onSuccessCallback });
+    }
   };
 
   const purposes = testDefinition?.purposes || ["SELF_DISCOVERY"];
@@ -272,16 +348,113 @@ function TestDefinitionForm({
             </Label>
             <div className="flex items-center gap-4">
               <Checkbox
+                name="purposes"
                 sizes="lg"
                 value="SELF_DISCOVERY"
                 defaultChecked={purposes.includes("SELF_DISCOVERY")}
                 label="Self Discovery"
               />
               <Checkbox
+                name="purposes"
                 sizes="lg"
                 value="RECRUITMENT"
                 defaultChecked={purposes.includes("RECRUITMENT")}
                 label="Recruitment"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <Label
+                htmlFor="language"
+                tooltip="Bahasa yang digunakan dalam soal dan instruksi tes. Default: id"
+              >
+                Bahasa
+              </Label>
+              <Input
+                id="language"
+                name="language"
+                type="text"
+                defaultValue={testDefinition?.language || "id"}
+                placeholder="Contoh: id, en"
+                className="w-full"
+              />
+            </div>
+            <div>
+              <Label
+                htmlFor="minEducation"
+                tooltip="Syarat tingkat pendidikan minimal bagi peserta untuk tes ini."
+              >
+                Pendidikan Minimal
+              </Label>
+              <Select
+                id="minEducation"
+                name="minEducation"
+                defaultValue={testDefinition?.minEducation || ""}
+                className="w-full"
+              >
+                <option value="">-- Tanpa Syarat Minimum --</option>
+                <option value="SD">SD</option>
+                <option value="SMP">SMP</option>
+                <option value="SMA">SMA</option>
+                <option value="D3">D3</option>
+                <option value="S1">S1</option>
+                <option value="S2">S2</option>
+                <option value="S3">S3</option>
+              </Select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <Label
+                htmlFor="targetAgeMin"
+                tooltip="Batas usia minimal peserta (kosongkan jika tidak ada batas)."
+              >
+                Target Usia Min
+              </Label>
+              <Input
+                id="targetAgeMin"
+                name="targetAgeMin"
+                type="number"
+                min="0"
+                defaultValue={testDefinition?.targetAge?.min ?? ""}
+                placeholder="Contoh: 16"
+                className="w-full"
+              />
+            </div>
+            <div>
+              <Label
+                htmlFor="targetAgeMax"
+                tooltip="Batas usia maksimal peserta (kosongkan jika tidak ada batas)."
+              >
+                Target Usia Max
+              </Label>
+              <Input
+                id="targetAgeMax"
+                name="targetAgeMax"
+                type="number"
+                min="0"
+                defaultValue={testDefinition?.targetAge?.max ?? ""}
+                placeholder="Contoh: 65"
+                className="w-full"
+              />
+            </div>
+            <div>
+              <Label
+                htmlFor="tags"
+                tooltip="Label pencarian/filter, pisahkan dengan koma. Contoh: klinis, mmpi, kepribadian"
+              >
+                Tags (Pisahkan koma)
+              </Label>
+              <Input
+                id="tags"
+                name="tags"
+                type="text"
+                defaultValue={testDefinition?.tags?.join(", ") ?? ""}
+                placeholder="klinis, kepribadian, mmpi"
+                className="w-full"
               />
             </div>
           </div>
@@ -295,6 +468,42 @@ function TestDefinitionForm({
           className="space-y-4 h-[calc(100dvh-333px)]"
         >
           <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <Label
+                  htmlFor="totalItems"
+                  tooltip="Jumlah total butir soal pada alat tes ini."
+                >
+                  Total Soal
+                </Label>
+                <Input
+                  id="totalItems"
+                  name="totalItems"
+                  type="number"
+                  min="0"
+                  defaultValue={testDefinition?.totalItems || 0}
+                  className="w-full"
+                />
+              </div>
+              <div>
+                <Label
+                  htmlFor="totalDurationSeconds"
+                  tooltip="Batas waktu total seluruh tes dalam detik (kosongkan jika tanpa batas waktu atau diatur per subtes)."
+                >
+                  Batas Waktu Total (Detik)
+                </Label>
+                <Input
+                  id="totalDurationSeconds"
+                  name="totalDurationSeconds"
+                  type="number"
+                  min="0"
+                  defaultValue={testDefinition?.totalDurationSeconds ?? ""}
+                  placeholder="Contoh: 3600 (1 jam)"
+                  className="w-full"
+                />
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <Label
@@ -368,6 +577,28 @@ function TestDefinitionForm({
                   <option value="RANDOMIZED">Acak (RANDOMIZED)</option>
                 </Select>
               </div>
+            </div>
+
+            <div>
+              <Label
+                htmlFor="config"
+                tooltip="Konfigurasi JSON opsional untuk alat tes ini (misal: requireGender, allowUnanswered, maxUnanswered)."
+              >
+                Konfigurasi Tambahan (JSON)
+              </Label>
+              <Textarea
+                id="config"
+                name="config"
+                defaultValue={
+                  testDefinition?.config &&
+                  Object.keys(testDefinition.config).length > 0
+                    ? JSON.stringify(testDefinition.config, null, 2)
+                    : ""
+                }
+                rows={4}
+                placeholder={'{\n  "requireGender": true,\n  "allowUnanswered": true,\n  "maxUnanswered": 29\n}'}
+                className="w-full font-mono text-xs"
+              />
             </div>
           </>
         </TabContent>
@@ -476,6 +707,28 @@ function TestDefinitionForm({
                   className="w-full"
                 />
               </div>
+            </div>
+
+            <div>
+              <Label
+                htmlFor="scoringConfig"
+                tooltip="Konfigurasi JSON untuk engine scoring (misal: aturan K-Correction MMPI, norma gender, rumus konversi)."
+              >
+                Scoring Config (JSON)
+              </Label>
+              <Textarea
+                id="scoringConfig"
+                name="scoringConfig"
+                defaultValue={
+                  testDefinition?.scoringConfig &&
+                  Object.keys(testDefinition.scoringConfig).length > 0
+                    ? JSON.stringify(testDefinition.scoringConfig, null, 2)
+                    : ""
+                }
+                rows={8}
+                placeholder={'{\n  "method": "BINARY_MULTI_SCALE",\n  "totalItems": 566,\n  "genderDependent": true\n}'}
+                className="w-full font-mono text-xs"
+              />
             </div>
           </>
         </TabContent>

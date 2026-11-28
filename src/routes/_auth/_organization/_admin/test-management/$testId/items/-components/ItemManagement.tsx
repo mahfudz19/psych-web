@@ -75,7 +75,6 @@ function evaluateItem(item: TestItem, isAbility: boolean) {
       ? null
       : "Jawaban yang diterima belum diisi";
   }
-  if (item.options.some((o) => !o.scoring)) return "Ada opsi tanpa aturan skor";
   if (item.type === "LIKERT" && !item.scaleId) return "Skala belum dipilih";
   if (item.type === "FORCED_CHOICE") {
     const hasMissingScale = item.options.some((o) => {
@@ -84,6 +83,14 @@ function evaluateItem(item: TestItem, isAbility: boolean) {
     });
     if (hasMissingScale) return "Ada opsi tanpa skala";
   }
+  if (item.type === "YES_NO") {
+    const totalScorings = item.options.reduce(
+      (acc, o) => acc + (o.scorings?.length ?? 0),
+      0,
+    );
+    return totalScorings > 0 ? null : "Belum ada skala yang dipilih untuk opsi";
+  }
+  if (item.options.some((o) => !o.scoring)) return "Ada opsi tanpa aturan skor";
   return null;
 }
 
@@ -163,20 +170,32 @@ const SkalaCell = (props: { row: TestItem; scales: TestScale[] }) => {
     const scale = scaleById.get(row.scaleId);
     return <span className="font-mono text-xs">{scale ? scale.code : "-"}</span>;
   }
-  // FORCED_CHOICE atau opsi dengan scoring skala spesifik
-  const optScales = Array.from(
-    new Set(
-      row.options
-        .map((o) => {
-          const scoring = o.scoring as Record<string, unknown> | null;
-          return (
-            (scoring?.scaleCode as string | undefined) ||
-            (scoring?.scaleId ? scaleById.get(scoring.scaleId as string)?.code : undefined)
-          );
-        })
-        .filter(Boolean),
-    ),
-  );
+  // FORCED_CHOICE atau opsi dengan scoring skala spesifik / YES_NO scorings[]
+  const scaleCodes: string[] = [];
+  row.options.forEach((o) => {
+    if (Array.isArray(o.scorings)) {
+      o.scorings.forEach((s) => {
+        const code =
+          s.scaleCode || (s.scaleId ? scaleById.get(s.scaleId)?.code : undefined);
+        if (code) {
+          const suffix =
+            s.genderFilter === "MALE"
+              ? " (L)"
+              : s.genderFilter === "FEMALE"
+                ? " (P)"
+                : "";
+          scaleCodes.push(`${code}${suffix}`);
+        }
+      });
+    }
+    const scoring = o.scoring as Record<string, unknown> | null;
+    const code =
+      (scoring?.scaleCode as string | undefined) ||
+      (scoring?.scaleId ? scaleById.get(scoring.scaleId as string)?.code : undefined);
+    if (code) scaleCodes.push(code);
+  });
+
+  const optScales = Array.from(new Set(scaleCodes));
   if (optScales.length > 0) {
     return <span className="font-mono text-xs">{optScales.join(" / ")}</span>;
   }

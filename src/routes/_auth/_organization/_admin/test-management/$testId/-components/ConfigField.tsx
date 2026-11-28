@@ -11,13 +11,18 @@ import type {
 } from "./SectionForm";
 
 const cleanConfig = (cfg: SectionConfig): SectionConfig => {
-  const result: SectionConfig = {};
-  for (const [key, val] of Object.entries(cfg)) {
-    if (val !== undefined && val !== "") {
-      result[key] = val;
+  const result: Partial<SectionConfig> = {};
+
+  for (const [key, val] of Object.entries(cfg) as [
+    keyof SectionConfig,
+    SectionConfig[keyof SectionConfig],
+  ][]) {
+    if (val !== undefined && (val as unknown) !== "") {
+      (result[key] as SectionConfig[keyof SectionConfig]) = val;
     }
   }
-  return result;
+
+  return result as SectionConfig;
 };
 
 const CHOICE_TYPES = new Set([
@@ -53,9 +58,14 @@ const ConfigField = ({ section }: { section?: SectionFormInitial }) => {
   ) => {
     setConfig((prev) => {
       const next = { ...prev, [key]: value };
-      // Jika inputType diubah dari NUMBER ke TEXT/kosong, hapus allowDecimals
       if (key === "inputType" && value !== "NUMBER") {
         delete next.allowDecimals;
+      }
+      if (key === "requireAllAnswered" && value === true) {
+        delete next.allowUnanswered;
+      }
+      if (key === "allowUnanswered" && value === true) {
+        delete next.requireAllAnswered;
       }
       return next;
     });
@@ -190,11 +200,27 @@ const ConfigField = ({ section }: { section?: SectionFormInitial }) => {
             />
 
             <Checkbox
+              checked={Boolean(config.allowUnanswered ?? false)}
+              onChange={(e) =>
+                updateKey("allowUnanswered", e.target.checked || undefined)
+              }
+              label="Izinkan soal tidak dijawab (allowUnanswered)"
+            />
+
+            <Checkbox
               checked={Boolean(config.allowReview ?? false)}
               onChange={(e) =>
                 updateKey("allowReview", e.target.checked || undefined)
               }
               label="Izinkan review jawaban (allowReview)"
+            />
+
+            <Checkbox
+              checked={Boolean(config.requireGender ?? false)}
+              onChange={(e) =>
+                updateKey("requireGender", e.target.checked || undefined)
+              }
+              label="Wajib isi jenis kelamin (requireGender)"
             />
 
             <Checkbox
@@ -204,19 +230,6 @@ const ConfigField = ({ section }: { section?: SectionFormInitial }) => {
               }
               label="Soal mengandung gambar (containsImages)"
             />
-
-            {isChoice && (
-              <Checkbox
-                checked={Boolean(config.sharedOptionsByGroup ?? false)}
-                onChange={(e) =>
-                  updateKey(
-                    "sharedOptionsByGroup",
-                    e.target.checked || undefined,
-                  )
-                }
-                label="Opsi bersama per grup (sharedOptionsByGroup)"
-              />
-            )}
           </div>
         </div>
       )}

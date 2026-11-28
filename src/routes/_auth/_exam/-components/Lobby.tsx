@@ -157,7 +157,11 @@ const SectionList = ({ attempt, nextSection, resuming }: SectionListProps) => {
                   {isCurrent && (
                     <span className="flex items-center gap-1 rounded-full bg-primary-main/10 px-2 py-0.5 text-[10px] font-bold text-primary-main">
                       <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary-main" />
-                      {isStimulusInProgress ? "Hafalan" : isInProgress ? "Berjalan" : "Berikutnya"}
+                      {isStimulusInProgress
+                        ? "Hafalan"
+                        : isInProgress
+                          ? "Berjalan"
+                          : "Berikutnya"}
                     </span>
                   )}
                 </div>
@@ -226,7 +230,7 @@ const NextSection = (props: { testId: string; sectionId: string }) => {
             <BookOpen size={16} />
             Petunjuk Pengerjaan
           </h3>
-          <p className="text-sm leading-relaxed text-text-primary">
+          <p className="whitespace-pre-line text-sm leading-relaxed text-text-primary">
             {section.instructions}
           </p>
         </div>
@@ -244,12 +248,23 @@ const NextSection = (props: { testId: string; sectionId: string }) => {
 
             {section.examples.map((ex, idx: number) => {
               const questionText = ex.content?.text;
-              const questionImages = ex.content?.images;
+              const singleQuestionImg =
+                ex.content?.imageUrl ?? ex.content?.imgUrl;
+              const questionImages = [
+                ...(singleQuestionImg
+                  ? [{ label: "", url: singleQuestionImg }]
+                  : []),
+                ...(ex.content?.images ?? []),
+              ].filter((img) => Boolean(img.url));
+
               const hasOptions =
                 Array.isArray(ex.options) && ex.options.length > 0;
+              const hasImageOptions =
+                hasOptions &&
+                ex.options!.some((o) => Boolean(o.imageUrl ?? o.imgUrl));
 
               const formattedAnswer = Array.isArray(ex.answer)
-                ? ex.answer?.join(", ")
+                ? ex.answer.join(", ")
                 : ex.answer;
 
               return (
@@ -259,54 +274,84 @@ const NextSection = (props: { testId: string; sectionId: string }) => {
                 >
                   {/* Pertanyaan Contoh Soal (Teks) */}
                   {questionText && (
-                    <p className="text-sm font-medium text-text-primary">
+                    <p className="whitespace-pre-line text-sm font-medium text-text-primary">
                       {questionText}
                     </p>
                   )}
 
                   {/* Pertanyaan Contoh Soal (Gambar, jika ada) */}
-                  {questionImages && questionImages.length > 0 && (
+                  {questionImages.length > 0 && (
                     <div className="flex flex-wrap gap-3">
-                      {questionImages.map((img, imgIdx) =>
-                        img.url ? (
+                      {questionImages.map((img, imgIdx) => (
+                        <figure
+                          key={img.assetId || imgIdx}
+                          className="flex flex-col items-center gap-1 rounded-xl border border-divider bg-white p-2"
+                        >
                           <img
-                            key={img.assetId || imgIdx}
                             src={img.url}
                             alt={img.label || `Contoh gambar ${imgIdx + 1}`}
-                            className="max-h-40 rounded-lg border border-divider object-contain"
+                            className="max-h-40 object-contain"
                           />
-                        ) : null,
-                      )}
+                          {img.label && (
+                            <figcaption className="text-[11px] font-bold text-text-secondary">
+                              {img.label}
+                            </figcaption>
+                          )}
+                        </figure>
+                      ))}
                     </div>
                   )}
 
-                  {/* KONDISI A: Pilihan Ganda (Jika memiliki options) */}
+                  {/* KONDISI A: Pilihan Ganda (Teks maupun Gambar) */}
                   {hasOptions && (
-                    <div className="flex flex-col gap-2">
-                      {ex.options?.map((opt) => {
+                    <div
+                      className={
+                        hasImageOptions
+                          ? "grid grid-cols-2 gap-2.5 sm:grid-cols-5"
+                          : "flex flex-col gap-2"
+                      }
+                    >
+                      {ex.options?.map((opt, optIdx) => {
+                        const optImage = opt.imageUrl ?? opt.imgUrl;
                         const isCorrect = Array.isArray(ex.answer)
                           ? ex.answer.includes(opt.key)
                           : ex.answer === opt.key;
 
                         return (
                           <div
-                            key={opt.key}
-                            className={`flex items-center gap-3 rounded-xl border px-3 py-2 text-sm transition-colors ${
+                            key={`${opt.key}-${optIdx}`}
+                            className={`flex gap-2.5 rounded-xl border p-2.5 text-sm transition-colors ${
+                              hasImageOptions
+                                ? "flex-col items-center justify-between text-center"
+                                : "items-center px-3 py-2"
+                            } ${
                               isCorrect
                                 ? "border-success-main bg-success-main/10 font-semibold text-success-main"
-                                : "border-divider text-text-secondary"
+                                : "border-divider bg-bg-paper/40 text-text-secondary"
                             }`}
                           >
-                            <span
-                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] uppercase ${
-                                isCorrect
-                                  ? "border-success-main bg-success-main text-white"
-                                  : "border-divider bg-bg-paper"
-                              }`}
-                            >
-                              {opt.key}
-                            </span>
-                            <span>{opt.label}</span>
+                            {optImage && (
+                              <div className="flex h-20 w-full items-center justify-center rounded-lg bg-white p-1.5">
+                                <img
+                                  src={optImage}
+                                  alt={opt.label || `Opsi ${opt.key}`}
+                                  className="max-h-full max-w-full object-contain"
+                                />
+                              </div>
+                            )}
+
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold uppercase ${
+                                  isCorrect
+                                    ? "border-success-main bg-success-main text-white"
+                                    : "border-divider bg-bg-paper text-text-primary"
+                                }`}
+                              >
+                                {opt.key}
+                              </span>
+                              {opt.label && <span>{opt.label}</span>}
+                            </div>
                           </div>
                         );
                       })}
@@ -352,7 +397,10 @@ const FinishButton = (props: { attemptId: string }) => {
     setFinishError(null);
     try {
       await finishAsync(attemptId);
-      navigate({ to: "/test-history/$attemptId", params: { attemptId } } as any);
+      navigate({
+        to: "/test-history/$attemptId",
+        params: { attemptId },
+      } as any);
     } catch {
       setFinishError(
         "Tes belum bisa diselesaikan. Periksa koneksi Anda lalu coba lagi.",
@@ -402,16 +450,20 @@ const StartButton = (props: {
       setStartError(null);
       try {
         const res = await startSectionAsync({ attemptId, sectionId });
-        const data = unwrap<SectionRun & {
-          stimulusPhase?: StimulusPhase | null;
-          stimulusDeadlineAt?: string | null;
-        }>(res);
+        const data = unwrap<
+          SectionRun & {
+            stimulusPhase?: StimulusPhase | null;
+            stimulusDeadlineAt?: string | null;
+          }
+        >(res);
         if (!data?.section) {
           throw new Error("Bentuk respons subtes tidak dikenali");
         }
         // Backend returns stimulusPhase at root level during STIMULUS_IN_PROGRESS
-        const stimulusPhase = data.stimulusPhase ?? data.section.stimulusPhase ?? null;
-        const stimulusDeadlineAt = data.stimulusDeadlineAt ?? data.section.stimulusDeadlineAt ?? null;
+        const stimulusPhase =
+          data.stimulusPhase ?? data.section.stimulusPhase ?? null;
+        const stimulusDeadlineAt =
+          data.stimulusDeadlineAt ?? data.section.stimulusDeadlineAt ?? null;
         const normalized = normalizeRun({
           ...data,
           section: {
@@ -422,14 +474,16 @@ const StartButton = (props: {
           items: data.items ?? [],
           answers: data.answers ?? [],
         });
+
         setRun(normalized);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } catch {
         setStartError(
           "Subtes belum bisa dimulai. Periksa koneksi Anda lalu coba lagi.",
         );
       }
     },
-    [attemptId, startSectionAsync],
+    [attemptId, startSectionAsync, setRun],
   );
 
   const resumedRef = useRef<Set<string>>(new Set());

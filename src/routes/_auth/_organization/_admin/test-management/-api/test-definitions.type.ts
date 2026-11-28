@@ -39,6 +39,8 @@ export interface LicenseInfo {
   validUntil?: string;
 }
 
+export interface TestDefinitionConfig extends Record<string, any> {}
+
 // --- 1. TEST DEFINITION ---
 export interface TestDefinition {
   id: string;
@@ -66,7 +68,7 @@ export interface TestDefinition {
   language?: string;
   requiredFeature?: string;
   resultAccessLevel?: ResultAccessLevel;
-  config?: Record<string, any>;
+  config?: TestDefinitionConfig;
   license?: LicenseInfo;
   thumbnailUrl?: string | null;
   tags?: string[];
@@ -118,11 +120,15 @@ export interface TestExampleImage {
 
 export interface TestExampleOption {
   key: string;
-  label: string;
+  label?: string | null;
+  imageUrl?: string | null;
+  imgUrl?: string | null;
 }
 
 export interface TestExampleContent {
-  text?: string;
+  text?: string | null;
+  imageUrl?: string | null;
+  imgUrl?: string | null;
   images?: TestExampleImage[];
 }
 
@@ -223,15 +229,25 @@ export type ItemType =
 
 export type ItemStatus = "ACTIVE" | "RETIRED";
 
+export type GenderFilter = "MALE" | "FEMALE";
+
+export interface OptionScoringItem {
+  scaleId?: string;
+  scaleCode?: string;
+  points: number;
+  genderFilter?: GenderFilter | null;
+}
+
 export interface TestItemOption {
   key: string;
   label: string | null;
   imageUrl: string | null;
   order: number;
-  scoring:
+  scoring?:
     | ({ points: number } & Record<string, unknown>)
     | Record<string, unknown>
     | null;
+  scorings?: OptionScoringItem[] | null;
 }
 
 export interface TestItemContent {

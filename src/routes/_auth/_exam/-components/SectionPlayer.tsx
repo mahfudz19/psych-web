@@ -2,6 +2,7 @@
 // tidak boleh Menggunakan bantuan luar / tab lain: Secara aturan tes, peserta tidak boleh membuka kamus, search engine, atau berpindah tab (jika kamu menerapkan anti-cheat seperti deteksi tab switch atau fullscreen mode).
 // tidak boleh copy paste
 // UI harusnya berpindah ke item yang belum di kerjakan (saat ini jika di refresh UI masih tetap di item 1 walaupun item tersebut sudah di kerjakan)
+import { ArrowRight } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -10,14 +11,14 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
+import type {
+  SaveAnswersRequest,
+  SubmitSectionRequest,
+} from "../-api/exam.api";
 import {
   useSaveAnswers,
   useStartSection,
   useSubmitSection,
-} from "../-api/exam.api";
-import type {
-  SaveAnswersRequest,
-  SubmitSectionRequest,
 } from "../-api/exam.api";
 import type {
   AnswerMap,
@@ -32,9 +33,10 @@ import {
   isAnswered,
   unwrap,
 } from "../-api/exam.types";
-import ItemView from "./ItemRenderer";
-import type { TestExample } from "../../_organization/_admin/test-management/-api/test-definitions.type";
+import Button from "../../../../components/ui/Button";
 import type { WordListContent } from "../../_organization/_admin/test-management/$testId/-components/SectionForm";
+import type { TestExample } from "../../_organization/_admin/test-management/-api/test-definitions.type";
+import ItemView from "./ItemRenderer";
 
 interface SectionPlayerProps {
   attemptId: string;
@@ -48,9 +50,16 @@ type SaveState = "idle" | "saving" | "saved" | "error";
 interface ExampleLike {
   content?: {
     text?: string | null;
+    imageUrl?: string | null;
+    imgUrl?: string | null;
     images?: { label?: string; url?: string }[];
   };
-  options?: { key?: string; label?: string | null }[];
+  options?: {
+    key?: string;
+    label?: string | null;
+    imageUrl?: string | null;
+    imgUrl?: string | null;
+  }[];
   answer?: string[] | string;
   explanation?: string | null;
 }
@@ -475,6 +484,14 @@ const ExamplesBlock = ({ examples }: { examples: TestExample[] }) => (
           {ex.content?.text && (
             <p className="text-text-primary">{ex.content.text}</p>
           )}
+          {/* Gambar tunggal dari content.imageUrl / content.imgUrl */}
+          {ex.content?.imgUrl && (
+            <img
+              src={ex.content.imgUrl!}
+              alt=""
+              className="max-h-40 rounded-lg border border-divider bg-white object-contain"
+            />
+          )}
           {ex.content?.images && ex.content.images.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {ex.content.images.map((img, idx) =>
@@ -490,13 +507,25 @@ const ExamplesBlock = ({ examples }: { examples: TestExample[] }) => (
             </div>
           )}
           {ex.options && ex.options.length > 0 && (
-            <ul className="text-text-secondary">
-              {ex.options.map((o, idx) => (
-                <li key={idx}>
-                  {o.key}
-                  {o.label ? `. ${o.label}` : ""}
-                </li>
-              ))}
+            <ul className="space-y-1.5 text-text-secondary">
+              {ex.options.map((o, idx) => {
+                const optImg = o.imageUrl || o.imgUrl;
+                return (
+                  <li key={idx} className="flex items-center gap-2">
+                    <span className="font-semibold text-text-primary">
+                      {o.key}.
+                    </span>
+                    {optImg && (
+                      <img
+                        src={optImg}
+                        alt=""
+                        className="h-10 w-10 shrink-0 rounded border border-divider object-contain bg-white"
+                      />
+                    )}
+                    {o.label && <span>{o.label}</span>}
+                  </li>
+                );
+              })}
             </ul>
           )}
           {ex.answer && ex.answer.length > 0 && (
@@ -733,37 +762,28 @@ const NavigationFooter = (props: {
   return (
     <>
       <div className="flex items-center justify-between border-t border-divider pt-4">
-        <button
+        <Button
           type="button"
           onClick={onPrev}
           disabled={currentIndex === 0 || forwardOnly || submitting}
-          className="rounded-xl bg-divider/10 px-5 py-2.5 text-xs font-bold text-text-primary disabled:cursor-not-allowed disabled:text-text-disabled"
+          variant="text"
         >
           Sebelumnya
-        </button>
+        </Button>
 
         {isLast ? (
-          <button
-            type="button"
-            onClick={onRequestFinish}
-            disabled={submitting}
-            className={`rounded-xl px-6 py-2.5 text-xs font-bold transition-all ${
-              finishDisabled
-                ? "border border-divider bg-bg-default text-text-secondary hover:border-primary-main/60"
-                : "bg-primary-main text-primary-contrast shadow-sm hover:opacity-90"
-            }`}
-          >
+          <Button type="button" onClick={onRequestFinish} disabled={submitting}>
             Selesaikan Subtes {unanswered > 0 ? `(${unanswered} belum)` : ""}
-          </button>
+          </Button>
         ) : (
-          <button
+          <Button
             type="button"
             onClick={onNext}
             disabled={submitting}
-            className="rounded-xl bg-primary-main px-6 py-2.5 text-xs font-bold text-primary-contrast shadow-sm transition-all hover:opacity-90"
+            endIcon={<ArrowRight size={16} />}
           >
-            Selanjutnya &rarr;
-          </button>
+            Selanjutnya
+          </Button>
         )}
       </div>
 
@@ -780,7 +800,8 @@ const NavigationFooter = (props: {
                 : "text-text-secondary hover:text-primary-main"
             }`}
           >
-            Selesaikan subtes sekarang {unanswered > 0 ? `(${unanswered} soal belum dijawab)` : ""}
+            Selesaikan subtes sekarang{" "}
+            {unanswered > 0 ? `(${unanswered} soal belum dijawab)` : ""}
           </button>
         </div>
       )}
@@ -824,8 +845,8 @@ const ConfirmSubmitModal = (props: {
           {isBlocked ? (
             <>
               Subtes ini mewajibkan seluruh soal dijawab. Masih ada{" "}
-              <strong className="text-error-main">{unanswered} soal</strong> yang
-              belum diisi.
+              <strong className="text-error-main">{unanswered} soal</strong>{" "}
+              yang belum diisi.
             </>
           ) : unanswered > 0 ? (
             `Masih ada ${unanswered} soal yang belum terjawab. Setelah diselesaikan, subtes ini tidak bisa dibuka lagi.`
@@ -1065,7 +1086,6 @@ export default function SectionPlayer(props: SectionPlayerProps) {
   // Local copy so we can swap in the full run after stimulus→questions transition
   const [activeRun, setActiveRun] = useState<SectionRun>(run);
   const { section, items } = activeRun;
-  console.log(section);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const stimulus = section.stimulusPhase;

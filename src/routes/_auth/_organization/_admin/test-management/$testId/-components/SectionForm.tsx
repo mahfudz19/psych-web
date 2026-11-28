@@ -25,7 +25,6 @@ export type ConfigInputType = "TEXT" | "NUMBER";
 
 export interface ChoiceSectionConfig {
   layout?: ConfigLayout;
-  sharedOptionsByGroup?: boolean;
 }
 
 export interface TextInputSectionConfig {
@@ -38,7 +37,8 @@ export interface SectionConfig
   containsImages?: boolean;
   requireAllAnswered?: boolean;
   allowReview?: boolean;
-  [key: string]: unknown;
+  allowUnanswered?: boolean;
+  requireGender?: boolean;
 }
 
 export type StimulusContentType = "WORD_LIST" | "TEXT" | "IMAGE";

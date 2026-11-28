@@ -21,7 +21,13 @@ export interface ItemOptionPayload {
   label: string | null;
   imageUrl: string | null;
   order: number;
-  scoring: ({ points: number } & Record<string, unknown>) | null;
+  scoring?: ({ points: number } & Record<string, unknown>) | null;
+  scorings?: Array<{
+    scaleId?: string;
+    scaleCode?: string;
+    points: number;
+    genderFilter?: "MALE" | "FEMALE" | null;
+  }> | null;
 }
 
 export interface ItemPayload {
@@ -84,6 +90,7 @@ const SUPPORTED: SupportedType[] = [
   "LIKERT",
   "TEXT_INPUT",
   "FORCED_CHOICE",
+  "YES_NO",
 ];
 
 const LIKERT_PRESETS: Record<string, { label: string; labels: string[] }> = {
@@ -111,6 +118,7 @@ const blankOption = (): DraftOption => ({
   imageUrl: "",
   points: "",
   scaleId: "",
+  scorings: [],
 });
 
 function defaultOptions(type: SupportedType): DraftOption[] {
@@ -121,12 +129,19 @@ function defaultOptions(type: SupportedType): DraftOption[] {
       imageUrl: "",
       points: "",
       scaleId: "",
+      scorings: [],
     }));
   }
   if (type === "FORCED_CHOICE") {
     return [
-      { label: "", imageUrl: "", points: "1", scaleId: "" },
-      { label: "", imageUrl: "", points: "1", scaleId: "" },
+      { label: "", imageUrl: "", points: "1", scaleId: "", scorings: [] },
+      { label: "", imageUrl: "", points: "1", scaleId: "", scorings: [] },
+    ];
+  }
+  if (type === "YES_NO") {
+    return [
+      { key: "yes", label: "Ya", imageUrl: "", points: "1", scorings: [] },
+      { key: "no", label: "Tidak", imageUrl: "", points: "0", scorings: [] },
     ];
   }
   return Array.from({ length: 5 }, blankOption);
@@ -143,11 +158,21 @@ function optionsFromItem(item: TestItem): DraftOption[] {
           : "";
       const scaleId =
         typeof scoring?.scaleId === "string" ? scoring.scaleId : "";
+      const scorings = Array.isArray(o.scorings)
+        ? o.scorings.map((s) => ({
+            scaleId: s.scaleId,
+            scaleCode: s.scaleCode,
+            points: s.points ?? 1,
+            genderFilter: s.genderFilter ?? null,
+          }))
+        : [];
       return {
+        key: o.key,
         label: o.label ?? "",
         imageUrl: o.imageUrl ?? "",
         points,
         scaleId,
+        scorings,
       };
     });
 }
@@ -329,7 +354,7 @@ export default function ItemForm({
       }
     }
 
-    if (scoredInTotal && !scaleId && type !== "FORCED_CHOICE") {
+    if (scoredInTotal && !scaleId && type !== "FORCED_CHOICE" && type !== "YES_NO") {
       errs.push("Skala wajib dipilih agar soal ini masuk perhitungan skor");
     }
 
@@ -433,6 +458,29 @@ export default function ItemForm({
           },
         });
       });
+    } else if (type === "YES_NO") {
+      options.forEach((o, i) => {
+        const key = o.key || (i === 0 ? "yes" : "no");
+        const label = o.label.trim() || (key === "yes" ? "Ya" : "Tidak");
+        const scorings = (o.scorings || []).map((s) => {
+          const target = scales.find(
+            (sc) => sc.id === s.scaleId || sc.code === s.scaleCode,
+          );
+          return {
+            scaleId: target?.id || s.scaleId || undefined,
+            scaleCode: target?.code || s.scaleCode || undefined,
+            points: s.points ?? 1,
+            ...(s.genderFilter ? { genderFilter: s.genderFilter } : {}),
+          };
+        });
+        optionPayload.push({
+          key,
+          label,
+          imageUrl: null,
+          order: i + 1,
+          scorings,
+        });
+      });
     } else {
       if (options.length < 2) errs.push("Minimal 2 opsi");
       options.forEach((o, i) => {
@@ -490,7 +538,10 @@ export default function ItemForm({
       },
       options: optionPayload,
       groupId: groupId || null,
-      scaleId: type === "FORCED_CHOICE" ? null : scaleId || null,
+      scaleId:
+        type === "FORCED_CHOICE" || type === "YES_NO"
+          ? null
+          : scaleId || null,
       reverseScored: type === "LIKERT" ? reverseScored : false,
       weight: w,
       scoredInTotal,
@@ -587,7 +638,7 @@ export default function ItemForm({
         </div>
 
         {/* SKALA */}
-        {type !== "FORCED_CHOICE" ? (
+        {type !== "FORCED_CHOICE" && type !== "YES_NO" ? (
           <div>
             <Label
               htmlFor="item-scale"
@@ -621,8 +672,12 @@ export default function ItemForm({
         ) : (
           <div className="rounded-lg border border-divider bg-surface-secondary/40 p-3 text-xs text-text-secondary">
             Skala pada soal bertipe{" "}
-            <strong>Pilihan paksa (FORCED_CHOICE)</strong> ditentukan per opsi
-            di bawah.
+            <strong>
+              {type === "YES_NO"
+                ? "Ya / Tidak (YES_NO)"
+                : "Pilihan paksa (FORCED_CHOICE)"}
+            </strong>{" "}
+            ditentukan per opsi di bawah.
           </div>
         )}
 

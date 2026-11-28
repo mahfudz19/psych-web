@@ -1,10 +1,461 @@
-import { useState } from "react";
-import type { TestExample } from "../../-api/test-definitions.type";
+import { useState, useRef } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ImageIcon,
+  Loader2,
+  Plus,
+  Type,
+  Upload,
+  X,
+} from "lucide-react";
+import type {
+  TestExample,
+  TestExampleImage,
+  TestExampleOption,
+} from "../../-api/test-definitions.type";
 import type { SectionFormInitial } from "./SectionForm";
+import UploadDialog from "../../../../../../../components/reusebale-components/UploadDialog";
+import Button from "../../../../../../../components/ui/Button";
 import Checkbox from "../../../../../../../components/ui/Checkbox";
+import IconButton from "../../../../../../../components/ui/IconButton";
+import Input, { inputVariants } from "../../../../../../../components/ui/Input";
 import Label from "../../../../../../../components/ui/Label";
 import Textarea from "../../../../../../../components/ui/Textarea";
-import Input from "../../../../../../../components/ui/Input";
+import Tooltip from "../../../../../../../components/ui/Tooltip";
+import { uploadApi } from "../../../../../../../components/utility/uploadApi";
+
+function Tag({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex min-w-6 shrink-0 items-center justify-center rounded bg-divider/50 px-1.5 py-0.5 text-xs font-medium text-text-secondary dark:bg-white/10">
+      {children}
+    </span>
+  );
+}
+
+function Thumb({ url, sm = false }: { url: string; sm?: boolean }) {
+  if (!/^https?:\/\//i.test(url)) return null;
+  let className =
+    "w-full max-w-xs shrink-0 rounded border border-divider object-contain";
+  if (sm)
+    className = "h-7 w-7 shrink-0 rounded border border-divider object-cover";
+
+  return (
+    <img
+      key={url}
+      src={url}
+      alt=""
+      className={className}
+      onError={(e) => (e.currentTarget.style.display = "none")}
+    />
+  );
+}
+
+type OptionMode = "text" | "image";
+
+function ExampleOptionUploadDialog(props: {
+  imageUrl: string;
+  isUploading: boolean;
+  onUploadStart: () => void;
+  onUploadSuccess: (url: string) => void;
+  onUploadError: (err: string) => void;
+}) {
+  const {
+    imageUrl,
+    isUploading,
+    onUploadStart,
+    onUploadSuccess,
+    onUploadError,
+  } = props;
+
+  return (
+    <UploadDialog
+      isUploading={isUploading}
+      trigger={(openDialog) => (
+        <label
+          className={inputVariants({
+            className: "flex gap-2 items-center w-full",
+            size: "sm",
+          })}
+        >
+          <Tooltip
+            classNames={{ children: "flex w-full gap-1 items-center" }}
+            title={<Thumb url={imageUrl} />}
+          >
+            <Thumb sm url={imageUrl} />
+            <div className="line-clamp-1 w-full text-text-secondary">
+              {imageUrl || "Klik untuk upload gambar opsi"}
+            </div>
+          </Tooltip>
+          <button
+            type="button"
+            disabled={isUploading}
+            className="p-[0.315rem] text-primary-main"
+            onClick={openDialog}
+          >
+            {isUploading ? (
+              <Loader2 size={14} className="animate-spin" />
+            ) : (
+              <Upload size={14} />
+            )}
+          </button>
+        </label>
+      )}
+      upload={async (file: File) => {
+        try {
+          onUploadStart();
+          const res = await uploadApi(file, "TEST_ASSETS");
+          const publicUrl = res.uploadUrl.split("?")[0];
+          onUploadSuccess(publicUrl);
+        } catch (err) {
+          const message =
+            err instanceof Error ? err.message : "Gagal mengunggah gambar";
+          onUploadError(message);
+        }
+      }}
+    />
+  );
+}
+
+function ExampleOptionsEditor(props: {
+  options: TestExampleOption[];
+  onChange: (options: TestExampleOption[]) => void;
+}) {
+  const { options, onChange } = props;
+  const textInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
+  const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
+  const [uploadError, setUploadError] = useState<Record<number, string>>({});
+  const [modes, setModes] = useState<Record<number, OptionMode>>(() => {
+    const initial: Record<number, OptionMode> = {};
+    options.forEach((o, idx) => {
+      const img = (o.imageUrl || "").trim();
+      initial[idx] = img && !o.label?.trim() ? "image" : "text";
+    });
+    return initial;
+  });
+
+  const getMode = (index: number, opt: TestExampleOption): OptionMode => {
+    if (modes[index]) return modes[index];
+    const img = (opt.imageUrl || "").trim();
+    return img ? "image" : "text";
+  };
+
+  const handleSwitchMode = (index: number, nextMode: OptionMode) => {
+    setModes((prev) => ({ ...prev, [index]: nextMode }));
+    setUploadError((prev) => ({ ...prev, [index]: "" }));
+
+    if (nextMode === "text") {
+      const next = [...options];
+      next[index] = { ...next[index], imageUrl: "" };
+      onChange(next);
+      requestAnimationFrame(() => textInputRefs.current[index]?.focus());
+    } else {
+      const next = [...options];
+      next[index] = { ...next[index], label: "" };
+      onChange(next);
+    }
+  };
+
+  const handleRemoveOption = (index: number) => {
+    const next = options.filter((_, i) => i !== index);
+    onChange(next);
+    setModes((prev) => {
+      const updated: Record<number, OptionMode> = {};
+      Object.keys(prev).forEach((k) => {
+        const num = Number(k);
+        if (num < index) updated[num] = prev[num];
+        if (num > index) updated[num - 1] = prev[num];
+      });
+      return updated;
+    });
+  };
+
+  const handleAddOption = () => {
+    const nextKey = String.fromCharCode(97 + options.length);
+    onChange([...options, { key: nextKey, label: "" }]);
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <Label>Opsi Jawaban</Label>
+        <button
+          type="button"
+          onClick={handleAddOption}
+          className="text-xs underline text-primary-main hover:text-primary-dark"
+        >
+          + Tambah Opsi
+        </button>
+      </div>
+
+      <div className="space-y-2">
+        {options.map((opt, optIdx) => {
+          const currentMode = getMode(optIdx, opt);
+          const isUploading = uploadingIndex === optIdx;
+          const currentImg = (opt.imageUrl || "").trim();
+
+          return (
+            <div key={optIdx} className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Input
+                  type="text"
+                  value={opt.key}
+                  onChange={(e) => {
+                    const next = [...options];
+                    next[optIdx] = { ...next[optIdx], key: e.target.value };
+                    onChange(next);
+                  }}
+                  className="w-12 text-center font-mono"
+                  placeholder="a"
+                />
+
+                {/* Mode Switcher */}
+                <div
+                  className="inline-flex rounded-md border border-divider bg-surface-secondary p-0.5 shrink-0"
+                  role="group"
+                  aria-label="Tipe konten opsi"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchMode(optIdx, "text")}
+                    title="Gunakan Teks"
+                    className={`flex items-center gap-1 rounded px-2 py-1 text-xs font-medium transition-colors ${
+                      currentMode === "text"
+                        ? "bg-surface text-text-primary shadow-xs"
+                        : "text-text-secondary hover:text-text-primary"
+                    }`}
+                  >
+                    <Type size={13} />
+                    <span>Teks</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchMode(optIdx, "image")}
+                    title="Gunakan Gambar"
+                    className={`flex items-center gap-1 rounded px-2 py-1 text-xs font-medium transition-colors ${
+                      currentMode === "image"
+                        ? "bg-surface text-text-primary shadow-xs"
+                        : "text-text-secondary hover:text-text-primary"
+                    }`}
+                  >
+                    <ImageIcon size={13} />
+                    <span>Gambar</span>
+                  </button>
+                </div>
+
+                {/* Content Area */}
+                {currentMode === "text" ? (
+                  <Input
+                    ref={(el) => {
+                      textInputRefs.current[optIdx] = el;
+                    }}
+                    type="text"
+                    value={opt.label ?? ""}
+                    onChange={(e) => {
+                      const next = [...options];
+                      next[optIdx] = {
+                        ...next[optIdx],
+                        label: e.target.value,
+                        imageUrl: "",
+                      };
+                      onChange(next);
+                    }}
+                    className="flex-1"
+                    placeholder={`Teks opsi ${opt.key}`}
+                  />
+                ) : (
+                  <div className="flex flex-1 items-center gap-2">
+                    <ExampleOptionUploadDialog
+                      imageUrl={currentImg}
+                      isUploading={isUploading}
+                      onUploadStart={() => {
+                        setUploadError((prev) => ({ ...prev, [optIdx]: "" }));
+                        setUploadingIndex(optIdx);
+                      }}
+                      onUploadSuccess={(url) => {
+                        const next = [...options];
+                        next[optIdx] = {
+                          ...next[optIdx],
+                          label: "",
+                          imageUrl: url,
+                        };
+                        onChange(next);
+                        setUploadingIndex(null);
+                      }}
+                      onUploadError={(err) => {
+                        setUploadError((prev) => ({ ...prev, [optIdx]: err }));
+                        setUploadingIndex(null);
+                      }}
+                    />
+                  </div>
+                )}
+
+                {options.length > 2 && (
+                  <IconButton
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    color="error"
+                    disabled={isUploading}
+                    onClick={() => handleRemoveOption(optIdx)}
+                  >
+                    <X size={16} />
+                  </IconButton>
+                )}
+              </div>
+
+              {uploadError[optIdx] && (
+                <p className="pl-14 text-xs text-error">
+                  {uploadError[optIdx]}
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function ExampleStimulusImages({
+  images,
+  onChange,
+}: {
+  images: TestExampleImage[];
+  onChange: (images: TestExampleImage[]) => void;
+}) {
+  const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
+  const [rowErrors, setRowErrors] = useState<Record<number, string>>({});
+
+  const imageLabel = (index: number) => String.fromCharCode(65 + index);
+
+  const moveRow = (from: number, to: number) => {
+    if (to < 0 || to >= images.length) return;
+    const next = [...images];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    onChange(next.map((item, idx) => ({ ...item, label: imageLabel(idx) })));
+  };
+
+  const removeRow = (index: number) => {
+    const next = images.filter((_, idx) => idx !== index);
+    onChange(next.map((item, idx) => ({ ...item, label: imageLabel(idx) })));
+  };
+
+  const addRow = () => {
+    onChange([...images, { label: imageLabel(images.length), url: "" }]);
+  };
+
+  return (
+    <div className="space-y-2">
+      {images.map((img, i) => {
+        const isUploading = uploadingIndex === i;
+        const currentUrl = (img.url ?? img.assetId ?? "").trim();
+
+        return (
+          <div key={i} className="space-y-1 flex items-center gap-1">
+            <Tag>{img.label || imageLabel(i)}</Tag>
+
+            <div
+              className={inputVariants({
+                className: "flex gap-2 items-center w-full",
+                size: "sm",
+              })}
+            >
+              <Tooltip
+                classNames={{ children: "flex w-full gap-1 items-center" }}
+                title={<Thumb url={currentUrl} />}
+              >
+                <Thumb sm url={currentUrl} />
+                <div className="line-clamp-1 w-full text-text-secondary">
+                  {currentUrl || "Klik tombol upload untuk memilih gambar"}
+                </div>
+              </Tooltip>
+
+              <UploadDialog
+                isUploading={isUploading}
+                upload={async (file) => {
+                  try {
+                    setRowErrors((prev) => ({ ...prev, [i]: "" }));
+                    setUploadingIndex(i);
+                    const res = await uploadApi(file, "TEST_ASSETS");
+                    const cleanUrl = res.uploadUrl.split("?")[0];
+
+                    const next = images.map((item, idx) =>
+                      idx === i
+                        ? {
+                            ...item,
+                            label: item.label || imageLabel(idx),
+                            url: cleanUrl,
+                          }
+                        : item,
+                    );
+                    onChange(next);
+                  } catch (err) {
+                    const message =
+                      err instanceof Error
+                        ? err.message
+                        : "Gagal mengunggah gambar";
+                    setRowErrors((prev) => ({ ...prev, [i]: message }));
+                  } finally {
+                    setUploadingIndex(null);
+                  }
+                }}
+              />
+
+              <IconButton
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={i === 0 || isUploading}
+                onClick={() => moveRow(i, i - 1)}
+              >
+                <ArrowUp size={16} />
+              </IconButton>
+
+              <IconButton
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={i === images.length - 1 || isUploading}
+                onClick={() => moveRow(i, i + 1)}
+              >
+                <ArrowDown size={16} />
+              </IconButton>
+            </div>
+            <IconButton
+              type="button"
+              variant="ghost"
+              color="error"
+              size="sm"
+              disabled={isUploading}
+              onClick={() => removeRow(i)}
+            >
+              <X size={16} />
+            </IconButton>
+
+            {rowErrors[i] && (
+              <p className="pl-8 text-xs text-error">{rowErrors[i]}</p>
+            )}
+          </div>
+        );
+      })}
+
+      <div className="flex items-center justify-end gap-2 pt-1">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={addRow}
+          className={images.length === 0 ? "w-full" : undefined}
+          startIcon={<Plus size={16} />}
+        >
+          Gambar stimulus
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 type RawTestExample = Partial<TestExample> & {
   label?: string;
@@ -17,12 +468,28 @@ function normalizeExamples(
 
   return rawExamples.map((item) => {
     const text = item.content?.text ?? item.label ?? "";
-    const images = item.content?.images ?? [];
+    const rawImages = item.content?.images ?? [];
+    const images: TestExampleImage[] = rawImages
+      .map((img) => ({
+        label: img.label ?? "",
+        url: img.url ?? img.assetId ?? "",
+        ...(img.assetId ? { assetId: img.assetId } : {}),
+      }))
+      .filter((img) => Boolean(img.url));
 
-    const options = item.options?.map((opt) => ({
-      key: opt.key ?? opt.label ?? "",
-      label: opt.key ? (opt.label ?? "") : (opt.label ?? ""),
-    }));
+    const singleImageUrl = item.content?.imageUrl ?? item.content?.imgUrl;
+    if (singleImageUrl && images.length === 0) {
+      images.push({ label: "A", url: singleImageUrl });
+    }
+
+    const options = item.options?.map((opt) => {
+      const img = opt.imageUrl ?? opt.imgUrl ?? "";
+      return {
+        key: opt.key ?? "",
+        label: opt.label ?? "",
+        ...(img ? { imageUrl: img } : {}),
+      };
+    });
 
     return {
       content: { text, ...(images.length > 0 ? { images } : {}) },
@@ -73,8 +540,8 @@ const ExampleField = ({ section }: { section?: SectionFormInitial }) => {
   const isChoice = CHOICE_TYPES.has(itemType);
   const isMultiChoice =
     itemType === "MULTIPLE_CHOICE" || itemType === "MULTI_CHOICE";
-  const showOptionsEditor = isChoice && !config.sharedOptionsByGroup;
-  const showImagesEditor = Boolean(config.containsImages);
+  const showOptionsEditor = isChoice;
+  console.log({ itemType, config });
   const defaultOptionsCount = itemType === "FORCED_CHOICE" ? 2 : 5;
 
   const toggleJsonMode = () => {
@@ -209,154 +676,36 @@ const ExampleField = ({ section }: { section?: SectionFormInitial }) => {
                 />
               </div>
 
-              {/* Gambar (Khusus subtes dengan containsImages, mis. FA & WU) */}
-              {showImagesEditor && (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Label>Gambar Soal</Label>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateExample(idx, (prev) => ({
-                          ...prev,
-                          content: {
-                            ...prev.content,
-                            images: [
-                              ...(prev.content.images ?? []),
-                              { label: "soal", assetId: "" },
-                            ],
-                          },
-                        }))
-                      }
-                      className="text-xs underline"
-                    >
-                      + Tambah Gambar
-                    </button>
-                  </div>
-                  {(ex.content.images ?? []).map((img, imgIdx) => (
-                    <div key={imgIdx} className="grid grid-cols-3 gap-2">
-                      <Input
-                        type="text"
-                        placeholder="Label (mis. soal)"
-                        value={img.label}
-                        onChange={(e) =>
-                          updateExample(idx, (prev) => {
-                            const images = [...(prev.content.images ?? [])];
-                            images[imgIdx] = {
-                              ...images[imgIdx],
-                              label: e.target.value,
-                            };
-                            return {
-                              ...prev,
-                              content: { ...prev.content, images },
-                            };
-                          })
-                        }
-                      />
-                      <Input
-                        type="text"
-                        placeholder="Asset ID / URL"
-                        className="col-span-2"
-                        value={img.assetId ?? img.url ?? ""}
-                        onChange={(e) =>
-                          updateExample(idx, (prev) => {
-                            const images = [...(prev.content.images ?? [])];
-                            images[imgIdx] = {
-                              ...images[imgIdx],
-                              assetId: e.target.value,
-                            };
-                            return {
-                              ...prev,
-                              content: { ...prev.content, images },
-                            };
-                          })
-                        }
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
+              {/* Gambar Stimulus Contoh Soal */}
+              <div>
+                <Label tooltip="Gambar yang ditampilkan bersama contoh soal. Unggah gambar atau tempel URL.">
+                  Gambar stimulus
+                </Label>
+                <ExampleStimulusImages
+                  images={ex.content.images ?? []}
+                  onChange={(images) =>
+                    updateExample(idx, (prev) => ({
+                      ...prev,
+                      content: {
+                        ...prev.content,
+                        ...(images.length > 0 ? { images } : { images: [] }),
+                      },
+                    }))
+                  }
+                />
+              </div>
 
-              {/* Opsi Jawaban (Hanya jika Choice & bukan sharedOptionsByGroup) */}
+              {/* Opsi Jawaban (Hanya jika Choice) */}
               {showOptionsEditor && (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Label>Opsi Jawaban</Label>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateExample(idx, (prev) => {
-                          const current = prev.options ?? [];
-                          const nextKey = String.fromCharCode(
-                            97 + current.length,
-                          );
-                          return {
-                            ...prev,
-                            options: [...current, { key: nextKey, label: "" }],
-                          };
-                        })
-                      }
-                      className="text-xs underline"
-                    >
-                      + Tambah Opsi
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {(ex.options ?? []).map((opt, optIdx) => (
-                      <div key={optIdx} className="flex items-center gap-2">
-                        <Input
-                          type="text"
-                          value={opt.key}
-                          onChange={(e) =>
-                            updateExample(idx, (prev) => {
-                              const options = [...(prev.options ?? [])];
-                              options[optIdx] = {
-                                ...options[optIdx],
-                                key: e.target.value,
-                              };
-                              return { ...prev, options };
-                            })
-                          }
-                          className="w-12 text-center font-mono"
-                          placeholder="a"
-                        />
-                        <Input
-                          type="text"
-                          value={opt.label}
-                          onChange={(e) =>
-                            updateExample(idx, (prev) => {
-                              const options = [...(prev.options ?? [])];
-                              options[optIdx] = {
-                                ...options[optIdx],
-                                label: e.target.value,
-                              };
-                              return { ...prev, options };
-                            })
-                          }
-                          className="flex-1"
-                          placeholder={`Teks opsi ${opt.key}`}
-                        />
-                        {(ex.options?.length ?? 0) > 2 && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateExample(idx, (prev) => ({
-                                ...prev,
-                                options: (prev.options ?? []).filter(
-                                  (_, i) => i !== optIdx,
-                                ),
-                              }))
-                            }
-                            className="text-xs text-red-500 hover:underline px-1"
-                            title="Hapus opsi"
-                          >
-                            ×
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <ExampleOptionsEditor
+                  options={ex.options ?? []}
+                  onChange={(options) =>
+                    updateExample(idx, (prev) => ({
+                      ...prev,
+                      options,
+                    }))
+                  }
+                />
               )}
 
               {/* Kunci Jawaban & Penjelasan */}

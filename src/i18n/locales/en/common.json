@@ -407,5 +407,8 @@
       "saving": "Saving...",
       "submit": "Update Password"
     }
+  },
+  "error": {
+    "USER_NOT_FOUND": "Your account is not yet registered. Please register first."
   }
 }

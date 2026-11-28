@@ -1,18 +1,21 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import toast from "../../../components/ui/Toast";
-import * as api from "./auth.api";
+import errorMappingMessage from "../../../components/utility/errorMappingMessage";
 import { getRedirectPathByRole } from "../../../utils/auth";
 import { authStore } from "../../../utils/authStore";
+import * as api from "./auth.api";
 import type {
   ChangePasswordRequest,
   GoogleRegisterRequest,
   RegisterRequest,
 } from "./auth.type";
+import { useTranslation } from "react-i18next";
 
 export function useLoginMutation() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   return useMutation({
     mutationFn: (credentials: { email: string; password: string }) =>
@@ -31,12 +34,13 @@ export function useLoginMutation() {
         router.navigate({ to: getRedirectPathByRole(data.user) });
       });
     },
-    onError: () => toast.error("Login failed"),
+    onError: (err) => toast.error(t(errorMappingMessage(err))),
   });
 }
 export function useGoogleLoginMutation() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   return useMutation({
     mutationFn: (credentials: { token: string }) =>
@@ -55,7 +59,7 @@ export function useGoogleLoginMutation() {
         router.navigate({ to: getRedirectPathByRole(data.user) });
       });
     },
-    onError: () => toast.error("Login failed"),
+    onError: (err) => toast.error(t(errorMappingMessage(err))),
   });
 }
 

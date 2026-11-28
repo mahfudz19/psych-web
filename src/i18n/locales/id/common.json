@@ -407,5 +407,8 @@
       "saving": "Menyimpan...",
       "submit": "Perbarui Kata Sandi"
     }
+  },
+  "error": {
+    "USER_NOT_FOUND": "Akun Anda belum terdaftar. Silakan mendaftar terlebih dahulu."
   }
 }

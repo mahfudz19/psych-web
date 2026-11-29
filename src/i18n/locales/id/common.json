@@ -429,6 +429,7 @@
     "FORBIDDEN": "Akses ditolak. Autentikasi diperlukan.",
     "UNAUTHORIZED": "Sesi tidak valid atau telah berakhir. Silakan login kembali.",
     "INTERNAL_SERVER_ERROR": "Terjadi kesalahan pada server. Silakan coba beberapa saat lagi.",
-    "ILLEGAL_ARGUMENT": "Nilai atau data yang dimasukkan tidak valid."
+    "ILLEGAL_ARGUMENT": "Nilai atau data yang dimasukkan tidak valid.",
+    "OAUTH_ACCOUNT": "Akun terdaftar menggunakan Google tidak memiliki kata sandi."
   }
 }

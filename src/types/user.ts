@@ -52,6 +52,8 @@ export type SubscriptionTier = "free" | "premium" | "enterprise";
 export type UserStatus =
   "ACTIVE" | "INACTIVE" | "SUSPENDED" | "PENDING" | "DELETED";
 
+export type userProvider = "local" | "google" | "facebook";
+
 /**
  * Interface untuk User Entity sesuai backend
  * Merepresentasikan struktur data user dari database
@@ -60,6 +62,7 @@ export interface User {
   id: string;
   email: string;
   fullName: string;
+  provider: userProvider;
   profilePicture?: string | null;
   phone?: string | null;
   bio?: string;

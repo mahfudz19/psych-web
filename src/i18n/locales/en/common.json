@@ -429,6 +429,7 @@
     "FORBIDDEN": "Access denied. Authentication required.",
     "UNAUTHORIZED": "Invalid or expired session. Please log in again.",
     "INTERNAL_SERVER_ERROR": "An internal server error occurred. Please try again later.",
-    "ILLEGAL_ARGUMENT": "Invalid value or argument provided."
+    "ILLEGAL_ARGUMENT": "Invalid value or argument provided.",
+    "OAUTH_ACCOUNT": "Accounts registered using Google do not have a password."
   }
 }

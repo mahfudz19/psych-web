@@ -67,7 +67,6 @@ function ChangePasswordPage() {
             id="oldPassword"
             name="oldPassword"
             type="password"
-            required
             className="w-full"
             placeholder={t("profile.changePassword.oldPasswordPlaceholder")}
           />

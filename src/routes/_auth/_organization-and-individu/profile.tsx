@@ -8,6 +8,7 @@ import {
 import { useTranslation } from "react-i18next";
 import Tabs from "../../../components/ui/Tabs";
 import Tab from "../../../components/ui/Tabs/Tab";
+import { useAuthStore } from "../../../utils/authStore";
 
 export const Route = createFileRoute(
   "/_auth/_organization-and-individu/profile",
@@ -27,6 +28,8 @@ function ProfileLayout() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const { user } = useAuthStore();
+
   const currentTab =
     PROFILE_TABS.slice()
       .sort((a, b) => b.path.length - a.path.length)
@@ -37,6 +40,9 @@ function ProfileLayout() {
       PROFILE_TABS.find((tab) => tab.value === val)?.path || "/profile";
     navigate({ to: targetPath });
   };
+
+  const tabs =
+    user?.provider !== "local" ? PROFILE_TABS.slice(0, 3) : PROFILE_TABS;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300 max-w-4xl w-full mx-auto">
@@ -59,7 +65,7 @@ function ProfileLayout() {
 
       {/* 3. Render secara iteratif */}
       <Tabs value={currentTab} onChange={handleTabChange}>
-        {PROFILE_TABS.map((tab) => (
+        {tabs.map((tab) => (
           <Tab
             key={tab.value}
             value={tab.value}

@@ -45,8 +45,6 @@ function ExamSessionPage() {
     return <CompletedCard testName={attempt.testName} />;
   }
 
-  console.log({ run, attempt });
-
   if (run) {
     const isKraepelin =
       run.section.config?.mode === "KRAEPELIN" ||

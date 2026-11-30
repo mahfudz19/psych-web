@@ -17,6 +17,8 @@ export const testKeys = {
     [...testKeys.attempts(), "list", { params }] as const,
   attemptDetails: () => [...testKeys.attempts(), "detail"] as const,
   attemptDetail: (id: string) => [...testKeys.attemptDetails(), id] as const,
+  attemptAnswers: (id: string) =>
+    [...testKeys.attemptDetails(), id, "answers"] as const,
   startOrResume: (testId: string) =>
     [...testKeys.attempts(), "start", testId] as const,
 };
@@ -47,6 +49,17 @@ export const useGetAttempt = (attemptId: string, enabled: boolean = true) => {
   return useQuery({
     queryKey: testKeys.attemptDetail(attemptId),
     queryFn: () => testApi.getAttempt(attemptId),
+    enabled: !!attemptId && enabled,
+  });
+};
+
+export const useGetAttemptAnswers = (
+  attemptId: string,
+  enabled: boolean = true,
+) => {
+  return useQuery({
+    queryKey: testKeys.attemptAnswers(attemptId),
+    queryFn: () => testApi.getAttemptAnswers(attemptId),
     enabled: !!attemptId && enabled,
   });
 };

@@ -4,6 +4,7 @@ import type {
   Attempt,
   AttemptResponse,
   FinishAttemptResponse,
+  AttemptAnswerDocument,
   SaveAnswersRequest,
   SaveAnswersResponse,
   SectionStartResponse,
@@ -71,5 +72,11 @@ export function submitSection(
 export function finishAttempt(attemptId: string) {
   return api.post<FinishAttemptResponse>(
     `${BASE}/attempts/${attemptId}/finish`,
+  );
+}
+
+export function getAttemptAnswers(attemptId: string) {
+  return api.get<AttemptAnswerDocument[]>(
+    `${BASE}/attempts/${attemptId}/answers`,
   );
 }

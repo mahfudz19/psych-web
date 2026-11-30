@@ -5,6 +5,7 @@ export interface KraepelinColumnAnswer {
   digits: number[];
   answers: number[];
   finalized: boolean;
+  answeredAt: string;
 }
 
 export interface SaveAnswersRequest {
@@ -163,4 +164,43 @@ export interface FinishAttemptResponse {
   status: string;
   completedAt: string;
   scoringStatus: string;
+}
+
+export interface KraepelinColumnAnswerItem {
+  columnIndex: number;
+  digits: number[];
+  answers: number[];
+  finalized: boolean;
+  answeredAt?: string;
+}
+
+export interface StandardItemAnswerItem {
+  itemId: string;
+  answeredAt?: string;
+  responseTimeMs?: number | null;
+  itemOrder?: number;
+  answer?: string | string[] | number | null;
+  response?: {
+    keys?: string[];
+    text?: string;
+    value?: string | number | boolean;
+    ranking?: string[];
+  } | null;
+}
+
+export type AttemptAnswerItem =
+  KraepelinColumnAnswerItem | StandardItemAnswerItem;
+
+export interface AttemptAnswerDocument {
+  id: string;
+  attemptId: string;
+  sectionId: string;
+  testId: string;
+  userId: string;
+  answers: AttemptAnswerItem | AttemptAnswerItem[];
+  status: "OPEN" | "SUBMITTED" | "AUTO_CLOSED" | string;
+  savedAt: string;
+  revision: number;
+  createdAt: string;
+  updatedAt: string;
 }

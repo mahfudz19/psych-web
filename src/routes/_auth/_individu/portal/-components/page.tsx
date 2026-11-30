@@ -5,6 +5,7 @@ import { useGetAttempts, useGetCatalog } from "../-api/tests.query";
 interface AttemptRow {
   id: string;
   status: string;
+  testId: string;
   testName?: string | null;
   testCode?: string | null;
   startedAt?: string | null;
@@ -141,6 +142,8 @@ function PendingCard({
       <BlockError onRetry={onRetry} message="Gagal memuat tes yang tertunda." />
     );
   } else if (pending) {
+    console.log(pending);
+    const pendingId = pending.testId;
     const answered = pending.answeredItems ?? 0;
     const total = pending.totalItems ?? 0;
     const percent =
@@ -201,7 +204,8 @@ function PendingCard({
 
         {/* TODO: arahkan ke halaman pengerjaan attempt ini setelah rutenya ada */}
         <Link
-          to="/test"
+          to="/exam/$testId"
+          params={{ testId: pendingId }}
           className="relative z-10 w-full sm:w-auto text-center px-8 py-3.5 rounded-xl text-sm font-bold bg-primary-main text-primary-contrast shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
         >
           Lanjutkan &rarr;

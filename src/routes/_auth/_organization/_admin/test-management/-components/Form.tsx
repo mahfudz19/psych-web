@@ -596,7 +596,9 @@ function TestDefinitionForm({
                     : ""
                 }
                 rows={4}
-                placeholder={'{\n  "requireGender": true,\n  "allowUnanswered": true,\n  "maxUnanswered": 29\n}'}
+                placeholder={
+                  '{\n  "requireGender": true,\n  "allowUnanswered": true,\n  "maxUnanswered": 29\n}'
+                }
                 className="w-full font-mono text-xs"
               />
             </div>
@@ -682,9 +684,10 @@ function TestDefinitionForm({
                 <Select
                   id="resultAccessLevel"
                   name="resultAccessLevel"
-                  defaultValue={testDefinition?.resultAccessLevel || "STANDARD"}
+                  defaultValue={testDefinition?.resultAccessLevel}
                   className="w-full rounded-2xl border border-divider text-text-primary px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-primary-main focus:ring-primary-main/20"
                 >
+                  <option value="">None</option>
                   <option value="STANDARD">Standar (STANDARD)</option>
                   <option value="RESTRICTED">
                     Terbatas/Perlu Review (RESTRICTED)
@@ -726,7 +729,9 @@ function TestDefinitionForm({
                     : ""
                 }
                 rows={8}
-                placeholder={'{\n  "method": "BINARY_MULTI_SCALE",\n  "totalItems": 566,\n  "genderDependent": true\n}'}
+                placeholder={
+                  '{\n  "method": "BINARY_MULTI_SCALE",\n  "totalItems": 566,\n  "genderDependent": true\n}'
+                }
                 className="w-full font-mono text-xs"
               />
             </div>

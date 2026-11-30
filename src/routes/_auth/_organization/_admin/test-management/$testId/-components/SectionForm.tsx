@@ -34,11 +34,18 @@ export interface TextInputSectionConfig {
 
 export interface SectionConfig
   extends ChoiceSectionConfig, TextInputSectionConfig {
+  mode?: string;
+  totalColumns?: number;
+  secondsPerColumn?: number;
+  digitsPerColumn?: number;
+  digitRange?: { min: number; max: number };
+  seed?: number;
   containsImages?: boolean;
   requireAllAnswered?: boolean;
   allowReview?: boolean;
   allowUnanswered?: boolean;
   requireGender?: boolean;
+  [key: string]: unknown;
 }
 
 export type StimulusContentType = "WORD_LIST" | "TEXT" | "IMAGE";

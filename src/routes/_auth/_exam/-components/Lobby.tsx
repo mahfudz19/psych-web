@@ -177,7 +177,11 @@ const SectionList = ({ attempt, nextSection, resuming }: SectionListProps) => {
                     {s.name}
                   </h4>
                   <div className="flex items-center gap-2 text-[11px] text-text-secondary">
-                    <span>{s.itemCount} Soal</span>
+                    <span>
+                      {s.itemCount === 0 && s.code.includes("KRAEPELIN")
+                        ? "50 Kolom"
+                        : `${s.itemCount} Soal`}
+                    </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
                       <Clock size={11} />

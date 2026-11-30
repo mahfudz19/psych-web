@@ -94,9 +94,13 @@ export interface SectionInfo {
 }
 
 export interface SavedAnswer {
-  itemId: string;
-  response: AnswerResponse | null;
+  itemId?: string;
+  response?: AnswerResponse | null;
   answeredAt?: string | null;
+  columnIndex?: number;
+  digits?: number[];
+  answers?: number[];
+  finalized?: boolean;
 }
 
 export interface SectionRun {

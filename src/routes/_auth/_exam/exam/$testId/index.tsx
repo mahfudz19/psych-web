@@ -8,6 +8,7 @@ import {
 } from "../../-api/exam.types";
 import CompletedCard from "../../-components/CompletedCard";
 import ErrorCard from "../../-components/ErrorCard";
+import KraepelinPlayer from "../../-components/KraepelinPlayer";
 import LoadingCard from "../../-components/LoadingCard";
 import Lobby from "../../-components/Lobby";
 import SectionPlayer from "../../-components/SectionPlayer";
@@ -44,7 +45,28 @@ function ExamSessionPage() {
     return <CompletedCard testName={attempt.testName} />;
   }
 
+  console.log({ run, attempt });
+
   if (run) {
+    const isKraepelin =
+      run.section.config?.mode === "KRAEPELIN" ||
+      attempt.testCode === "KRAEPELIN";
+
+    if (isKraepelin) {
+      return (
+        <KraepelinPlayer
+          key={run.section.id}
+          attemptId={attempt.id}
+          testName={attempt.testName}
+          run={run}
+          onFinished={() => {
+            setRun(null);
+            void refetchAttempt();
+          }}
+        />
+      );
+    }
+
     return (
       <SectionPlayer
         key={run.section.id}

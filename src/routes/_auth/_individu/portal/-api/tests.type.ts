@@ -1,11 +1,21 @@
 import type { PausePolicy } from "../../../_organization/_admin/test-management/-api/test-definitions.type";
 
+export interface KraepelinColumnAnswer {
+  columnIndex: number;
+  digits: number[];
+  answers: number[];
+  finalized: boolean;
+}
+
 export interface SaveAnswersRequest {
-  answers: Array<{
-    itemId: string;
-    response: { keys: string[] } | null;
-    responseTimeMs?: number | null;
-  }>;
+  answers: Array<
+    | {
+        itemId: string;
+        response: { keys: string[] } | null;
+        responseTimeMs?: number | null;
+      }
+    | KraepelinColumnAnswer
+  >;
   revision?: number;
 }
 

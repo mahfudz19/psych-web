@@ -166,7 +166,8 @@ export default function TestManagement() {
     navigate({ search: (prev) => ({ ...prev, ...newState }), replace: true });
   };
 
-  const { data, isLoading, isFetching } = useGetTestDefinitions(tableState);
+  const { data, isLoading, isFetching, refetch } =
+    useGetTestDefinitions(tableState);
 
   const columns: ColumnDef<TestDefinition>[] = [
     {
@@ -277,6 +278,7 @@ export default function TestManagement() {
         state={tableState}
         onStateChange={handleStateChange}
         isLoading={isLoading || isFetching}
+        onRefresh={refetch}
       />
     </>
   );

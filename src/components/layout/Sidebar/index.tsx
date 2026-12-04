@@ -3,7 +3,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 import { useSidebar } from "../../../contexts/SidebarContext";
-import { menuConfig, type NavGroup, type NavItem } from "./menu";
+import {
+  getAuthorizedMenuGroups,
+  type NavGroup,
+  type NavItem,
+} from "./menu";
 import { authStore } from "../../../utils/authStore";
 import { Ad, ChevronsLeft, ChevronsRight } from "lucide-react";
 
@@ -143,53 +147,7 @@ export function Sidebar() {
     window.innerWidth < 1024 ? toggleMobile() : toggleMini();
   };
 
-  const checkAccess = (allowedRoles?: string[], allowedOrgRoles?: string[]) => {
-    let roleMatch = true;
-    if (allowedRoles && allowedRoles.length > 0) {
-      roleMatch = allowedRoles.some((role) => user?.roles?.includes(role));
-    }
-
-    let orgRoleMatch = true;
-    if (allowedOrgRoles && allowedOrgRoles.length > 0) {
-      orgRoleMatch = allowedOrgRoles.includes(
-        user?.organizationRole?.toString() || "",
-      );
-    }
-
-    if (allowedRoles && allowedOrgRoles) return roleMatch && orgRoleMatch;
-
-    return allowedRoles ? roleMatch : orgRoleMatch;
-  };
-
-  const dynamicMenu = useMemo(() => {
-    return menuConfig
-      .map((group) => {
-        if (!checkAccess(group.roles, group.orgRoles)) return null;
-
-        const filteredItems = group.items
-          .map((item) => {
-            if (!checkAccess(item.roles, item.orgRoles)) return null;
-
-            if (item.children) {
-              const filteredChildren = item.children.filter((child) =>
-                checkAccess(child.roles, child.orgRoles),
-              );
-
-              if (filteredChildren.length === 0) return null;
-
-              return { ...item, children: filteredChildren };
-            }
-
-            return item;
-          })
-          .filter(Boolean) as NavItem[];
-
-        if (filteredItems.length === 0) return null;
-
-        return { ...group, items: filteredItems };
-      })
-      .filter(Boolean) as NavGroup[];
-  }, [user]);
+  const dynamicMenu = useMemo(() => getAuthorizedMenuGroups(user), [user]);
 
   return (
     <>

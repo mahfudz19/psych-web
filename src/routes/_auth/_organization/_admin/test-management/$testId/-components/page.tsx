@@ -48,7 +48,7 @@ function SectionManagement({
     });
   };
 
-  const { data, isLoading, isFetching } = useGetTestSections(
+  const { data, isLoading, isFetching, refetch } = useGetTestSections(
     testId,
     tableState,
   );
@@ -119,6 +119,7 @@ function SectionManagement({
         data={data?.data || []}
         meta={data?.meta}
         isLoading={isLoading || isFetching}
+        onRefresh={refetch}
         state={{
           ...tableState,
           sortBy: tableState.sortBy || "number",

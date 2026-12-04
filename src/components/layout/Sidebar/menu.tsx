@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import React from "react";
+import type { User } from "../../../types/user";
 
 export interface NavItem {
   titleKey: string;
@@ -28,6 +29,99 @@ export interface NavGroup {
   roles?: string[];
   orgRoles?: string[];
   items: NavItem[];
+}
+
+export interface FlatNavItem {
+  titleKey: string;
+  path: string;
+  icon: React.ReactNode;
+  groupLabelKey: string;
+  parentTitleKey?: string;
+}
+
+export function checkMenuAccess(
+  user: User | null | undefined,
+  allowedRoles?: string[],
+  allowedOrgRoles?: string[],
+): boolean {
+  let roleMatch = true;
+  if (allowedRoles && allowedRoles.length > 0) {
+    roleMatch = allowedRoles.some((role) => user?.roles?.includes(role));
+  }
+
+  let orgRoleMatch = true;
+  if (allowedOrgRoles && allowedOrgRoles.length > 0) {
+    orgRoleMatch = allowedOrgRoles.includes(
+      user?.organizationRole?.toString() || "",
+    );
+  }
+
+  if (allowedRoles && allowedOrgRoles) return roleMatch && orgRoleMatch;
+
+  return allowedRoles ? roleMatch : orgRoleMatch;
+}
+
+export function getAuthorizedMenuGroups(
+  user: User | null | undefined,
+): NavGroup[] {
+  return menuConfig
+    .map((group) => {
+      if (!checkMenuAccess(user, group.roles, group.orgRoles)) return null;
+
+      const filteredItems = group.items
+        .map((item) => {
+          if (!checkMenuAccess(user, item.roles, item.orgRoles)) return null;
+
+          if (item.children) {
+            const filteredChildren = item.children.filter((child) =>
+              checkMenuAccess(user, child.roles, child.orgRoles),
+            );
+
+            if (filteredChildren.length === 0) return null;
+
+            return { ...item, children: filteredChildren };
+          }
+
+          return item;
+        })
+        .filter(Boolean) as NavItem[];
+
+      if (filteredItems.length === 0) return null;
+
+      return { ...group, items: filteredItems };
+    })
+    .filter(Boolean) as NavGroup[];
+}
+
+export function getAuthorizedFlatMenus(
+  user: User | null | undefined,
+): FlatNavItem[] {
+  return getAuthorizedMenuGroups(user).flatMap((group) =>
+    group.items.flatMap((item) => {
+      if (item.children && item.children.length > 0) {
+        return item.children
+          .filter((child): child is NavItem & { path: string } => !!child.path)
+          .map((child) => ({
+            titleKey: child.titleKey,
+            path: child.path,
+            icon: child.icon,
+            groupLabelKey: group.groupLabelKey,
+            parentTitleKey: item.titleKey,
+          }));
+      }
+
+      if (!item.path) return [];
+
+      return [
+        {
+          titleKey: item.titleKey,
+          path: item.path,
+          icon: item.icon,
+          groupLabelKey: group.groupLabelKey,
+        },
+      ];
+    }),
+  );
 }
 
 export const menuConfig: NavGroup[] = [

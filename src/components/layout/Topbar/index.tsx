@@ -4,6 +4,7 @@ import { useAuthStore } from "../../../utils/authStore";
 import DarkMode from "./DarkMode";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ProfileDropdown from "./ProfileDropdown";
+import SearchMenu from "./SearchMenu";
 import ToggleSidebar from "./ToggleSidebar";
 
 export function Topbar() {
@@ -48,13 +49,14 @@ export function Topbar() {
     >
       <div className="flex items-center gap-2 lg:gap-4">
         <ToggleSidebar />
-
-        <span className="text-sm font-medium text-text-secondary hidden sm:inline-block pl-2 lg:pl-0">
+        {/* <span className="text-sm font-medium text-text-secondary hidden sm:inline-block pl-2 lg:pl-0">
           {t("topbar.welcome")},{" "}
           <strong className="text-text-primary font-bold">
             {user?.fullName?.split(" ")[0] || "A"}
           </strong>
-        </span>
+        </span> */}
+
+        <SearchMenu />
       </div>
 
       <div className="flex items-center space-x-3 lg:space-x-4">

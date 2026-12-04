@@ -77,7 +77,19 @@
     "welcome": "Welcome",
     "logout": "Logout",
     "loggingOut": "Logging out...",
-    "profileSettings": "Profile Settings"
+    "profileSettings": "Profile Settings",
+    "search": {
+      "trigger": "Search menu...",
+      "placeholder": "Search menu or pages...",
+      "noResults": "No results found",
+      "noResultsHint": "Try another keyword or check your spelling",
+      "recent": "Recent Searches",
+      "clear": "Clear",
+      "emptyHistory": "No search history yet. Menus you open will appear here.",
+      "quickLinks": "Quick Access",
+      "closeHint": "Close",
+      "selectHint": "Select"
+    }
   },
   "guest": {
     "login": {

@@ -7,6 +7,7 @@ import {
   Copy,
   Edit,
   Plus,
+  RotateCcw,
   Trash,
   X,
 } from "lucide-react";
@@ -38,6 +39,7 @@ import DialogConfirmAction from "../../../../../../../../components/reusebale-co
 import Alert from "../../../../../../../../components/ui/Alert";
 import AlertTitle from "../../../../../../../../components/ui/Alert/AlertTitle";
 import AlertDescription from "../../../../../../../../components/ui/Alert/AlertDescription";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   testId: string;
@@ -102,48 +104,70 @@ function summarize(item: TestItem) {
 }
 
 function Section(props: {
+  isLoading: boolean;
   sections: TestSection[];
   section: TestSection;
   page: number;
   totalPages: number;
+  refetch: () => void;
 }) {
-  const { sections, section, page, totalPages } = props;
+  const { sections, section, page, totalPages, isLoading, refetch } = props;
   const navigate = useNavigate({ from: Route.fullPath });
+  const { t } = useTranslation();
 
   return (
     <div className="space-y-2 self-start rounded-xl border border-gray-200 p-3 dark:border-gray-800">
-      <p className="px-1 text-xs text-gray-500">Section</p>
+      <div className="flex justify-between items-center">
+        <span className="px-1 text-xs text-gray-500">Section</span>
+
+        <IconButton size="sm" variant="ghost" color="info" onClick={refetch}>
+          <RotateCcw size={16} />
+        </IconButton>
+      </div>
       <>
-        {sections.map((s) => {
-          return (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => {
-                navigate({
-                  search: (prev) => ({
-                    limit: prev.limit,
-                    section: s.id === sections[0].id ? undefined : s.id,
-                  }),
-                  replace: true,
-                });
-              }}
-              className={`flex items-start gap-1 w-full rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
-                section.id === s.id
-                  ? "border-primary-main bg-primary-main/10"
-                  : "border-transparent hover:bg-divider"
-              }`}
-            >
-              <div className="bg-secondary-main/25 min-w-4 max-w-4 flex items-center justify-center rounded-full text-xs">
-                {s.order}
-              </div>
-              <div>
-                <div className="font-medium">{s.code}</div>
-                <div className="line-clamp-1">{s.name}</div>
-              </div>
-            </button>
-          );
-        })}
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center gap-2 rounded-lg border px-3 py-2 text-center text-xs transition-colors border-transparent hover:bg-divider">
+            <span className="w-6 h-6 border-2 border-primary-main border-t-transparent rounded-full animate-spin"></span>
+            <span className="text-sm font-medium animate-pulse">
+              {t("common.table.loading")}
+            </span>
+          </div>
+        ) : sections?.length === 0 ? (
+          <div className="rounded-lg border px-3 py-2 text-center text-xs transition-colors border-transparent hover:bg-divider">
+            {t("common.table.noData")}
+          </div>
+        ) : (
+          sections.map((s) => {
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => {
+                  navigate({
+                    search: (prev) => ({
+                      limit: prev.limit,
+                      section: s.id === sections[0].id ? undefined : s.id,
+                    }),
+                    replace: true,
+                  });
+                }}
+                className={`flex items-start gap-1 w-full rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
+                  section.id === s.id
+                    ? "border-primary-main bg-primary-main/10"
+                    : "border-transparent hover:bg-divider"
+                }`}
+              >
+                <div className="bg-secondary-main/25 min-w-4 max-w-4 flex items-center justify-center rounded-full text-xs">
+                  {s.order}
+                </div>
+                <div>
+                  <div className="font-medium">{s.code}</div>
+                  <div className="line-clamp-1">{s.name}</div>
+                </div>
+              </button>
+            );
+          })
+        )}
       </>
 
       {totalPages > 1 && (
@@ -168,7 +192,9 @@ const SkalaCell = (props: { row: TestItem; scales: TestScale[] }) => {
   const scaleById = new Map(scales.map((s) => [s.id, s]));
   if (row.scaleId) {
     const scale = scaleById.get(row.scaleId);
-    return <span className="font-mono text-xs">{scale ? scale.code : "-"}</span>;
+    return (
+      <span className="font-mono text-xs">{scale ? scale.code : "-"}</span>
+    );
   }
   // FORCED_CHOICE atau opsi dengan scoring skala spesifik / YES_NO scorings[]
   const scaleCodes: string[] = [];
@@ -176,7 +202,8 @@ const SkalaCell = (props: { row: TestItem; scales: TestScale[] }) => {
     if (Array.isArray(o.scorings)) {
       o.scorings.forEach((s) => {
         const code =
-          s.scaleCode || (s.scaleId ? scaleById.get(s.scaleId)?.code : undefined);
+          s.scaleCode ||
+          (s.scaleId ? scaleById.get(s.scaleId)?.code : undefined);
         if (code) {
           const suffix =
             s.genderFilter === "MALE"
@@ -191,7 +218,9 @@ const SkalaCell = (props: { row: TestItem; scales: TestScale[] }) => {
     const scoring = o.scoring as Record<string, unknown> | null;
     const code =
       (scoring?.scaleCode as string | undefined) ||
-      (scoring?.scaleId ? scaleById.get(scoring.scaleId as string)?.code : undefined);
+      (scoring?.scaleId
+        ? scaleById.get(scoring.scaleId as string)?.code
+        : undefined);
     if (code) scaleCodes.push(code);
   });
 
@@ -219,7 +248,7 @@ function ItemMutation(props: {
 
   const navigate = useNavigate({ from: Route.fullPath });
 
-  const { data, isLoading, isFetching } = useGetTestItems(testId, {
+  const { data, isLoading, isFetching, refetch } = useGetTestItems(testId, {
     ...tableState,
     filter: [`sectionId:contains:${section.id}`],
   });
@@ -311,6 +340,7 @@ function ItemMutation(props: {
       <DataTable<TestItem>
         data={items}
         meta={data?.meta}
+        onRefresh={refetch}
         isLoading={isLoading || isFetching}
         state={{
           ...tableState,
@@ -597,7 +627,7 @@ function ItemMutation(props: {
 export default function ItemManagement({ testId, isLocked, category }: Props) {
   const tableState = Route.useSearch();
 
-  const { data: sectionData, isLoading } = useGetTestSections(testId);
+  const { data: sectionData, isLoading, refetch } = useGetTestSections(testId);
   const { data: scaleData } = useGetTestAllScales(testId);
 
   const sections = sectionData?.data || [];
@@ -641,10 +671,12 @@ export default function ItemManagement({ testId, isLocked, category }: Props) {
       )}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
         <Section
+          isLoading={isLoading}
           sections={sections}
           section={section}
           page={sectionData?.meta?.page || 1}
           totalPages={sectionData?.meta?.totalPages || 1}
+          refetch={refetch}
         />
 
         <div>

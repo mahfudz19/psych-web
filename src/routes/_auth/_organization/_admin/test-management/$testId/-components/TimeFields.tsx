@@ -28,7 +28,6 @@ function TimeLimitSecondsField({ section }: Props) {
     <div>
       <Label
         htmlFor="timeLimitSeconds"
-        required
         tooltip="Batas waktu subtes. Server menutup subtes otomatis saat habis. Kosongkan jika tanpa batas. Isi sesuai manual tes."
       >
         Batas Waktu (Detik)

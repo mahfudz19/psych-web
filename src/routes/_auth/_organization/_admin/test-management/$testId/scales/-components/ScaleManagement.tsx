@@ -55,7 +55,10 @@ export default function ScaleManagement({
     navigate({ search: (prev) => ({ ...prev, ...newState }), replace: true });
   };
 
-  const { data, isLoading, isFetching } = useGetTestScales(testId, tableState);
+  const { data, isLoading, isFetching, refetch } = useGetTestScales(
+    testId,
+    tableState,
+  );
   const { data: sectionData } = useGetTestSections(testId);
   const deleteMutation = useDeleteTestScaleMutation(testId);
 
@@ -275,6 +278,7 @@ export default function ScaleManagement({
         data={data?.data}
         meta={data?.meta}
         isLoading={isLoading || isFetching}
+        onRefresh={refetch}
         state={{
           ...tableState,
           sortBy: tableState.sortBy || "order",

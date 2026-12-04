@@ -1,4 +1,9 @@
-import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  MoreHorizontal,
+  RotateCcw,
+} from "lucide-react";
 import { useEffect, useState, type HTMLAttributes } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
@@ -39,6 +44,7 @@ interface DataTableProps<T, TState extends BaseListParams = BaseListParams> {
   state: TState;
   onStateChange: (newState: TState) => void;
   variant?: "default" | "child";
+  onRefresh?: () => void;
 }
 
 const parseFilterString = (filterParams?: string | string[]) => {
@@ -124,6 +130,7 @@ export function DataTable<T, TState extends BaseListParams = BaseListParams>({
   isLoading,
   state,
   variant = "default",
+  onRefresh,
   onStateChange,
 }: DataTableProps<T, TState>) {
   const isChild = variant === "child";
@@ -279,6 +286,17 @@ export function DataTable<T, TState extends BaseListParams = BaseListParams>({
             ))}
           </Select>
           <span>{t("common.table.rows")}</span>
+          {onRefresh && (
+            <IconButton
+              size="sm"
+              variant="ghost"
+              color="info"
+              loading={isLoading}
+              onClick={onRefresh}
+            >
+              <RotateCcw size={18} />
+            </IconButton>
+          )}
         </div>
       </div>
 

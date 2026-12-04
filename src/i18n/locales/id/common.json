@@ -77,7 +77,19 @@
     "welcome": "Selamat datang",
     "logout": "Logout",
     "loggingOut": "Keluar...",
-    "profileSettings": "Pengaturan Profil"
+    "profileSettings": "Pengaturan Profil",
+    "search": {
+      "trigger": "Cari menu...",
+      "placeholder": "Cari menu atau halaman...",
+      "noResults": "Tidak ada hasil ditemukan",
+      "noResultsHint": "Coba kata kunci lain atau periksa ejaan Anda",
+      "recent": "Pencarian Terakhir",
+      "clear": "Hapus",
+      "emptyHistory": "Belum ada riwayat pencarian. Menu yang Anda buka akan muncul di sini.",
+      "quickLinks": "Akses Cepat",
+      "closeHint": "Tutup",
+      "selectHint": "Pilih"
+    }
   },
   "guest": {
     "login": {

@@ -541,7 +541,6 @@ const ExampleField = ({ section }: { section?: SectionFormInitial }) => {
   const isMultiChoice =
     itemType === "MULTIPLE_CHOICE" || itemType === "MULTI_CHOICE";
   const showOptionsEditor = isChoice;
-  console.log({ itemType, config });
   const defaultOptionsCount = itemType === "FORCED_CHOICE" ? 2 : 5;
 
   const toggleJsonMode = () => {

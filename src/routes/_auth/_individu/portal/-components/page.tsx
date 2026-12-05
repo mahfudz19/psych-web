@@ -142,7 +142,6 @@ function PendingCard({
       <BlockError onRetry={onRetry} message="Gagal memuat tes yang tertunda." />
     );
   } else if (pending) {
-    console.log(pending);
     const pendingId = pending.testId;
     const answered = pending.answeredItems ?? 0;
     const total = pending.totalItems ?? 0;

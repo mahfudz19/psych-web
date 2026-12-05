@@ -26,7 +26,7 @@ export type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
   MoreProps;
 
 const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
-  (props: IconButtonProps, ref) => {
+  (props, ref) => {
     let {
       className,
       variant = "contained",

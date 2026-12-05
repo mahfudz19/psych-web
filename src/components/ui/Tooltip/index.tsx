@@ -1,13 +1,11 @@
-import {
-  useState,
-  useRef,
-  useEffect,
-  useLayoutEffect,
-  useCallback,
-  type ReactNode,
-} from "react";
+import { useRef, useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { twMerge } from "tailwind-merge";
+import {
+  TOP_LAYER_ANIMATION_DURATION,
+  TOP_LAYER_PANEL_CLASSES,
+  scheduleTopLayerOpen,
+} from "../../utility/topLayerAnimation";
 
 export type TooltipPosition =
   | "top-left"
@@ -28,9 +26,11 @@ export interface TooltipProps {
   title: ReactNode | ((close: () => void) => ReactNode);
   position?: TooltipPosition;
   interaction?: "hover" | "click";
+  interactive?: boolean;
+  arrow?: boolean;
   delay?: number;
   disabled?: boolean;
-  classNames?: { children?: string; tooltip?: string };
+  classNames?: { children?: string; tooltip?: string; arrow?: string };
 }
 
 export const getTransformOrigin = (pos: TooltipPosition): string => {
@@ -56,19 +56,24 @@ export default function Tooltip({
   children,
   position = "top-center",
   interaction = "hover",
+  interactive = false,
+  arrow = false,
   delay = 150,
   disabled = false,
   classNames,
 }: TooltipProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [hasRendered, setHasRendered] = useState(false);
+  const isOpenRef = useRef(false);
+  const isClosingRef = useRef(false);
 
   const triggerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
+  const arrowRef = useRef<HTMLDivElement>(null);
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openRafRef = useRef<number | null>(null);
+  const activeAbortRef = useRef<AbortController | null>(null);
 
   const clearTimers = () => {
     if (timerRef.current) {
@@ -79,9 +84,13 @@ export default function Tooltip({
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
+    if (openRafRef.current !== null) {
+      cancelAnimationFrame(openRafRef.current);
+      openRafRef.current = null;
+    }
   };
 
-  const updatePosition = useCallback(() => {
+  const updatePosition = () => {
     const triggerEl = triggerRef.current;
     const tooltipEl = tooltipRef.current;
     const innerEl = innerRef.current;
@@ -162,136 +171,147 @@ export default function Tooltip({
     tooltipEl.style.left = `${left}px`;
 
     innerEl.style.transformOrigin = getTransformOrigin(position);
-  }, [position]);
 
-  const openTooltip = useCallback(
-    (immediate = false) => {
-      if (disabled) return;
-      clearTimers();
-      if (!hasRendered) setHasRendered(true);
-
-      const executeOpen = () => {
-        setIsOpen(true);
-      };
-
-      if (immediate || delay === 0 || interaction === "click") {
-        executeOpen();
+    const arrowEl = arrowRef.current;
+    if (arrow && arrowEl) {
+      const arrowSize = 10;
+      if (position.startsWith("top") || position.startsWith("bottom")) {
+        const minX = Math.min(12, Math.max(4, pWidth / 2 - arrowSize / 2));
+        const maxX = Math.max(minX, pWidth - minX - arrowSize);
+        const rawX = tRect.left + tRect.width / 2 - left - arrowSize / 2;
+        arrowEl.style.left = `${Math.min(Math.max(rawX, minX), maxX)}px`;
+        arrowEl.style.top = "";
       } else {
-        timerRef.current = setTimeout(executeOpen, delay);
+        const minY = Math.min(12, Math.max(4, pHeight / 2 - arrowSize / 2));
+        const maxY = Math.max(minY, pHeight - minY - arrowSize);
+        const rawY = tRect.top + tRect.height / 2 - top - arrowSize / 2;
+        arrowEl.style.top = `${Math.min(Math.max(rawY, minY), maxY)}px`;
+        arrowEl.style.left = "";
       }
-    },
-    [disabled, hasRendered, delay, interaction],
-  );
+    }
+  };
 
-  const closeTooltip = useCallback(
-    (immediate = false) => {
-      clearTimers();
+  const openTooltip = (immediate = false) => {
+    if (disabled) return;
+    clearTimers();
 
-      const performClose = () => {
-        const inner = innerRef.current;
-        if (inner) {
-          inner.removeAttribute("data-state");
+    const executeOpen = () => {
+      const triggerEl = triggerRef.current;
+      const tooltip = tooltipRef.current;
+      const inner = innerRef.current;
+      if (!triggerEl || !triggerEl.isConnected || !tooltip || !inner) return;
+
+      isOpenRef.current = true;
+      isClosingRef.current = false;
+
+      try {
+        if (
+          typeof tooltip.showPopover === "function" &&
+          !tooltip.matches(":popover-open")
+        ) {
+          tooltip.showPopover();
         }
+      } catch {}
 
-        closeTimerRef.current = setTimeout(() => {
-          const tooltip = tooltipRef.current;
-          if (tooltip && typeof tooltip.hidePopover === "function") {
-            try {
-              if (tooltip.matches(":popover-open")) {
-                tooltip.hidePopover();
-              }
-            } catch (e) {}
+      updatePosition();
+      scheduleTopLayerOpen(inner, openRafRef, () => {
+        try {
+          if (tooltip.matches(":popover-open")) {
+            tooltip.setAttribute("data-state", "open");
           }
-          setIsOpen(false);
-        }, 150);
-      };
+        } catch {}
+      });
 
-      if (immediate) {
-        const inner = innerRef.current;
-        if (inner) inner.removeAttribute("data-state");
-        const tooltip = tooltipRef.current;
-        if (tooltip && typeof tooltip.hidePopover === "function") {
-          try {
-            if (tooltip.matches(":popover-open")) tooltip.hidePopover();
-          } catch (e) {}
+      if (!activeAbortRef.current) {
+        const controller = new AbortController();
+        activeAbortRef.current = controller;
+
+        window.addEventListener("scroll", updatePosition, {
+          capture: true,
+          signal: controller.signal,
+        });
+        window.addEventListener("resize", updatePosition, {
+          signal: controller.signal,
+        });
+        document.addEventListener(
+          "keydown",
+          (e) => {
+            if (e.key === "Escape") closeTooltip(true);
+          },
+          { signal: controller.signal },
+        );
+
+        if (interaction === "click") {
+          document.addEventListener(
+            "mousedown",
+            (e) => {
+              const target = e.target as Node;
+              if (
+                triggerRef.current?.contains(target) ||
+                tooltipRef.current?.contains(target) ||
+                innerRef.current?.contains(target)
+              ) {
+                return;
+              }
+              closeTooltip(true);
+            },
+            { signal: controller.signal },
+          );
         }
-        setIsOpen(false);
-      } else if (interaction === "click") {
-        performClose();
-      } else {
-        timerRef.current = setTimeout(performClose, 100);
       }
-    },
-    [interaction],
-  );
+    };
+
+    if (immediate || delay === 0 || interaction === "click") {
+      executeOpen();
+    } else {
+      timerRef.current = setTimeout(executeOpen, delay);
+    }
+  };
+
+  const closeTooltip = (skipGraceDelay = false) => {
+    clearTimers();
+
+    const performClose = () => {
+      const tooltip = tooltipRef.current;
+      if (!tooltip) return;
+
+      isClosingRef.current = true;
+      tooltip.removeAttribute("data-state");
+
+      closeTimerRef.current = setTimeout(() => {
+        try {
+          if (
+            typeof tooltip.hidePopover === "function" &&
+            tooltip.matches(":popover-open")
+          ) {
+            tooltip.hidePopover();
+          }
+        } catch {}
+        isOpenRef.current = false;
+        isClosingRef.current = false;
+        activeAbortRef.current?.abort();
+        activeAbortRef.current = null;
+        closeTimerRef.current = null;
+      }, TOP_LAYER_ANIMATION_DURATION);
+    };
+
+    if (skipGraceDelay || interaction === "click") {
+      performClose();
+    } else {
+      timerRef.current = setTimeout(performClose, 100);
+    }
+  };
 
   const toggleTooltip = () => {
-    if (isOpen) closeTooltip(true);
+    if (isOpenRef.current && !isClosingRef.current) closeTooltip(true);
     else openTooltip(true);
   };
 
-  useLayoutEffect(() => {
-    if (!isOpen) return;
-
-    const tooltip = tooltipRef.current;
-    const inner = innerRef.current;
-    if (!tooltip || !inner) return;
-
-    try {
-      if (typeof tooltip.showPopover === "function") {
-        if (!tooltip.matches(":popover-open")) {
-          tooltip.showPopover();
-        }
-      }
-    } catch (error) {}
-
-    updatePosition();
-
-    void inner.offsetWidth;
-
-    inner.setAttribute("data-state", "open");
-
-    const handleScrollResize = () => updatePosition();
-    window.addEventListener("scroll", handleScrollResize, true);
-    window.addEventListener("resize", handleScrollResize);
-
-    return () => {
-      window.removeEventListener("scroll", handleScrollResize, true);
-      window.removeEventListener("resize", handleScrollResize);
-    };
-  }, [isOpen, updatePosition]);
-
   useEffect(() => {
-    if (!isOpen) return;
-
-    const handleEvents = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent && e.key === "Escape") {
-        closeTooltip(true);
-        return;
-      }
-      if (e instanceof MouseEvent && interaction === "click") {
-        const target = e.target as Node;
-        if (
-          triggerRef.current?.contains(target) ||
-          tooltipRef.current?.contains(target) ||
-          innerRef.current?.contains(target)
-        ) {
-          return;
-        }
-        closeTooltip(true);
-      }
-    };
-
-    document.addEventListener("mousedown", handleEvents);
-    document.addEventListener("keydown", handleEvents);
     return () => {
-      document.removeEventListener("mousedown", handleEvents);
-      document.removeEventListener("keydown", handleEvents);
+      clearTimers();
+      activeAbortRef.current?.abort();
     };
-  }, [isOpen, interaction, closeTooltip]);
-
-  useEffect(() => {
-    return () => clearTimers();
   }, []);
 
   return (
@@ -310,42 +330,58 @@ export default function Tooltip({
         {children}
       </div>
 
-      {hasRendered &&
-        createPortal(
+      {createPortal(
+        <div
+          ref={tooltipRef}
+          role="tooltip"
+          popover="manual"
+          className={twMerge(
+            "fixed inset-auto p-0 m-0 border-0 bg-transparent overflow-visible pointer-events-none z-9999",
+          )}
+        >
           <div
-            ref={tooltipRef}
-            role="tooltip"
-            popover="manual"
+            ref={innerRef}
+            onMouseEnter={
+              interaction === "hover" ? () => openTooltip(true) : undefined
+            }
+            onMouseLeave={
+              interaction === "hover" ? () => closeTooltip() : undefined
+            }
             className={twMerge(
-              "fixed p-0 m-0 border-0 bg-transparent overflow-visible pointer-events-none z-9999",
+              "relative rounded-lg px-2.5 py-1 text-xs font-medium shadow-md border border-divider",
+              "bg-bg-paper text-text-primary",
+              TOP_LAYER_PANEL_CLASSES,
+              interaction === "hover" && !interactive
+                ? "pointer-events-none"
+                : "[[data-state=open]>&]:pointer-events-auto",
+              classNames?.tooltip,
             )}
           >
-            <div
-              ref={innerRef}
-              onMouseEnter={
-                interaction === "hover" ? () => openTooltip(true) : undefined
-              }
-              onMouseLeave={
-                interaction === "hover" ? () => closeTooltip() : undefined
-              }
-              className={twMerge(
-                "rounded-lg px-2.5 py-1 text-xs font-medium shadow-md border border-divider",
-                "bg-bg-paper text-text-primary transition-all duration-150 ease-out transform",
-                "opacity-0 scale-95 pointer-events-none",
-                "data-[state=open]:opacity-100 data-[state=open]:scale-100",
-                interaction === "hover"
-                  ? "pointer-events-none"
-                  : "data-[state=open]:pointer-events-auto",
-                classNames?.tooltip,
-              )}
-            >
-              {typeof title === "function"
-                ? title(() => closeTooltip(true))
-                : title}
-            </div>
-          </div>,
-          document.body,
-        )}
+            {arrow && (
+              <div
+                ref={arrowRef}
+                aria-hidden="true"
+                className={twMerge(
+                  "absolute w-2.5 h-2.5 rotate-45 border-inherit pointer-events-none bg-inherit",
+                  position.startsWith("top") &&
+                    "bottom-[-0.257rem] border-r border-b",
+                  position.startsWith("bottom") &&
+                    "top-[-0.257rem] border-l border-t",
+                  position.startsWith("left") &&
+                    "right-[-0.257rem] border-t border-r",
+                  position.startsWith("right") &&
+                    "left-[-0.257rem] border-b border-l",
+                  classNames?.arrow,
+                )}
+              />
+            )}
+            {typeof title === "function"
+              ? title(() => closeTooltip(true))
+              : title}
+          </div>
+        </div>,
+        document.body,
+      )}
     </>
   );
 }

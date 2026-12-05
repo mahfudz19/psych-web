@@ -1,8 +1,8 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronUp, Clock } from "lucide-react";
 import type React from "react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
 
 const SelectorTime = (
@@ -26,8 +26,10 @@ const SelectorTime = (
   const hourInputRef = useRef<HTMLInputElement>(null);
   const minuteInputRef = useRef<HTMLInputElement>(null);
 
-  // Refs for tracking focus and touch/mouse interactions
-  const focusedInputRef = useRef<"hour" | "minute" | null>(null);
+  // State & refs for tracking focus and touch/mouse interactions
+  const [focusedInput, setFocusedInput] = useState<"hour" | "minute" | null>(
+    null,
+  );
   const touchStartYRef = useRef<number | null>(null);
   const activePartRef = useRef<"hour" | "minute" | null>(null);
 
@@ -171,7 +173,7 @@ const SelectorTime = (
 
   // Handle focus
   const handleFocus = (part: "hour" | "minute") => {
-    focusedInputRef.current = part;
+    setFocusedInput(part);
     onFocus(part === "hour" ? "hourInput" : "minuteInput", dateType);
   };
 
@@ -181,7 +183,7 @@ const SelectorTime = (
       e.relatedTarget !== hourInputRef.current &&
       e.relatedTarget !== minuteInputRef.current
     )
-      focusedInputRef.current = null;
+      setFocusedInput(null);
   };
 
   return (
@@ -206,7 +208,7 @@ const SelectorTime = (
               "h-10 flex items-center justify-center transition-all duration-200 w-full",
               offset === 0 ? "text-lg font-bold" : "text-sm text-gray-400",
               Math.abs(offset) > 1 && "opacity-30",
-              focusedInputRef.current === focusedElement &&
+              focusedInput === focusedElement &&
                 offset === 0 &&
                 "text-blue-600",
               !disabled && "cursor-pointer",
@@ -230,9 +232,7 @@ const SelectorTime = (
           <div
             className={twMerge(
               "absolute top-1/2 left-0 right-0 h-10 -mt-5 border-y transition-colors duration-500 border-divider",
-              focusedInputRef.current === focusedElement
-                ? "bg-primary-main/25"
-                : "",
+              focusedInput === focusedElement ? "bg-primary-main/25" : "",
             )}
           />
         </div>
@@ -294,13 +294,13 @@ export default function TimeSelector(props: TimeSelectorProps) {
   return (
     <div
       className={twMerge(
-        "relative flex items-center gap-1 bg-background-paper",
+        "relative flex items-center gap-1 bg-bg-paper",
         "border-x sm:border-none sm:p-1",
         props.disabled && "opacity-50 pointer-events-none",
       )}
     >
       <div className="text-xs text-center font-thin uppercase sm:capitalize z-10 absolute -top-0.5 left-2 right-2 flex items-center justify-center">
-        <div className="bg-background-paper px-3">{props.label}</div>
+        <div className="bg-bg-paper px-3">{props.label}</div>
       </div>
 
       {/* Hour selector */}
@@ -308,6 +308,257 @@ export default function TimeSelector(props: TimeSelectorProps) {
       <div className="text-xl font-bold">:</div>
       {/* Minute selector */}
       <SelectorTime {...props} focusedElement="minute" />
+    </div>
+  );
+}
+
+type RangeTimePillProps = {
+  label: string;
+  hourValue: string;
+  minuteValue: string;
+  dateType: "start" | "end";
+  handleTimeChange: TimeSelectorProps["handleTimeChange"];
+  registerHourRef: TimeSelectorProps["registerHourRef"];
+  registerMinuteRef: TimeSelectorProps["registerMinuteRef"];
+  onFocus: TimeSelectorProps["onFocus"];
+  disabled?: boolean;
+};
+
+function stepTime(current: string, delta: number, max: number) {
+  const parsed = Number.parseInt(current, 10);
+  const base = Number.isNaN(parsed) ? (delta > 0 ? -1 : 0) : parsed;
+  return (((base + delta) % max) + max) % max;
+}
+
+function RangeTimePill({
+  label,
+  hourValue,
+  minuteValue,
+  dateType,
+  handleTimeChange,
+  registerHourRef,
+  registerMinuteRef,
+  onFocus,
+  disabled = false,
+}: RangeTimePillProps) {
+  const hourRef = useRef<HTMLInputElement | null>(null);
+  const minuteRef = useRef<HTMLInputElement | null>(null);
+
+  const commitStep = (type: "hour" | "minute", delta: number) => {
+    if (disabled) return;
+    const max = type === "hour" ? 24 : 60;
+    const current = type === "hour" ? hourValue : minuteValue;
+    const next = stepTime(current, delta, max).toString().padStart(2, "0");
+    handleTimeChange(next, type, dateType);
+    if (type === "hour") hourRef.current?.focus();
+    else minuteRef.current?.focus();
+  };
+
+  const normalizeOnBlur = (type: "hour" | "minute", raw: string) => {
+    if (disabled || raw === "") return;
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isNaN(parsed)) return;
+    const max = type === "hour" ? 23 : 59;
+    const clamped = Math.min(Math.max(parsed, 0), max)
+      .toString()
+      .padStart(2, "0");
+    if (clamped !== raw) handleTimeChange(clamped, type, dateType);
+  };
+
+  const handleSegmentKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>,
+    type: "hour" | "minute",
+  ) => {
+    if (disabled) return;
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      commitStep(type, 1);
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      commitStep(type, -1);
+    }
+  };
+
+  return (
+    <div
+      className={twMerge(
+        "flex items-center gap-2 rounded-xl border border-divider bg-bg-default px-2.5 py-1.5 transition-colors focus-within:border-primary-main focus-within:ring-2 focus-within:ring-primary-main/20",
+        disabled && "opacity-50 pointer-events-none",
+      )}
+    >
+      <div className="flex items-center gap-1.5 text-xs font-medium text-text-secondary">
+        <Clock className="h-3.5 w-3.5 shrink-0" />
+        <span>{label}</span>
+      </div>
+
+      <div className="flex items-center gap-0.5">
+        {/* Hour stepper */}
+        <div className="flex flex-col items-center">
+          <button
+            type="button"
+            tabIndex={-1}
+            disabled={disabled}
+            aria-label={`${label} tambah jam`}
+            onClick={(e) => {
+              e.stopPropagation();
+              commitStep("hour", 1);
+            }}
+            className="flex h-3.5 w-6 items-center justify-center rounded text-text-secondary hover:bg-divider/50 hover:text-primary-main"
+          >
+            <ChevronUp className="h-3 w-3" />
+          </button>
+          <input
+            ref={(el) => {
+              hourRef.current = el;
+              registerHourRef(dateType, el);
+            }}
+            type="text"
+            inputMode="numeric"
+            maxLength={2}
+            placeholder="00"
+            value={hourValue}
+            disabled={disabled}
+            aria-label={`${label} jam`}
+            onFocus={(e) => {
+              e.target.select();
+              onFocus("hourInput", dateType);
+            }}
+            onChange={(e) => handleTimeChange(e.target.value, "hour", dateType)}
+            onBlur={(e) => normalizeOnBlur("hour", e.target.value)}
+            onKeyDown={(e) => handleSegmentKeyDown(e, "hour")}
+            className="w-[2.4ch] bg-transparent text-center text-sm font-semibold tabular-nums text-text-primary outline-none placeholder:text-text-disabled"
+          />
+          <button
+            type="button"
+            tabIndex={-1}
+            disabled={disabled}
+            aria-label={`${label} kurangi jam`}
+            onClick={(e) => {
+              e.stopPropagation();
+              commitStep("hour", -1);
+            }}
+            className="flex h-3.5 w-6 items-center justify-center rounded text-text-secondary hover:bg-divider/50 hover:text-primary-main"
+          >
+            <ChevronDown className="h-3 w-3" />
+          </button>
+        </div>
+
+        <span className="text-sm font-bold text-text-secondary">:</span>
+
+        {/* Minute stepper */}
+        <div className="flex flex-col items-center">
+          <button
+            type="button"
+            tabIndex={-1}
+            disabled={disabled}
+            aria-label={`${label} tambah menit`}
+            onClick={(e) => {
+              e.stopPropagation();
+              commitStep("minute", 1);
+            }}
+            className="flex h-3.5 w-6 items-center justify-center rounded text-text-secondary hover:bg-divider/50 hover:text-primary-main"
+          >
+            <ChevronUp className="h-3 w-3" />
+          </button>
+          <input
+            ref={(el) => {
+              minuteRef.current = el;
+              registerMinuteRef(dateType, el);
+            }}
+            type="text"
+            inputMode="numeric"
+            maxLength={2}
+            placeholder="00"
+            value={minuteValue}
+            disabled={disabled}
+            aria-label={`${label} menit`}
+            onFocus={(e) => {
+              e.target.select();
+              onFocus("minuteInput", dateType);
+            }}
+            onChange={(e) =>
+              handleTimeChange(e.target.value, "minute", dateType)
+            }
+            onBlur={(e) => normalizeOnBlur("minute", e.target.value)}
+            onKeyDown={(e) => handleSegmentKeyDown(e, "minute")}
+            className="w-[2.4ch] bg-transparent text-center text-sm font-semibold tabular-nums text-text-primary outline-none placeholder:text-text-disabled"
+          />
+          <button
+            type="button"
+            tabIndex={-1}
+            disabled={disabled}
+            aria-label={`${label} kurangi menit`}
+            onClick={(e) => {
+              e.stopPropagation();
+              commitStep("minute", -1);
+            }}
+            className="flex h-3.5 w-6 items-center justify-center rounded text-text-secondary hover:bg-divider/50 hover:text-primary-main"
+          >
+            <ChevronDown className="h-3 w-3" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type RangeTimeSelectorProps = {
+  startHour: string;
+  startMinute: string;
+  endHour: string;
+  endMinute: string;
+  startDisabled: boolean;
+  endDisabled: boolean;
+  handleTimeChange: TimeSelectorProps["handleTimeChange"];
+  registerHourRef: TimeSelectorProps["registerHourRef"];
+  registerMinuteRef: TimeSelectorProps["registerMinuteRef"];
+  onFocus: TimeSelectorProps["onFocus"];
+  stacked?: boolean;
+};
+
+export function RangeTimeSelector({
+  startHour,
+  startMinute,
+  endHour,
+  endMinute,
+  startDisabled,
+  endDisabled,
+  handleTimeChange,
+  registerHourRef,
+  registerMinuteRef,
+  onFocus,
+  stacked = false,
+}: RangeTimeSelectorProps) {
+  return (
+    <div
+      className={twMerge(
+        "flex items-center justify-center gap-2",
+        stacked ? "flex-col w-full p-4" : "flex-wrap sm:flex-nowrap",
+      )}
+    >
+      <RangeTimePill
+        label="Start"
+        hourValue={startHour}
+        minuteValue={startMinute}
+        dateType="start"
+        handleTimeChange={handleTimeChange}
+        registerHourRef={registerHourRef}
+        registerMinuteRef={registerMinuteRef}
+        onFocus={onFocus}
+        disabled={startDisabled}
+      />
+      {!stacked && <span className="text-text-secondary font-medium">&ndash;</span>}
+      <RangeTimePill
+        label="End"
+        hourValue={endHour}
+        minuteValue={endMinute}
+        dateType="end"
+        handleTimeChange={handleTimeChange}
+        registerHourRef={registerHourRef}
+        registerMinuteRef={registerMinuteRef}
+        onFocus={onFocus}
+        disabled={endDisabled}
+      />
     </div>
   );
 }

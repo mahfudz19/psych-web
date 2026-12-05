@@ -206,58 +206,54 @@ export interface AlertProps
   closable?: boolean;
 }
 
-const Alert = forwardRef<HTMLDivElement, AlertProps>(
-  (
-    {
-      className,
-      variant,
-      severity = "info",
-      icon,
-      onClose,
-      action,
-      closable,
-      children,
-      ...props
-    },
-    ref,
-  ) => {
-    const IconComponent = severityIcons[severity as keyof typeof severityIcons];
-    const showIcon = icon !== false;
-    const customIcon = typeof icon === "object" ? icon : null;
+const Alert = forwardRef<HTMLDivElement, AlertProps>((alertProps, ref) => {
+  const {
+    className,
+    variant,
+    severity = "info",
+    icon,
+    onClose,
+    action,
+    closable,
+    children,
+    ...props
+  } = alertProps;
+  const IconComponent = severityIcons[severity as keyof typeof severityIcons];
+  const showIcon = icon !== false;
+  const customIcon = typeof icon === "object" ? icon : null;
 
-    return (
-      <div
-        ref={ref}
-        role="alert"
-        aria-live="polite"
-        className={twMerge(alertVariants({ variant, severity }), className)}
-        {...props}
-      >
-        {showIcon && (
-          <div className="self-start">
-            {customIcon || <IconComponent fontSize={16} />}
-          </div>
-        )}
-        <div className="flex-1 flex flex-col gap-1">{children}</div>
-        {(action || closable || onClose) && (
-          <div className="inline-flex items-center gap-2 ml-auto pl-4 self-start">
-            {action}
-            {(closable || onClose) && (
-              <IconButton
-                onClick={onClose}
-                variant="text"
-                color={severity || "info"}
-                aria-label="Close alert"
-              >
-                <X fontSize={16} />
-              </IconButton>
-            )}
-          </div>
-        )}
-      </div>
-    );
-  },
-);
+  return (
+    <div
+      ref={ref}
+      role="alert"
+      aria-live="polite"
+      className={twMerge(alertVariants({ variant, severity }), className)}
+      {...props}
+    >
+      {showIcon && (
+        <div className="self-start">
+          {customIcon || <IconComponent fontSize={16} />}
+        </div>
+      )}
+      <div className="flex-1 flex flex-col gap-1">{children}</div>
+      {(action || closable || onClose) && (
+        <div className="inline-flex items-center gap-2 ml-auto pl-4 self-start">
+          {action}
+          {(closable || onClose) && (
+            <IconButton
+              onClick={onClose}
+              variant="text"
+              color={severity || "info"}
+              aria-label="Close alert"
+            >
+              <X fontSize={16} />
+            </IconButton>
+          )}
+        </div>
+      )}
+    </div>
+  );
+});
 Alert.displayName = "Alert";
 
 // Toast-specific Alert component that integrates with your toast manager

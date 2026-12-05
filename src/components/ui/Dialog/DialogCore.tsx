@@ -1,5 +1,10 @@
-import { useRef, useState, type HTMLAttributes } from "react";
+import { useEffect, useRef, useState, type HTMLAttributes } from "react";
 import { twMerge } from "tailwind-merge";
+import {
+  TOP_LAYER_PANEL_CLASSES,
+  TOP_LAYER_TRANSITION_CLASSES,
+  scheduleTopLayerOpen,
+} from "../../utility/topLayerAnimation";
 
 export type DialogMaxWidth =
   | "xs"
@@ -54,14 +59,57 @@ function Dialog(props: DialogProps) {
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
+  const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openRafRef = useRef<number | null>(null);
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const backdropClickStartRef = useRef<boolean>(false);
+  const triggerRectRef = useRef<DOMRect | null>(null);
 
   const [isMounted, setIsMounted] = useState(!isDynamic);
 
+  const startOpenTransition = () => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (!dialog.open) dialog.showModal();
+
+    const contentEl = scroll === "paper" ? dialog : innerRef.current;
+    const triggerRect = triggerRectRef.current;
+
+    if (contentEl && triggerRect) {
+      contentEl.style.transformOrigin = "center center";
+      const contentRect = contentEl.getBoundingClientRect();
+
+      const triggerCenterX = triggerRect.left + triggerRect.width / 2;
+      const triggerCenterY = triggerRect.top + triggerRect.height / 2;
+
+      const unscaledLeft =
+        contentRect.left + contentRect.width / 2 - contentEl.offsetWidth / 2;
+      const unscaledTop =
+        contentRect.top + contentRect.height / 2 - contentEl.offsetHeight / 2;
+
+      const originX = triggerCenterX - unscaledLeft;
+      const originY = triggerCenterY - unscaledTop;
+
+      contentEl.style.transformOrigin = `${originX}px ${originY}px`;
+    } else if (contentEl) {
+      contentEl.style.transformOrigin = "center center";
+    }
+
+    scheduleTopLayerOpen(contentEl, openRafRef, () => {
+      if (dialog.open) dialog.setAttribute("data-state", "open");
+    });
+  };
+
   const openDialog = (e?: React.MouseEvent | Element | Event) => {
-    if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
-    if (isDynamic) setIsMounted(true);
+    if (openTimerRef.current) {
+      clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
 
     let triggerEl: Element | null = null;
     if (e) {
@@ -72,46 +120,56 @@ function Dialog(props: DialogProps) {
       }
     }
 
-    setTimeout(() => {
-      const dialog = dialogRef.current;
-      if (!dialog) return;
+    let rect: DOMRect | null = null;
+    if (triggerEl?.isConnected) {
+      const measured = triggerEl.getBoundingClientRect();
+      if (measured.width > 0 || measured.height > 0) rect = measured;
+    }
+    triggerRectRef.current = rect;
 
-      if (!dialog.open) dialog.showModal();
+    if (isDynamic && !isMounted) {
+      setIsMounted(true);
+      openTimerRef.current = setTimeout(() => {
+        openTimerRef.current = null;
+        startOpenTransition();
+      }, 0);
+      return;
+    }
 
-      const contentEl = scroll === "paper" ? dialog : innerRef.current;
-
-      if (contentEl && triggerEl) {
-        const contentRect = contentEl.getBoundingClientRect();
-        const triggerRect = triggerEl.getBoundingClientRect();
-
-        const triggerCenterX = triggerRect.left + triggerRect.width / 2;
-        const triggerCenterY = triggerRect.top + triggerRect.height / 2;
-
-        const originX = triggerCenterX - contentRect.left;
-        const originY = triggerCenterY - contentRect.top;
-
-        contentEl.style.transformOrigin = `${originX}px ${originY}px`;
-      } else if (contentEl) {
-        contentEl.style.transformOrigin = "center center";
-      }
-
-      requestAnimationFrame(() => dialog.setAttribute("data-state", "open"));
-    }, 0);
+    startOpenTransition();
   };
 
   const closeDialog = () => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
+    if (openTimerRef.current) {
+      clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (openRafRef.current !== null) {
+      cancelAnimationFrame(openRafRef.current);
+      openRafRef.current = null;
+    }
+
     dialog.removeAttribute("data-state");
 
     if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
 
     closeTimeoutRef.current = setTimeout(() => {
-      dialog.close();
+      if (dialog.open) dialog.close();
       if (isDynamic) setIsMounted(false);
+      closeTimeoutRef.current = null;
     }, 300);
   };
+
+  useEffect(() => {
+    return () => {
+      if (openTimerRef.current) clearTimeout(openTimerRef.current);
+      if (openRafRef.current !== null) cancelAnimationFrame(openRafRef.current);
+      if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
+    };
+  }, []);
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDialogElement>) => {
     if (e.target === e.currentTarget) backdropClickStartRef.current = true;
@@ -175,17 +233,16 @@ function Dialog(props: DialogProps) {
         onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
         className={twMerge(
-          "group fixed inset-0 m-auto",
-          "transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
-          "opacity-0 data-[state=open]:opacity-100",
+          "fixed inset-0 m-auto",
           "backdrop:bg-black/40 backdrop:backdrop-blur-xs",
-          "backdrop:transition-all backdrop:duration-300 backdrop:ease-out",
+          "backdrop:transition-opacity backdrop:duration-300 backdrop:ease-out",
           "backdrop:opacity-0 data-[state=open]:backdrop:opacity-100",
 
           scroll === "paper" && [
             "bg-bg-paper border border-divider rounded-3xl w-full shadow-2xl",
             "max-h-[calc(100dvh-4rem)] overflow-y-auto",
-            "scale-50 data-[state=open]:scale-100",
+            TOP_LAYER_TRANSITION_CLASSES,
+            "data-[state=open]:opacity-100 data-[state=open]:scale-100 data-[state=open]:pointer-events-auto",
             maxWidthClasses[maxWidth],
             className,
           ],
@@ -204,8 +261,8 @@ function Dialog(props: DialogProps) {
             className={twMerge(
               "bg-bg-paper border border-divider rounded-3xl w-full shadow-2xl relative",
               "my-auto shrink-0 flex flex-col",
-              "transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
-              "scale-75 group-data-[state=open]:scale-100",
+              TOP_LAYER_PANEL_CLASSES,
+              "[[data-state=open]>&]:pointer-events-auto",
               maxWidthClasses[maxWidth],
               maxWidth === "full" &&
                 "max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-4rem)] overflow-y-auto",

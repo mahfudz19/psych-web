@@ -38,8 +38,9 @@ const inputVariants = cva(
 );
 
 const Textarea = forwardRef<HTMLTextAreaElement, InputProps>(
-  ({ color, size, className, ...restProps }: InputProps) => (
+  ({ color, size, className, ...restProps }, ref) => (
     <textarea
+      ref={ref}
       {...restProps}
       className={twMerge(inputVariants({ color, size, className }))}
     />

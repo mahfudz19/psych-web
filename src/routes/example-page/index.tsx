@@ -1,20 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import DarkMode from "../../components/layout/Topbar/DarkMode";
-import Button from "../../components/ui/Button";
-import Chip from "../../components/ui/Chip";
-import IconButton from "../../components/ui/IconButton";
-import Input from "../../components/ui/Input";
-import Tabs from "../../components/ui/Tabs";
-import Tab from "../../components/ui/Tabs/Tab";
-import TabContent from "../../components/ui/Tabs/TabContent";
+import { ButtonShowcase } from "./-component/ButtonShowcase";
+import { TabsPage } from "./-component/TabsPage";
+import { ChipShowcase } from "./-component/ChipShowcase";
+import { InputDateShowcase } from "./-component/InputDateShowcase";
 
 export const Route = createFileRoute("/example-page/")({
   component,
 });
 
 function component() {
-  type MenuKey = "button" | "tabs" | "chip";
+  type MenuKey = "button" | "tabs" | "chip" | "input-date";
 
   interface MenuItem {
     id: MenuKey;
@@ -79,6 +76,26 @@ function component() {
             strokeLinejoin="round"
             strokeWidth={2}
             d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+          />
+        </svg>
+      ),
+    },
+    {
+      id: "input-date",
+      label: "Input Date",
+      description: "Single, range, time & custom",
+      icon: (
+        <svg
+          className="w-5 h-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
           />
         </svg>
       ),
@@ -160,399 +177,9 @@ function component() {
           {activeMenu === "button" && <ButtonShowcase />}
           {activeMenu === "tabs" && <TabsPage />}
           {activeMenu === "chip" && <ChipShowcase />}
+          {activeMenu === "input-date" && <InputDateShowcase />}
         </div>
       </main>
-    </div>
-  );
-}
-
-function ButtonShowcase() {
-  const COLORS = [
-    "primary",
-    "secondary",
-    "success",
-    "error",
-    "warning",
-    "info",
-    "neutral",
-  ] as const;
-
-  return (
-    <div className="p-8 max-w-7xl mx-auto space-y-16 bg-neutral-50 dark:bg-neutral-900 min-h-screen rounded-xl text-neutral-800 dark:text-neutral-100">
-      <div className="border-b pb-6">
-        <h1 className="text-4xl font-extrabold tracking-tight">
-          Komponen UI Showcase
-        </h1>
-        <p className="text-neutral-500 mt-2 text-lg">
-          Galeri lengkap untuk menguji semua variasi komponen Button dan
-          IconButton.
-        </p>
-      </div>
-
-      {/* ========================================================= */}
-      {/* BAGIAN 1: REGULAR BUTTONS */}
-      {/* ========================================================= */}
-      <div className="space-y-12">
-        <div className="border-l-4 border-primary-main pl-4">
-          <h2 className="text-3xl font-bold">1. Standard Button</h2>
-          <p className="text-neutral-500 text-sm mt-1">
-            Tombol standar dengan teks dan ikon opsional.
-          </p>
-        </div>
-
-        {/* Variants & Colors */}
-        <section className="space-y-6">
-          <h3 className="text-2xl font-semibold">1.1 Variants & Colors</h3>
-
-          <div className="space-y-3">
-            <h4 className="text-sm font-medium uppercase tracking-wider text-neutral-400">
-              Contained (Default)
-            </h4>
-            <div className="flex flex-wrap gap-4 p-6 border border-divider rounded-xl">
-              {COLORS.map((color) => (
-                <Button
-                  key={`contained-${color}`}
-                  variant="contained"
-                  color={color}
-                >
-                  {color}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <h4 className="text-sm font-medium uppercase tracking-wider text-neutral-400">
-              Outlined
-            </h4>
-            <div className="flex flex-wrap gap-4 p-6 border border-divider rounded-xl">
-              {COLORS.map((color) => (
-                <Button
-                  key={`outlined-${color}`}
-                  variant="outlined"
-                  color={color}
-                >
-                  {color}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <h4 className="text-sm font-medium uppercase tracking-wider text-neutral-400">
-              Text
-            </h4>
-            <div className="flex flex-wrap gap-4 p-6 border border-divider rounded-xl">
-              {COLORS.map((color) => (
-                <Button key={`text-${color}`} variant="text" color={color}>
-                  {color}
-                </Button>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Sizes, States, Icons, Utility */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <section className="space-y-4">
-            <h3 className="text-xl font-semibold">1.2 Sizes</h3>
-            <div className="flex flex-wrap items-center gap-6 p-6 border border-divider rounded-xl h-full">
-              <Button size="sm">Small</Button>
-              <Button size="md">Medium</Button>
-              <Button size="lg">Large</Button>
-            </div>
-          </section>
-
-          <section className="space-y-4">
-            <h3 className="text-xl font-semibold">1.3 States</h3>
-            <div className="flex flex-wrap items-center gap-6 p-6 border border-divider rounded-xl h-full">
-              <Button disabled>Disabled</Button>
-              <Button variant="outlined" disabled>
-                Disabled Outlined
-              </Button>
-              <Button loading>Loading</Button>
-            </div>
-          </section>
-
-          <section className="space-y-4">
-            <h3 className="text-xl font-semibold">1.4 Icons & Utilities</h3>
-            <div className="flex flex-wrap items-center gap-6 p-6 border border-divider rounded-xl h-full">
-              <Button startIcon={<span>👈</span>}>Start</Button>
-              <Button endIcon={<span>👉</span>} color="secondary">
-                End
-              </Button>
-              <Button noRipple color="warning">
-                No Ripple
-              </Button>
-              <Button fullWidth color="info">
-                Full Width
-              </Button>
-            </div>
-          </section>
-        </div>
-      </div>
-
-      {/* ========================================================= */}
-      {/* BAGIAN 2: ICON BUTTONS */}
-      {/* ========================================================= */}
-      <div className="space-y-12 pt-8 border-t border-divider">
-        <div className="border-l-4 border-secondary-main pl-4">
-          <h2 className="text-3xl font-bold">2. Icon Button</h2>
-          <p className="text-neutral-500 text-sm mt-1">
-            Tombol berbentuk lingkaran khusus untuk menampung satu ikon[cite:
-            6].
-          </p>
-        </div>
-
-        {/* Variants & Colors */}
-        <section className="space-y-6">
-          <h3 className="text-2xl font-semibold">2.1 Variants & Colors</h3>
-
-          <div className="space-y-3">
-            <h4 className="text-sm font-medium uppercase tracking-wider text-neutral-400">
-              Contained
-            </h4>
-            <div className="flex flex-wrap gap-4 p-6 border border-divider rounded-xl">
-              {COLORS.map((color) => (
-                <IconButton
-                  key={`icon-contained-${color}`}
-                  variant="contained"
-                  color={color}
-                >
-                  🌟
-                </IconButton>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <h4 className="text-sm font-medium uppercase tracking-wider text-neutral-400">
-              Outlined
-            </h4>
-            <div className="flex flex-wrap gap-4 p-6 border border-divider rounded-xl">
-              {COLORS.map((color) => (
-                <IconButton
-                  key={`icon-outlined-${color}`}
-                  variant="outlined"
-                  color={color}
-                >
-                  🌟
-                </IconButton>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <h4 className="text-sm font-medium uppercase tracking-wider text-neutral-400">
-              Text
-            </h4>
-            <div className="flex flex-wrap gap-4 p-6 border border-divider rounded-xl bg-neutral-200 dark:bg-neutral-800">
-              {COLORS.map((color) => (
-                <IconButton
-                  key={`icon-text-${color}`}
-                  variant="text"
-                  color={color}
-                >
-                  🌟
-                </IconButton>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Sizes & States */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <section className="space-y-4">
-            <h3 className="text-xl font-semibold">2.2 Sizes</h3>
-            <div className="flex flex-wrap items-end gap-6 p-6 border border-divider rounded-xl h-full">
-              <IconButton size="sm" color="info">
-                👍
-              </IconButton>
-              <IconButton size="md" color="success">
-                👍
-              </IconButton>
-              <IconButton size="lg" color="error">
-                👍
-              </IconButton>
-            </div>
-          </section>
-
-          <section className="space-y-4">
-            <h3 className="text-xl font-semibold">2.3 States & Utilities</h3>
-            <div className="flex flex-wrap items-center gap-6 p-6 border border-divider rounded-xl h-full">
-              <IconButton disabled>🚫</IconButton>
-              <IconButton variant="outlined" disabled>
-                🚫
-              </IconButton>
-              <IconButton loading>⏳</IconButton>
-              <IconButton noRipple color="warning">
-                ⚡
-              </IconButton>
-            </div>
-          </section>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function TabsPage() {
-  const myTabs = [
-    {
-      value: "general",
-      label: "Umum",
-    },
-    {
-      value: "security",
-      label: "Keamanan",
-    },
-    {
-      value: "billing",
-      label: "Tagihan",
-    },
-    {
-      value: "notifications",
-      label: "Pemberitahuan",
-    },
-    {
-      value: "integrations",
-      label: "Integrasi",
-    },
-  ];
-
-  const [activeTab, setActiveTab] = useState("integrations");
-
-  const handleChange = (newValue: string) => {
-    setActiveTab(newValue);
-  };
-
-  return (
-    <div className="p-6 max-w-md mx-auto">
-      <Tabs value={activeTab} onChange={handleChange}>
-        {myTabs.map((tab) => (
-          <Tab label={tab.label} value={tab.value} key={tab.value} />
-        ))}
-      </Tabs>
-
-      {myTabs.map((tab) => (
-        <TabContent value={tab.value} activeValue={activeTab}>
-          <div className="p-4 bg-bg-paper border border-divider rounded-xl">
-            <label className="block text-sm mb-2">Item One Input</label>
-            <Input placeholder="Ketik sesuatu..." className="w-full" />
-          </div>
-        </TabContent>
-      ))}
-    </div>
-  );
-}
-
-function ChipShowcase() {
-  const COLORS = [
-    "primary",
-    "secondary",
-    "success",
-    "error",
-    "warning",
-    "info",
-    "white",
-  ] as const;
-
-  const VARIANTS = [
-    { key: "contained", title: "Contained (Default)" },
-    { key: "outlined", title: "Outlined" },
-    { key: "light", title: "Light" },
-  ] as const;
-
-  return (
-    <div className="p-8 max-w-7xl mx-auto space-y-16 bg-neutral-50 dark:bg-neutral-900 min-h-screen rounded-xl text-neutral-800 dark:text-neutral-100">
-      {/* Header */}
-      <div className="border-b pb-6">
-        <h1 className="text-4xl font-extrabold tracking-tight">
-          Komponen Chip Showcase
-        </h1>
-        <p className="text-neutral-500 mt-2 text-lg">
-          Galeri lengkap untuk menguji semua variasi, ukuran, dan ikon pada
-          komponen Chip.
-        </p>
-      </div>
-
-      {/* BAGIAN 1: VARIANTS & COLORS */}
-      <div className="space-y-12">
-        <div className="border-l-4 border-primary-main pl-4">
-          <h2 className="text-3xl font-bold">1. Variants & Colors</h2>
-          <p className="text-neutral-500 text-sm mt-1">
-            Kombinasi antara tipe varian (Contained, Outlined, Light) dengan
-            skema warna yang tersedia.
-          </p>
-        </div>
-
-        <section className="space-y-8">
-          {VARIANTS.map(({ key, title }) => (
-            <div key={key} className="space-y-3">
-              <h3 className="text-sm font-medium uppercase tracking-wider text-neutral-400">
-                {title}
-              </h3>
-              <div className="flex flex-wrap items-center gap-4 p-6 border border-divider rounded-xl bg-white/50 dark:bg-neutral-800/50">
-                {COLORS.map((color) => (
-                  <Chip key={`${key}-${color}`} variant={key} color={color}>
-                    {color}
-                  </Chip>
-                ))}
-              </div>
-            </div>
-          ))}
-        </section>
-      </div>
-
-      {/* BAGIAN 2: SIZES & ICONS */}
-      <div className="space-y-12 pt-8 border-t border-divider">
-        <div className="border-l-4 border-secondary-main pl-4">
-          <h2 className="text-3xl font-bold">2. Sizes & Icons</h2>
-          <p className="text-neutral-500 text-sm mt-1">
-            Pengujian skala ukuran dan integrasi ikon opsional (Start Icon & End
-            Icon).
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Sizes */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-semibold">2.1 Sizes</h3>
-            <div className="flex flex-wrap items-center gap-4 p-6 border border-divider rounded-xl h-full">
-              <Chip size="sm" color="primary">
-                Small
-              </Chip>
-              <Chip size="md" color="primary">
-                Medium (Default)
-              </Chip>
-              <Chip size="lg" color="primary">
-                Large
-              </Chip>
-            </div>
-          </section>
-
-          {/* Icons */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-semibold">2.2 With Icons</h3>
-            <div className="flex flex-wrap items-center gap-4 p-6 border border-divider rounded-xl h-full">
-              <Chip variant="light" color="success" startIcon={<span>✨</span>}>
-                Start Icon
-              </Chip>
-              <Chip variant="outlined" color="error" endIcon={<span>✕</span>}>
-                Dismissible
-              </Chip>
-              <Chip
-                variant="contained"
-                color="info"
-                startIcon={<span>🚀</span>}
-                endIcon={<span>⚡</span>}
-              >
-                Both Icons
-              </Chip>
-            </div>
-          </section>
-        </div>
-      </div>
     </div>
   );
 }

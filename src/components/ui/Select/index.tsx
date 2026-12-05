@@ -37,19 +37,18 @@ const selectVariants = cva(
   },
 );
 
-const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  (props: SelectProps) => {
-    const { color, size, className, children, ...restProps } = props;
-    return (
-      <select
-        {...restProps}
-        className={twMerge(selectVariants({ color, size, className }))}
-      >
-        {children}
-      </select>
-    );
-  },
-);
+const Select = forwardRef<HTMLSelectElement, SelectProps>((props, ref) => {
+  const { color, size, className, children, ...restProps } = props;
+  return (
+    <select
+      ref={ref}
+      {...restProps}
+      className={twMerge(selectVariants({ color, size, className }))}
+    >
+      {children}
+    </select>
+  );
+});
 
 Select.displayName = "Select";
 

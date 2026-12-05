@@ -520,6 +520,7 @@ function getDateInputs({
   }
 
   if (selectsRange) {
+    const endOffset = inputs.length;
     inputs.push(
       {
         ref: dayRangeRef,
@@ -537,7 +538,7 @@ function getDateInputs({
         onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) =>
           handleKeyDown(
             e,
-            0,
+            endOffset,
             "day",
             "end",
             inputs,
@@ -567,7 +568,7 @@ function getDateInputs({
         onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) =>
           handleKeyDown(
             e,
-            1,
+            endOffset + 1,
             "month",
             "end",
             inputs,
@@ -602,7 +603,7 @@ function getDateInputs({
         onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) =>
           handleKeyDown(
             e,
-            2,
+            endOffset + 2,
             "year",
             "end",
             inputs,
@@ -638,7 +639,7 @@ function getDateInputs({
           onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) =>
             handleKeyDown(
               e,
-              3,
+              endOffset + 3,
               "hour",
               "end",
               inputs,
@@ -672,7 +673,7 @@ function getDateInputs({
           onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) =>
             handleKeyDown(
               e,
-              4,
+              endOffset + 4,
               "minute",
               "end",
               inputs,

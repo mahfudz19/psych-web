@@ -21,7 +21,7 @@ import CalendarDay from "./CalendarDay";
 import CalendarHeader from "./CalendarHeader";
 import DateInput, { type DateInputRef } from "./DateInput";
 import MonthSelector from "./MonthSelector";
-import TimeSelector from "./TimeSelector";
+import TimeSelector, { RangeTimeSelector } from "./TimeSelector";
 import YearSelector from "./YearSelector";
 import { Calendar, ChevronLeft, ChevronRight, Clock, X } from "lucide-react";
 import useMediaQuery from "../../utility/useMediaQuery";
@@ -1949,7 +1949,7 @@ const RenderFunction = (
             <>
               {showTimeSelect && (
                 <Tabs
-                  value={"0"}
+                  value={String(dateState.activeIndex)}
                   className="px-4"
                   onChange={(v) =>
                     setDateState((p) => ({ ...p, activeIndex: Number(v) }))
@@ -1964,11 +1964,11 @@ const RenderFunction = (
                     value="1"
                     label={
                       <Clock
-                        color={!dateState.startHour ? "secondary" : "primary"}
+                        color={!dateState.startDate ? "secondary" : "primary"}
                         fontSize={20}
                       />
                     }
-                    disabled={!dateState.startHour}
+                    disabled={!dateState.startDate}
                     className="rounded-b-none w-full"
                   />
                 </Tabs>
@@ -1978,7 +1978,7 @@ const RenderFunction = (
         };
         return (
           <>
-            <div className="px-4 pt-4 border-b border-divider sticky top-0 bg-background-paper z-10">
+            <div className="px-4 pt-4 border-b border-divider sticky top-0 bg-bg-paper z-10">
               <IconButton
                 variant="text"
                 color="error"
@@ -2008,7 +2008,7 @@ const RenderFunction = (
                   size="sm"
                   onClick={handlePrevMonth}
                   aria-label="Bulan sebelumnya"
-                  className="rotate-90 sm:rotate-0 absolute top-1 right-12 bg-background-paper z-10"
+                  className="rotate-90 sm:rotate-0 absolute top-1 right-12 bg-bg-paper z-10"
                   tabIndex={-1}
                 >
                   <ChevronLeft fontSize={20} />
@@ -2020,7 +2020,7 @@ const RenderFunction = (
                   size="sm"
                   onClick={handleNextMonth}
                   aria-label="Bulan berikutnya"
-                  className="rotate-90 sm:rotate-0 absolute top-1 right-3 bg-background-paper z-10"
+                  className="rotate-90 sm:rotate-0 absolute top-1 right-3 bg-bg-paper z-10"
                   tabIndex={-1}
                 >
                   <ChevronRight fontSize={20} />
@@ -2032,11 +2032,15 @@ const RenderFunction = (
                   style={{ maxHeight: "calc(100dvh - 170.5px)" }}
                   className="flex justify-center items-stretch h-full "
                 >
-                  <div className="h-full flex p-1">
-                    <TimeSelector
-                      hourValue={dateState.startHour}
-                      minuteValue={dateState.startMinute}
-                      dateType="start"
+                  {selectsRange ? (
+                    <RangeTimeSelector
+                      stacked
+                      startHour={dateState.startHour}
+                      startMinute={dateState.startMinute}
+                      endHour={dateState.endHour}
+                      endMinute={dateState.endMinute}
+                      startDisabled={!dateState.startDate}
+                      endDisabled={!dateState.endDate}
                       handleTimeChange={handleTimeChange}
                       registerHourRef={(dateType, el) =>
                         el ? hourInputRefs.current.set(dateType, el) : undefined
@@ -2050,46 +2054,38 @@ const RenderFunction = (
                         activeInputRef.current = activeInput;
                         setDateState((p) => ({ ...p, focusedElement }));
                       }}
-                      disabled={!dateState.startHour}
-                      label={selectsRange ? "Start" : undefined}
-                      sm={sm}
                     />
-                  </div>
-                  {selectsRange && (
-                    <>
-                      <span className="flex items-center">&ndash;</span>
-                      <div className="h-full flex p-1 border-t border-divider">
-                        <TimeSelector
-                          hourValue={dateState.endHour}
-                          minuteValue={dateState.endMinute}
-                          dateType="end"
-                          handleTimeChange={handleTimeChange}
-                          registerHourRef={(dateType, el) => {
-                            return el
-                              ? hourInputRefs.current.set(dateType, el)
-                              : undefined;
-                          }}
-                          registerMinuteRef={(dateType, el) => {
-                            return el
-                              ? minuteInputRefs.current.set(dateType, el)
-                              : undefined;
-                          }}
-                          onFocus={(focusedElement, activeInput) => {
-                            activeInputRef.current = activeInput;
-                            setDateState((p) => ({ ...p, focusedElement }));
-                          }}
-                          disabled={!dateState.endDate}
-                          label={"End"}
-                          sm={sm}
-                        />
-                      </div>
-                    </>
+                  ) : (
+                    <div className="h-full flex p-1">
+                      <TimeSelector
+                        hourValue={dateState.startHour}
+                        minuteValue={dateState.startMinute}
+                        dateType="start"
+                        handleTimeChange={handleTimeChange}
+                        registerHourRef={(dateType, el) =>
+                          el
+                            ? hourInputRefs.current.set(dateType, el)
+                            : undefined
+                        }
+                        registerMinuteRef={(dateType, el) =>
+                          el
+                            ? minuteInputRefs.current.set(dateType, el)
+                            : undefined
+                        }
+                        onFocus={(focusedElement, activeInput) => {
+                          activeInputRef.current = activeInput;
+                          setDateState((p) => ({ ...p, focusedElement }));
+                        }}
+                        disabled={!dateState.startDate}
+                        sm={sm}
+                      />
+                    </div>
                   )}
                 </div>
               )}
             </Carousel>
 
-            <div className="pb-3 pt-1 px-4 sticky bottom-0 bg-background-paper border-t border-divider flex justify-between">
+            <div className="pb-3 pt-1 px-4 sticky bottom-0 bg-bg-paper border-t border-divider flex justify-between">
               <div>
                 {isClearable && (
                   <Button
@@ -2149,7 +2145,13 @@ const RenderFunction = (
         <div className="flex">
           <div className="flex-1">
             <div
-              className={`relative overflow-hidden px-4 pt-4 ${isClearable ? "" : "pb-4"}`}
+              className={`relative overflow-hidden px-4 pt-4 ${
+                selectsRange && showTimeSelect
+                  ? "pb-3"
+                  : isClearable
+                    ? ""
+                    : "pb-4"
+              }`}
             >
               <IconButton
                 type="button"
@@ -2157,7 +2159,7 @@ const RenderFunction = (
                 size="sm"
                 onClick={handlePrevMonth}
                 aria-label="Bulan sebelumnya"
-                className="rotate-90 sm:rotate-0 absolute top-3 left-3 bg-background-paper z-10"
+                className="rotate-90 sm:rotate-0 absolute top-3 left-3 bg-bg-paper z-10"
                 tabIndex={-1}
               >
                 <ChevronLeft fontSize={20} />
@@ -2169,7 +2171,7 @@ const RenderFunction = (
                 size="sm"
                 onClick={handleNextMonth}
                 aria-label="Bulan berikutnya"
-                className="rotate-90 sm:rotate-0 absolute top-3 right-3 bg-background-paper z-10"
+                className="rotate-90 sm:rotate-0 absolute top-3 right-3 bg-bg-paper z-10"
                 tabIndex={-1}
               >
                 <ChevronRight fontSize={20} />
@@ -2177,47 +2179,73 @@ const RenderFunction = (
               {renderContent()}
             </div>
 
-            <div>
-              <div className="px-4 pb-4 flex">
-                {isClearable && (
-                  <Button
-                    type="button"
-                    ref={clearButtonRef}
-                    onClick={handleClear}
-                    tabIndex={0}
-                    aria-label="Hapus tanggal"
-                    color="error"
-                    variant="text"
-                    size="sm"
-                    className="px-2"
-                  >
-                    Hapus
-                  </Button>
-                )}
-                {!selectsRange && (
-                  <div className="flex-1 text-right">
+            {showTimeSelect && selectsRange && (
+              <div className="border-t border-divider px-4 py-3">
+                <RangeTimeSelector
+                  startHour={dateState.startHour}
+                  startMinute={dateState.startMinute}
+                  endHour={dateState.endHour}
+                  endMinute={dateState.endMinute}
+                  startDisabled={!dateState.startDate}
+                  endDisabled={!dateState.endDate}
+                  handleTimeChange={handleTimeChange}
+                  registerHourRef={(dateType, el) =>
+                    el ? hourInputRefs.current.set(dateType, el) : undefined
+                  }
+                  registerMinuteRef={(dateType, el) =>
+                    el ? minuteInputRefs.current.set(dateType, el) : undefined
+                  }
+                  onFocus={(focusedElement, activeInput) => {
+                    activeInputRef.current = activeInput;
+                    setDateState((p) => ({ ...p, focusedElement }));
+                  }}
+                />
+              </div>
+            )}
+
+            {(isClearable || !selectsRange) && (
+              <div>
+                <div className="px-4 pb-4 flex">
+                  {isClearable && (
                     <Button
                       type="button"
-                      ref={todayButtonRef}
-                      onClick={(e) => {
-                        handleToday(e);
-                        setDateState((p) => ({ ...p, activeIndex: 0 }));
-                      }}
+                      ref={clearButtonRef}
+                      onClick={handleClear}
                       tabIndex={0}
                       aria-label="Hapus tanggal"
+                      color="error"
                       variant="text"
                       size="sm"
                       className="px-2"
                     >
-                      Hari ini
+                      Hapus
                     </Button>
-                  </div>
-                )}
+                  )}
+                  {!selectsRange && (
+                    <div className="flex-1 text-right">
+                      <Button
+                        type="button"
+                        ref={todayButtonRef}
+                        onClick={(e) => {
+                          handleToday(e);
+                          setDateState((p) => ({ ...p, activeIndex: 0 }));
+                        }}
+                        tabIndex={0}
+                        aria-label="Hapus tanggal"
+                        variant="text"
+                        size="sm"
+                        className="px-2"
+                      >
+                        Hari ini
+                      </Button>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
-          {showTimeSelect && (
+          {showTimeSelect && !selectsRange && (
             <div
               style={{
                 maxHeight: sm
@@ -2230,7 +2258,7 @@ const RenderFunction = (
               }}
               className="border-l border-divider"
             >
-              <div className={`${selectsRange ? "h-1/2" : "h-full"} flex p-1`}>
+              <div className="h-full flex p-1">
                 <TimeSelector
                   hourValue={dateState.startHour}
                   minuteValue={dateState.startMinute}
@@ -2246,36 +2274,10 @@ const RenderFunction = (
                     activeInputRef.current = activeInput;
                     setDateState((p) => ({ ...p, focusedElement }));
                   }}
-                  disabled={!dateState.startHour}
+                  disabled={!dateState.startDate}
                   sm={sm}
                 />
               </div>
-              {selectsRange && (
-                <div className="h-1/2 flex p-1">
-                  <TimeSelector
-                    hourValue={dateState.endHour}
-                    minuteValue={dateState.endMinute}
-                    dateType="end"
-                    handleTimeChange={handleTimeChange}
-                    registerHourRef={(dateType, el) => {
-                      return el
-                        ? hourInputRefs.current.set(dateType, el)
-                        : undefined;
-                    }}
-                    registerMinuteRef={(dateType, el) => {
-                      return el
-                        ? minuteInputRefs.current.set(dateType, el)
-                        : undefined;
-                    }}
-                    onFocus={(focusedElement, activeInput) => {
-                      activeInputRef.current = activeInput;
-                      setDateState((p) => ({ ...p, focusedElement }));
-                    }}
-                    disabled={!dateState.endDate}
-                    sm={sm}
-                  />
-                </div>
-              )}
             </div>
           )}
         </div>
@@ -2752,7 +2754,7 @@ const InputDate = forwardRef<DateInputRef, InputDateProps>((props, ref) => {
       interaction="click"
       classNames={{
         trigger: rest.fullWidth ? "w-full" : undefined,
-        popover: "p-0 overflow-hidden bg-bg-paper min-w-[24rem]",
+        popover: "min-w-[24rem]",
       }}
       trigger={
         customTrigger ? (

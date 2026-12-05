@@ -30,14 +30,11 @@ export const inputVariants = cva(
         lg: "text-md px-5 py-3",
       },
     },
-    defaultVariants: {
-      color: "primary",
-      size: "md",
-    },
+    defaultVariants: { color: "primary", size: "md" },
   },
 );
 
-const Input = forwardRef<HTMLInputElement, InputProps>((props: InputProps) => {
+const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
   const { color, size, className, type, onWheel, ...restProps } = props;
 
   const handleWheel = (e: React.WheelEvent<HTMLInputElement>) => {
@@ -50,6 +47,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props: InputProps) => {
 
   return (
     <input
+      ref={ref}
       {...restProps}
       type={type}
       onWheel={handleWheel}

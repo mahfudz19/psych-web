@@ -1,11 +1,10 @@
-import {
-  useState,
-  useRef,
-  useLayoutEffect,
-  useCallback,
-  type ReactNode,
-} from "react";
+import { useRef, useEffect, type ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
+import {
+  TOP_LAYER_ANIMATION_DURATION,
+  TOP_LAYER_PANEL_CLASSES,
+  scheduleTopLayerOpen,
+} from "../../utility/topLayerAnimation";
 
 export type AnchorPosition =
   | "top"
@@ -29,6 +28,7 @@ export interface PopoverProps {
   followWidthAnchor?: boolean;
   onlyShowUpOrDown?: boolean;
   onlyShowCenterBody?: boolean;
+  showBackDropColor?: boolean;
   interaction?: "click" | "focus";
   classNames?: {
     trigger?: string;
@@ -196,15 +196,19 @@ export default function Popover({
   followWidthAnchor = false,
   onlyShowUpOrDown = false,
   onlyShowCenterBody = false,
+  showBackDropColor = false,
   interaction = "click",
   classNames,
 }: PopoverProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const isOpenRef = useRef(false);
   const triggerRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
+  const openRafRef = useRef<number | null>(null);
+  const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const viewportAbortRef = useRef<AbortController | null>(null);
 
-  const updatePosition = useCallback(() => {
+  const updatePosition = () => {
     const triggerEl = triggerRef.current;
     const dialogEl = dialogRef.current;
     const innerEl = innerRef.current;
@@ -229,62 +233,85 @@ export default function Popover({
     );
 
     // Posisi top/left diterapkan di level dialog
+    dialogEl.style.inset = "auto";
     dialogEl.style.margin = "0";
     dialogEl.style.left = `${pos.left}px`;
     dialogEl.style.top = typeof pos.top === "number" ? `${pos.top}px` : "auto";
     dialogEl.style.bottom =
       typeof pos.bottom === "number" ? `${pos.bottom}px` : "auto";
-    if (typeof pos.maxHeight === "number")
-      dialogEl.style.maxHeight = `${pos.maxHeight}px`;
+    dialogEl.style.maxHeight =
+      typeof pos.maxHeight === "number" ? `${pos.maxHeight}px` : "none";
     if (pos.transformOrigin)
       innerEl.style.transformOrigin = pos.transformOrigin;
-  }, [anchor, gap, followWidthAnchor, onlyShowUpOrDown, onlyShowCenterBody]);
+  };
 
   const openPopover = () => {
+    const triggerEl = triggerRef.current;
     const dialog = dialogRef.current;
     const inner = innerRef.current;
-    if (!dialog || !inner) return;
+    if (!triggerEl || !triggerEl.isConnected || !dialog || !inner) return;
 
-    setIsOpen(true);
-    dialog.showModal();
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
 
+    isOpenRef.current = true;
+    if (!dialog.open) dialog.showModal();
     updatePosition();
+    scheduleTopLayerOpen(inner, openRafRef, () => {
+      if (dialog.open) dialog.setAttribute("data-state", "open");
+    });
 
-    void inner.offsetWidth;
-
-    inner.setAttribute("data-state", "open");
+    if (!viewportAbortRef.current) {
+      const controller = new AbortController();
+      viewportAbortRef.current = controller;
+      window.addEventListener("scroll", updatePosition, {
+        capture: true,
+        signal: controller.signal,
+      });
+      window.addEventListener("resize", updatePosition, {
+        signal: controller.signal,
+      });
+    }
   };
 
   const closePopover = () => {
     const dialog = dialogRef.current;
-    const inner = innerRef.current;
-    if (!dialog || !inner) return;
+    if (!dialog) return;
 
-    inner.removeAttribute("data-state");
+    if (openRafRef.current !== null) {
+      cancelAnimationFrame(openRafRef.current);
+      openRafRef.current = null;
+    }
 
-    setTimeout(() => {
-      dialog.close();
-      setIsOpen(false);
-    }, 150);
+    dialog.removeAttribute("data-state");
+
+    if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
+    closeTimeoutRef.current = setTimeout(
+      () => {
+        if (dialog.open) dialog.close();
+        isOpenRef.current = false;
+        viewportAbortRef.current?.abort();
+        viewportAbortRef.current = null;
+        closeTimeoutRef.current = null;
+      },
+      showBackDropColor ? 300 : TOP_LAYER_ANIMATION_DURATION,
+    );
   };
 
   const togglePopover = () => {
-    if (isOpen) closePopover();
+    if (isOpenRef.current && !closeTimeoutRef.current) closePopover();
     else openPopover();
   };
 
-  useLayoutEffect(() => {
-    if (!isOpen) return;
-
-    updatePosition();
-    window.addEventListener("scroll", updatePosition, true);
-    window.addEventListener("resize", updatePosition);
-
+  useEffect(() => {
     return () => {
-      window.removeEventListener("scroll", updatePosition, true);
-      window.removeEventListener("resize", updatePosition);
+      if (openRafRef.current !== null) cancelAnimationFrame(openRafRef.current);
+      if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
+      viewportAbortRef.current?.abort();
     };
-  }, [isOpen, updatePosition]);
+  }, []);
 
   return (
     <>
@@ -308,16 +335,18 @@ export default function Popover({
           if (e.target === dialogRef.current) closePopover();
         }}
         className={twMerge(
-          "fixed p-0 m-0 border-0 bg-transparent overflow-visible backdrop:bg-transparent",
+          "fixed inset-auto m-0 max-w-none max-h-none p-0 border-0 bg-transparent overflow-visible",
+          showBackDropColor
+            ? "backdrop:bg-black/50 backdrop:transition-opacity backdrop:duration-300 backdrop:opacity-0 data-[state=open]:backdrop:opacity-100"
+            : "backdrop:bg-transparent",
           classNames?.popover,
         )}
       >
         <div
           ref={innerRef}
           className={twMerge(
-            "transition-all duration-150 ease-out transform",
-            "opacity-0 scale-95 pointer-events-none",
-            "data-[state=open]:opacity-100 data-[state=open]:scale-100 data-[state=open]:pointer-events-auto",
+            TOP_LAYER_PANEL_CLASSES,
+            "[[data-state=open]>&]:pointer-events-auto",
           )}
         >
           <div className="bg-bg-paper border border-divider rounded-3xl p-2 shadow-xl">

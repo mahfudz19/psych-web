@@ -3,18 +3,17 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 import { useSidebar } from "../../../contexts/SidebarContext";
-import {
-  getAuthorizedMenuGroups,
-  type NavGroup,
-  type NavItem,
-} from "./menu";
+import { getAuthorizedMenuGroups, type NavGroup, type NavItem } from "./menu";
 import { authStore } from "../../../utils/authStore";
 import { Ad, ChevronsLeft, ChevronsRight } from "lucide-react";
+import Tooltip from "../../ui/Tooltip";
+import useMediaQuery from "../../utility/useMediaQuery";
 
 const GroupItem = (props: { item: NavItem; dynamicMenu: NavGroup[] }) => {
   const { item, dynamicMenu } = props;
 
   const { isMini, toggleMobile } = useSidebar();
+  const isDesktop = useMediaQuery("lg");
   const location = useLocation();
   const { t } = useTranslation();
 
@@ -50,71 +49,90 @@ const GroupItem = (props: { item: NavItem; dynamicMenu: NavGroup[] }) => {
   }, [location.pathname, dynamicMenu]);
 
   return (
-    <div className="relative group">
-      {hasChildren ? (
-        <button
-          onClick={() => handleToggleExpand(item.titleKey)}
-          className={`w-full overflow-hidden flex items-center py-2.5 ${isMini ? "pl-4.5 pr-0.5" : "px-3"} justify-between rounded-xl text-sm font-medium text-primary-contrast/80 hover:bg-primary-contrast/10 hover:text-primary-contrast transition-all focus:outline-none`}
-        >
-          <div className="flex items-center">
+    <div className="relative">
+      <Tooltip
+        disabled={!isMini || !isDesktop}
+        position={hasChildren ? "right-top" : "right-center"}
+        interactive={hasChildren}
+        arrow
+        classNames={{
+          children: "block w-full",
+          tooltip:
+            "p-0 ml-3 bg-primary-dark text-primary-contrast border-primary-contrast/20 shadow-xl rounded-2xl",
+        }}
+        title={(close) =>
+          hasChildren ? (
+            <div className="w-52">
+              <div className="py-3 px-6 font-bold text-xs text-primary-contrast">
+                {t(item.titleKey as any)}
+              </div>
+              <div className="border-b border-primary-contrast/20 mx-5" />
+              <div className="p-3">
+                {(item.children || []).map((c, i) => (
+                  <Link
+                    key={i}
+                    to={c.path!}
+                    onClick={() => {
+                      close();
+                      if (!isDesktop) toggleMobile();
+                    }}
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-primary-contrast/70 hover:text-primary-contrast hover:bg-primary-contrast/10 [&.active]:text-primary-contrast [&.active]:bg-primary-contrast/20 [&.active]:font-bold transition-all"
+                  >
+                    {c.icon}
+                    <span>{t(c.titleKey as any)}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="px-3.5 py-2 font-semibold text-xs whitespace-nowrap">
+              {t(item.titleKey as any)}
+            </div>
+          )
+        }
+      >
+        {hasChildren ? (
+          <button
+            onClick={() => handleToggleExpand(item.titleKey)}
+            className={`w-full overflow-hidden flex items-center py-2.5 ${isMini ? "pl-4.5 pr-0.5" : "px-3"} justify-between rounded-xl text-xs font-medium text-primary-contrast/80 hover:bg-primary-contrast/10 hover:text-primary-contrast transition-all focus:outline-none`}
+          >
+            <div className="flex items-center">
+              {item.icon}
+              <span
+                className={`ml-3 transition-all duration-300 whitespace-nowrap ${isMini ? "lg:w-0 lg:opacity-0" : ""}`}
+              >
+                {t(item.titleKey as any)}
+              </span>
+            </div>
+            <svg
+              className={`w-4 h-4 transition-transform duration-200 ${isMini ? "lg:hidden" : ""} ${isExpanded ? "rotate-90" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </button>
+        ) : (
+          <Link
+            to={item.path!}
+            onClick={() => !isDesktop && toggleMobile()}
+            className={`overflow-hidden flex items-center py-2.5 ${isMini ? "pl-4.5 pr-0.5" : "px-3"} rounded-xl text-xs font-medium text-primary-contrast/80 hover:bg-primary-contrast/10 hover:text-primary-contrast [&.active]:bg-primary-contrast/25 [&.active]:text-primary-contrast [&.active]:shadow-inner [&.active]:font-bold transition-all duration-200`}
+          >
             {item.icon}
             <span
               className={`ml-3 transition-all duration-300 whitespace-nowrap ${isMini ? "lg:w-0 lg:opacity-0" : ""}`}
             >
               {t(item.titleKey as any)}
             </span>
-          </div>
-          <svg
-            className={`w-4 h-4 transition-transform duration-200 ${isMini ? "lg:hidden" : ""} ${isExpanded ? "rotate-90" : ""}`}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M9 5l7 7-7 7"
-            />
-          </svg>
-        </button>
-      ) : (
-        <Link
-          to={item.path!}
-          onClick={() => window.innerWidth < 1024 && toggleMobile()}
-          className={`overflow-hidden flex items-center py-2.5 ${isMini ? "pl-4.5 pr-0.5" : "px-3"} rounded-xl text-sm font-medium text-primary-contrast/80 hover:bg-primary-contrast/10 hover:text-primary-contrast [&.active]:bg-primary-contrast/25 [&.active]:text-primary-contrast [&.active]:shadow-inner [&.active]:font-bold transition-all duration-200`}
-        >
-          {item.icon}
-          <span
-            className={`ml-3 transition-all duration-300 whitespace-nowrap ${isMini ? "lg:w-0 lg:opacity-0" : ""}`}
-          >
-            {t(item.titleKey as any)}
-          </span>
-        </Link>
-      )}
-
-      {isMini && (
-        <div className="absolute left-full top-0 ml-4 w-48 bg-primary-dark border border-primary-contrast/20 shadow-xl rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-60 hidden lg:block overflow-hidden">
-          <div className="px-4 py-3 bg-primary-contrast/10 border-b border-primary-contrast/20 font-bold text-sm text-primary-contrast">
-            {t(item.titleKey as any)}
-          </div>
-          {hasChildren && (
-            <div className="p-1">
-              {(item.children || []).map((c, i) => (
-                <Link
-                  key={i}
-                  to={c.path!}
-                  onClick={toggleMobile}
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-primary-contrast/70 hover:text-primary-contrast hover:bg-primary-contrast/10 [&.active]:text-primary-contrast [&.active]:bg-primary-contrast/20 [&.active]:font-bold transition-all"
-                >
-                  {c.icon}
-                  <span>{t(c.titleKey as any)}</span>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+          </Link>
+        )}
+      </Tooltip>
 
       {hasChildren && (
         <div
@@ -125,7 +143,7 @@ const GroupItem = (props: { item: NavItem; dynamicMenu: NavGroup[] }) => {
               <Link
                 key={i}
                 to={c.path!}
-                className="flex items-center whitespace-nowrap gap-2 px-3.5 py-2 rounded-xl text-sm font-medium text-primary-contrast/70 hover:text-primary-contrast hover:bg-primary-contrast/10 [&.active]:text-primary-contrast [&.active]:bg-primary-contrast/20 [&.active]:font-bold transition-all"
+                className="flex items-center whitespace-nowrap gap-2 px-3.5 py-2 rounded-xl text-xs font-medium text-primary-contrast/70 hover:text-primary-contrast hover:bg-primary-contrast/10 [&.active]:text-primary-contrast [&.active]:bg-primary-contrast/20 [&.active]:font-bold transition-all"
               >
                 {t(c.titleKey as any)}
               </Link>
@@ -199,8 +217,8 @@ export function Sidebar() {
                 </div>
 
                 <h1
-                  className={`whitespace-nowrap flex items-center transition-all duration-300 ${
-                    isMini ? "lg:hidden lg:w-0 lg:opacity-0" : "opacity-100"
+                  className={`whitespace-nowrap flex items-center ${
+                    isMini ? "lg:w-0 lg:opacity-0" : "lg:opacity-100"
                   }`}
                 >
                   <span className="text-xl font-black tracking-tighter text-secondary-light">
@@ -228,11 +246,9 @@ export function Sidebar() {
             <div className="mx-4 h-px bg-primary-contrast/20" />
           </div>
 
-          <nav
-            className={`flex-1  py-1.5 px-3 custom-scrollbar ${isMini ? "overflow-visible" : "overflow-y-auto overflow-x-hidden"}`}
-          >
+          <nav className="flex-1 space-y-3 py-1.5 px-3 custom-scrollbar overflow-y-auto overflow-x-hidden">
             {dynamicMenu.map((group, groupIdx) => (
-              <div key={groupIdx}>
+              <div key={groupIdx} className="">
                 {/* GROUP LABEL */}
                 <>
                   {!isMini ? (
@@ -242,7 +258,7 @@ export function Sidebar() {
                       {t(group.groupLabelKey as any)}
                     </span>
                   ) : (
-                    <div className="py-[0.72rem]">
+                    <div className="py-[0.345rem] mb-3">
                       <div
                         className={`mx-1 h-px bg-primary-contrast/20 transition-all ${groupIdx !== 0 ? "" : "opacity-0"}`}
                       />

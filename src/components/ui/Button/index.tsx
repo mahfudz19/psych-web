@@ -353,89 +353,82 @@ export const switchVariant = (
   return [base, rippleClass, ...sizeClasses].join(" ");
 };
 
-const Button = forwardRef<HTMLButtonElement, ButtonProp>(
-  (props: ButtonProp, ref) => {
-    let {
-      className,
-      variant = "contained",
-      color = "primary",
-      size = "md",
-      loading,
-      children,
-      startIcon,
-      endIcon,
-      fullWidth,
-      href,
-      onClickDownloadURL,
-      noRipple,
-      LinkComponent = "button",
-      ...rest
-    } = props;
+const Button = forwardRef<HTMLButtonElement, ButtonProp>((props, ref) => {
+  let {
+    className,
+    variant = "contained",
+    color = "primary",
+    size = "md",
+    loading,
+    children,
+    startIcon,
+    endIcon,
+    fullWidth,
+    href,
+    onClickDownloadURL,
+    noRipple,
+    LinkComponent = "button",
+    ...rest
+  } = props;
 
-    if (rest.disabled) LinkComponent = "button";
-    let choseVariant = switchVariant(
-      variant,
-      size,
-      color,
-      noRipple,
-      undefined,
-      startIcon,
-      endIcon,
-    );
+  if (rest.disabled) LinkComponent = "button";
+  let choseVariant = switchVariant(
+    variant,
+    size,
+    color,
+    noRipple,
+    undefined,
+    startIcon,
+    endIcon,
+  );
 
-    if (onClickDownloadURL) {
-      rest.onClick = () => {
-        const a = document.createElement("a");
-        a.href = onClickDownloadURL;
-        a.click();
-      };
-    }
+  if (onClickDownloadURL) {
+    rest.onClick = () => {
+      const a = document.createElement("a");
+      a.href = onClickDownloadURL;
+      a.click();
+    };
+  }
 
-    return (
-      <LinkComponent
-        ref={ref}
-        title={
-          rest.title || typeof children === "string" ? children : undefined
-        }
-        type={rest.type}
-        {...(href && { href: href })}
-        className={twMerge(
-          "overflow-hidden relative",
-          choseVariant,
-          fullWidth && "w-full",
-          className,
-        )}
-        style={{ WebkitTapHighlightColor: "transparent" }}
-        {...rest}
+  return (
+    <LinkComponent
+      ref={ref}
+      title={rest.title || typeof children === "string" ? children : undefined}
+      type={rest.type}
+      {...(href && { href: href })}
+      className={twMerge(
+        "overflow-hidden relative",
+        choseVariant,
+        fullWidth && "w-full",
+        className,
+      )}
+      style={{ WebkitTapHighlightColor: "transparent" }}
+      {...rest}
+    >
+      {startIcon && <span className="mx-1">{startIcon}</span>}
+      {loading && (
+        <CircularProgress className="absolute inline-flex items-center" />
+      )}
+      <span
+        className={twMerge("transition", loading ? "opacity-0" : "opacity-100")}
       >
-        {startIcon && <span className="mx-1">{startIcon}</span>}
-        {loading && (
-          <CircularProgress className="absolute inline-flex items-center" />
-        )}
-        <span
-          className={twMerge(
-            "transition",
-            loading ? "opacity-0" : "opacity-100",
-          )}
-        >
-          {children}
-        </span>
+        {children}
+      </span>
 
-        {endIcon && <span className="mx-1">{endIcon}</span>}
-        {!noRipple && !rest.disabled && (
-          <Ripple
-            color={
-              variant === "contained" && color !== "neutral" ? undefined : color
-            }
-            opacity={
-              variant === "contained" && color !== "neutral" ? undefined : 0.25
-            }
-          />
-        )}
-      </LinkComponent>
-    );
-  },
-);
+      {endIcon && <span className="mx-1">{endIcon}</span>}
+      {!noRipple && !rest.disabled && (
+        <Ripple
+          color={
+            variant === "contained" && color !== "neutral" ? undefined : color
+          }
+          opacity={
+            variant === "contained" && color !== "neutral" ? undefined : 0.25
+          }
+        />
+      )}
+    </LinkComponent>
+  );
+});
 
 Button.displayName = "Button";
 

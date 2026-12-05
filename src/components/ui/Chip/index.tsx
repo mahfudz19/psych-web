@@ -108,7 +108,7 @@ export type ChipProps = HTMLAttributes<HTMLDivElement> &
   VariantProps<typeof variantsContained | typeof variantsOutlined> &
   MoreProps;
 
-const Chip = forwardRef<HTMLDivElement, ChipProps>((props: ChipProps, ref) => {
+const Chip = forwardRef<HTMLDivElement, ChipProps>((props, ref) => {
   const {
     className,
     variant = "light",

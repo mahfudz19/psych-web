@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { useGetUsers } from "../-api/user.query";
 import type { Users } from "../-api/user.type";
 import {
@@ -11,8 +12,10 @@ import IconButton from "../../../../../../components/ui/IconButton";
 import { Eye } from "lucide-react";
 import PageHeader from "../../../../../../components/reusebale-components/PageHeader";
 import Chip from "../../../../../../components/ui/Chip";
+import formatDate from "../../../../../../components/utility/formatDate";
 
 function UsersPage() {
+  const { t, i18n } = useTranslation();
   const tableState = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const { data, isLoading, isFetching } = useGetUsers(tableState);
@@ -29,7 +32,7 @@ function UsersPage() {
 
   const columns: ColumnDef<Users>[] = [
     {
-      header: "Nama Lengkap",
+      header: t("users.columns.fullName"),
       accessorKey: "fullName",
       sortable: true,
       filterType: "text",
@@ -41,51 +44,50 @@ function UsersPage() {
       ),
     },
     {
-      header: "Tipe Akun",
+      header: t("users.columns.accountType"),
       accessorKey: "accountType",
       sortable: true,
       filterType: "faceted",
       filterOptions: [
-        { label: "Individual", value: "INDIVIDUAL" },
-        { label: "Organisasi", value: "ORGANIZATION" },
+        { label: t("users.accountTypes.INDIVIDUAL"), value: "INDIVIDUAL" },
+        { label: t("users.accountTypes.ORGANIZATION"), value: "ORGANIZATION" },
       ],
       cell: (row) => (
         <Chip color={row.accountType === "INDIVIDUAL" ? "info" : "warning"}>
-          {row.accountType}
+          {t(`users.accountTypes.${row.accountType}`)}
         </Chip>
       ),
     },
     {
-      header: "Status",
+      header: t("users.columns.status"),
       accessorKey: "status",
       sortable: true,
       filterType: "faceted",
       filterOptions: [
-        { label: "Active", value: "ACTIVE" },
-        { label: "Pending", value: "PENDING" },
-        { label: "Suspended", value: "SUSPENDED" },
+        { label: t("users.statuses.ACTIVE"), value: "ACTIVE" },
+        { label: t("users.statuses.PENDING"), value: "PENDING" },
+        { label: t("users.statuses.SUSPENDED"), value: "SUSPENDED" },
       ],
       cell: (row) => {
         const isOpt = row.status === "ACTIVE";
-        return <Chip color={isOpt ? "success" : "error"}>{row.status}</Chip>;
+        return (
+          <Chip color={isOpt ? "success" : "error"}>
+            {t(`users.statuses.${row.status}`)}
+          </Chip>
+        );
       },
     },
     {
-      header: "Kode Referral",
+      header: t("users.columns.referralCode"),
       accessorKey: "referralCode",
       sortable: false,
     },
     {
-      header: "Tanggal Daftar",
+      header: t("users.columns.createdAt"),
       accessorKey: "createdAt",
       filterType: "date-range",
       sortable: true,
-      cell: (row) =>
-        new Date(row.createdAt).toLocaleDateString("id-ID", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        }),
+      cell: (row) => formatDate(row.createdAt, i18n.language),
     },
     {
       header: "",
@@ -104,9 +106,9 @@ function UsersPage() {
   return (
     <>
       <PageHeader
-        title="Manajemen Pengguna"
-        subtitle="Kelola akses, profil, dan status anggota platform."
-        breadcrumbs={["Manajemen Pengguna"]}
+        title={t("users.title")}
+        subtitle={t("users.subtitle")}
+        breadcrumbs={[t("users.title")]}
       />
 
       <DataTable<Users>

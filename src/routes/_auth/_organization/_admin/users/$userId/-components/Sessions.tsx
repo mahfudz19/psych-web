@@ -9,9 +9,11 @@ import {
 import { useSessionsByUserIdQuery } from "../../-api/user.query";
 import type { Session } from "../../../../../../../types/user";
 import Chip from "../../../../../../../components/ui/Chip";
+import formatDate from "../../../../../../../components/utility/formatDate";
 
 function Sessions({ userId }: { userId: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language === "en" ? "en-US" : "id-ID";
 
   const [tableState, setTableState] = useState<BaseListParams>({
     page: 1,
@@ -87,11 +89,7 @@ function Sessions({ userId }: { userId: string }) {
       sortable: true,
       filterType: "date-range",
       cell: (row) => (
-        <p className="text-xs">
-          {row.lastActive
-            ? new Date(row.lastActive).toLocaleString("id-ID")
-            : "-"}
-        </p>
+        <p className="text-xs">{formatDate(row.lastActive, locale)}</p>
       ),
     },
     {
@@ -99,14 +97,23 @@ function Sessions({ userId }: { userId: string }) {
       accessorKey: "status",
       filterType: "faceted",
       filterOptions: [
-        { value: "active", label: "Active" },
-        { value: "revoked", label: "Revoked" },
-        { value: "expired", label: "Expired" },
-        { value: "rotated", label: "Rotated" },
+        { value: "active", label: t("users.detail.sessions.statuses.active") },
+        {
+          value: "revoked",
+          label: t("users.detail.sessions.statuses.revoked"),
+        },
+        {
+          value: "expired",
+          label: t("users.detail.sessions.statuses.expired"),
+        },
+        {
+          value: "rotated",
+          label: t("users.detail.sessions.statuses.rotated"),
+        },
       ],
       cell: (row) => (
         <Chip color={row.status === "active" ? "success" : "neutral"}>
-          {row.status}
+          {t(`users.detail.sessions.statuses.${row.status}`)}
         </Chip>
       ),
     },
@@ -116,10 +123,10 @@ function Sessions({ userId }: { userId: string }) {
     <div className="space-y-4 animate-in fade-in duration-200">
       <div>
         <h3 className="text-base font-bold text-text-primary">
-          Sesi Perangkat Aktif
+          {t("users.detail.sessions.title")}
         </h3>
         <p className="text-xs text-text-secondary">
-          Daftar perangkat yang terhubung ke akun ini.
+          {t("users.detail.sessions.subtitle")}
         </p>
       </div>
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CheckCircle2, Clock, Eye, X, XCircle } from "lucide-react";
 import {
   DataTable,
@@ -10,8 +11,12 @@ import type { TransactionHistoryItem } from "../../../../../_organization-and-in
 import Dialog from "../../../../../../../components/ui/Dialog";
 import IconButton from "../../../../../../../components/ui/IconButton";
 import Chip from "../../../../../../../components/ui/Chip";
+import formatDate from "../../../../../../../components/utility/formatDate";
 
 function Transactions({ userId }: { userId: string }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language === "en" ? "en-US" : "id-ID";
+
   const [tableState, setTableState] = useState<BaseListParams>({
     page: 1,
     limit: 10,
@@ -26,19 +31,14 @@ function Transactions({ userId }: { userId: string }) {
 
   const columns: ColumnDef<TransactionHistoryItem>[] = [
     {
-      header: "Tanggal Dibuat",
+      header: t("users.detail.transactions.columns.createdAt"),
       accessorKey: "createdAt",
       sortable: true,
       filterType: "date-range",
-      cell: (row) =>
-        new Date(row.createdAt).toLocaleDateString("id-ID", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        }),
+      cell: (row) => formatDate(row.createdAt, locale),
     },
     {
-      header: "Referensi",
+      header: t("users.detail.transactions.columns.reference"),
       accessorKey: "referenceId",
       sortable: true,
       filterType: "text",
@@ -49,7 +49,7 @@ function Transactions({ userId }: { userId: string }) {
       ),
     },
     {
-      header: "Metode Bayar",
+      header: t("users.detail.transactions.columns.paymentMethod"),
       accessorKey: "paymentMethod",
       sortable: true,
       cell: (row) => (
@@ -59,21 +59,30 @@ function Transactions({ userId }: { userId: string }) {
       ),
     },
     {
-      header: "Nominal",
+      header: t("users.detail.transactions.columns.amount"),
       accessorKey: "amount",
       sortable: true,
-      cell: (row) => `Rp ${row.amount.toLocaleString("id-ID")}`,
+      cell: (row) => `Rp ${row.amount.toLocaleString(locale)}`,
     },
     {
-      header: "Status",
+      header: t("users.detail.transactions.columns.status"),
       accessorKey: "status",
       sortable: true,
       filterType: "faceted",
       filterOptions: [
-        { label: "PAID", value: "PAID" },
-        { label: "PENDING", value: "PENDING" },
-        { label: "EXPIRED", value: "EXPIRED" },
-        { label: "FAILED", value: "FAILED" },
+        { label: t("users.detail.transactions.statuses.PAID"), value: "PAID" },
+        {
+          label: t("users.detail.transactions.statuses.PENDING"),
+          value: "PENDING",
+        },
+        {
+          label: t("users.detail.transactions.statuses.EXPIRED"),
+          value: "EXPIRED",
+        },
+        {
+          label: t("users.detail.transactions.statuses.FAILED"),
+          value: "FAILED",
+        },
       ],
       cell: (row) => (
         <Chip
@@ -94,25 +103,18 @@ function Transactions({ userId }: { userId: string }) {
             </>
           }
         >
-          {row.status}
+          {t(`users.detail.transactions.statuses.${row.status}`)}
         </Chip>
       ),
     },
     {
-      header: "Tanggal Bayar",
+      header: t("users.detail.transactions.columns.paidAt"),
       accessorKey: "paidAt",
       sortable: true,
-      cell: (row) =>
-        row.paidAt
-          ? new Date(row.paidAt).toLocaleDateString("id-ID", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })
-          : "-",
+      cell: (row) => formatDate(row.paidAt, locale),
     },
     {
-      header: "Aksi",
+      header: t("users.detail.transactions.columns.actions"),
       accessorKey: "referenceId",
       cell: (row) => (
         <Dialog
@@ -126,7 +128,7 @@ function Transactions({ userId }: { userId: string }) {
             <div className="p-6 flex flex-col gap-6">
               <div className="flex justify-between items-center">
                 <h3 className="text-lg font-bold text-text-primary">
-                  Detail Transaksi
+                  {t("users.detail.transactions.dialog.title")}
                 </h3>
                 <IconButton
                   variant="text"
@@ -140,66 +142,72 @@ function Transactions({ userId }: { userId: string }) {
 
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-text-secondary">Referensi</span>
+                  <span className="text-text-secondary">
+                    {t("users.detail.transactions.columns.reference")}
+                  </span>
                   <span className="font-mono font-medium">
                     {row.referenceId}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-text-secondary">Status</span>
-                  <span className="font-bold">{row.status}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-text-secondary">Nominal</span>
-                  <span className="font-medium">
-                    Rp {row.amount.toLocaleString("id-ID")}
+                  <span className="text-text-secondary">
+                    {t("users.detail.transactions.columns.status")}
+                  </span>
+                  <span className="font-bold">
+                    {t(`users.detail.transactions.statuses.${row.status}`)}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-text-secondary">Metode Bayar</span>
+                  <span className="text-text-secondary">
+                    {t("users.detail.transactions.columns.amount")}
+                  </span>
+                  <span className="font-medium">
+                    Rp {row.amount.toLocaleString(locale)}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-text-secondary">
+                    {t("users.detail.transactions.columns.paymentMethod")}
+                  </span>
                   <span className="font-medium">
                     {row.paymentMethod || "-"}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-text-secondary">Tanggal Dibuat</span>
+                  <span className="text-text-secondary">
+                    {t("users.detail.transactions.columns.createdAt")}
+                  </span>
                   <span className="font-medium">
-                    {new Date(row.createdAt).toLocaleString("id-ID", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
+                    {formatDate(row.createdAt, locale)}
                   </span>
                 </div>
                 {row.paidAt && (
                   <div className="flex justify-between">
-                    <span className="text-text-secondary">Tanggal Bayar</span>
+                    <span className="text-text-secondary">
+                      {t("users.detail.transactions.columns.paidAt")}
+                    </span>
                     <span className="font-medium">
-                      {new Date(row.paidAt).toLocaleString("id-ID", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                      {formatDate(row.paidAt, locale)}
+                    </span>
+                  </div>
+                )}
+                {row.paidAt && (
+                  <div className="flex justify-between">
+                    <span className="text-text-secondary">
+                      {t("users.detail.transactions.columns.paidAt")}
+                    </span>
+                    <span className="font-medium">
+                      {formatDate(row.paidAt, locale)}
                     </span>
                   </div>
                 )}
                 {row.expiredAt && (
                   <div className="flex justify-between">
                     <span className="text-text-secondary">
-                      Tanggal Kadaluarsa
+                      {t("users.detail.transactions.dialog.expiredAt")}
                     </span>
                     <span className="font-medium">
-                      {new Date(row.expiredAt).toLocaleString("id-ID", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                      {formatDate(row.expiredAt, locale)}
                     </span>
                   </div>
                 )}
@@ -210,62 +218,44 @@ function Transactions({ userId }: { userId: string }) {
                   <hr className="border-divider" />
                   <div>
                     <h4 className="font-bold text-text-primary mb-3">
-                      Detail Langganan
+                      {t("users.detail.transactions.dialog.subscriptionTitle")}
                     </h4>
                     <div className="space-y-3 text-sm">
                       <div className="flex justify-between">
                         <span className="text-text-secondary">
-                          Status Langganan
+                          {t(
+                            "users.detail.transactions.dialog.subscriptionStatus",
+                          )}
                         </span>
                         <span className="font-bold">
-                          {row.subscription.status}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-text-secondary">Mulai</span>
-                        <span className="font-medium">
-                          {new Date(row.subscription.startDate).toLocaleString(
-                            "id-ID",
-                            {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            },
+                          {t(
+                            `users.detail.transactions.subscriptionStatuses.${row.subscription.status}`,
                           )}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-text-secondary">Berakhir</span>
+                        <span className="text-text-secondary">
+                          {t("users.detail.transactions.dialog.startDate")}
+                        </span>
                         <span className="font-medium">
-                          {new Date(row.subscription.endDate).toLocaleString(
-                            "id-ID",
-                            {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            },
-                          )}
+                          {formatDate(row.subscription.startDate, locale)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-text-secondary">
+                          {t("users.detail.transactions.dialog.endDate")}
+                        </span>
+                        <span className="font-medium">
+                          {formatDate(row.subscription.endDate, locale)}
                         </span>
                       </div>
                       {row.subscription.canceledAt && (
                         <div className="flex justify-between">
                           <span className="text-text-secondary">
-                            Dibatalkan Pada
+                            {t("users.detail.transactions.dialog.canceledAt")}
                           </span>
                           <span className="font-medium">
-                            {new Date(
-                              row.subscription.canceledAt,
-                            ).toLocaleString("id-ID", {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
+                            {formatDate(row.subscription.canceledAt, locale)}
                           </span>
                         </div>
                       )}
@@ -284,10 +274,10 @@ function Transactions({ userId }: { userId: string }) {
     <div className="space-y-4 animate-in fade-in duration-200">
       <div>
         <h3 className="text-base font-bold text-text-primary">
-          Riwayat Pembayaran & Transaksi
+          {t("users.detail.transactions.title")}
         </h3>
         <p className="text-xs text-text-secondary">
-          Daftar semua transaksi langganan dan pembelian yang pernah dilakukan.
+          {t("users.detail.transactions.subtitle")}
         </p>
       </div>
 

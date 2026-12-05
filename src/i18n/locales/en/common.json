@@ -449,5 +449,93 @@
     "INTERNAL_SERVER_ERROR": "An internal server error occurred. Please try again later.",
     "ILLEGAL_ARGUMENT": "Invalid value or argument provided.",
     "OAUTH_ACCOUNT": "Accounts registered using Google do not have a password."
+  },
+  "users": {
+    "title": "User Management",
+    "subtitle": "Manage access, profiles, and status of platform members.",
+    "columns": {
+      "fullName": "Full Name",
+      "accountType": "Account Type",
+      "status": "Status",
+      "referralCode": "Referral Code",
+      "createdAt": "Registered Date"
+    },
+    "accountTypes": {
+      "INDIVIDUAL": "Individual",
+      "ORGANIZATION": "Organization"
+    },
+    "statuses": {
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "PENDING": "Pending",
+      "SUSPENDED": "Suspended",
+      "DELETED": "Deleted"
+    },
+    "detail": {
+      "title": "User Detail",
+      "loading": "Loading user details...",
+      "notFound": "User not found.",
+      "tabs": {
+        "overview": "General Information",
+        "sessions": "Active Sessions",
+        "transactions": "Transaction History"
+      },
+      "overview": {
+        "systemInfo": "System & Access Information",
+        "roles": "Roles",
+        "lastUpdated": "Last Updated",
+        "referralProgram": "Referral Program",
+        "referralCodeLabel": "User Referral Code",
+        "copyCode": "Copy Code",
+        "copied": "Copied!",
+        "totalInvitations": "Total Invitations",
+        "successful": "Successful",
+        "totalCommission": "Total Commission"
+      },
+      "sessions": {
+        "title": "Active Device Sessions",
+        "subtitle": "List of devices connected to this account.",
+        "statuses": {
+          "active": "Active",
+          "revoked": "Revoked",
+          "expired": "Expired",
+          "rotated": "Rotated"
+        }
+      },
+      "transactions": {
+        "title": "Payment & Transaction History",
+        "subtitle": "List of all subscription and purchase transactions made.",
+        "columns": {
+          "createdAt": "Created Date",
+          "reference": "Reference",
+          "paymentMethod": "Payment Method",
+          "amount": "Amount",
+          "status": "Status",
+          "paidAt": "Paid Date",
+          "actions": "Actions"
+        },
+        "statuses": {
+          "PAID": "Paid",
+          "PENDING": "Pending",
+          "EXPIRED": "Expired",
+          "FAILED": "Failed"
+        },
+        "dialog": {
+          "title": "Transaction Detail",
+          "expiredAt": "Expired Date",
+          "subscriptionTitle": "Subscription Detail",
+          "subscriptionStatus": "Subscription Status",
+          "startDate": "Start Date",
+          "endDate": "End Date",
+          "canceledAt": "Canceled At"
+        },
+        "subscriptionStatuses": {
+          "ACTIVE": "Active",
+          "CANCELED": "Canceled",
+          "EXPIRED": "Expired",
+          "PAYMENT_PENDING": "Payment Pending"
+        }
+      }
+    }
   }
 }

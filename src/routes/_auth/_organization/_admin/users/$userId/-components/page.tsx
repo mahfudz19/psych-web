@@ -1,5 +1,6 @@
 import { Mail } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Route } from "..";
 import { useUserDetailQuery } from "../../-api/user.query";
 import Tabs from "../../../../../../../components/ui/Tabs";
@@ -11,6 +12,7 @@ import PageHeader from "../../../../../../../components/reusebale-components/Pag
 import Card from "../../../../../../../components/ui/Card";
 
 function UserDetailPage() {
+  const { t } = useTranslation();
   const { userId } = Route.useParams();
   const { data: response, isLoading } = useUserDetailQuery(userId);
   const [activeTab, setActiveTab] = useState("overview");
@@ -22,7 +24,7 @@ function UserDetailPage() {
       <div className="flex flex-col items-center justify-center py-16 gap-3">
         <span className="w-9 h-9 border-4 border-primary-main border-t-transparent rounded-full animate-spin"></span>
         <span className="text-sm font-medium text-text-secondary animate-pulse">
-          Memuat detail pengguna...
+          {t("users.detail.loading")}
         </span>
       </div>
     );
@@ -31,7 +33,7 @@ function UserDetailPage() {
   if (!user) {
     return (
       <Card className="text-center py-16 text-text-secondary">
-        Pengguna tidak ditemukan.
+        {t("users.detail.notFound")}
       </Card>
     );
   }
@@ -42,8 +44,8 @@ function UserDetailPage() {
     <>
       <PageHeader
         breadcrumbs={[
-          { label: "Manajemen Pengguna", href: "/users" },
-          "Detail Pengguna",
+          { label: t("users.title"), href: "/users" },
+          t("users.detail.title"),
         ]}
       />
       <div className="mt-6 flex flex-col gap-6 max-w-6xl mx-auto">
@@ -72,18 +74,21 @@ function UserDetailPage() {
                   : "bg-error-main/10 text-error-main border-error-main/20"
               }`}
             >
-              {user.status}
+              {t(`users.statuses.${user.status}`)}
             </span>
             <span className="px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider rounded-full border bg-info-main/10 text-info-main border-info-main/20">
-              {user.accountType}
+              {t(`users.accountTypes.${user.accountType}`)}
             </span>
           </div>
         </Card>
 
         <Tabs value={activeTab} onChange={setActiveTab}>
-          <Tab value="overview" label="Informasi Umum" />
-          <Tab value="sessions" label="Sesi Aktif" />
-          <Tab value="transactions" label="Riwayat Transaksi" />
+          <Tab value="overview" label={t("users.detail.tabs.overview")} />
+          <Tab value="sessions" label={t("users.detail.tabs.sessions")} />
+          <Tab
+            value="transactions"
+            label={t("users.detail.tabs.transactions")}
+          />
         </Tabs>
 
         {activeTab === "overview" && <Overview user={user} />}

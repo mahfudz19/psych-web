@@ -449,5 +449,93 @@
     "INTERNAL_SERVER_ERROR": "Terjadi kesalahan pada server. Silakan coba beberapa saat lagi.",
     "ILLEGAL_ARGUMENT": "Nilai atau data yang dimasukkan tidak valid.",
     "OAUTH_ACCOUNT": "Akun terdaftar menggunakan Google tidak memiliki kata sandi."
+  },
+  "users": {
+    "title": "Manajemen Pengguna",
+    "subtitle": "Kelola akses, profil, dan status anggota platform.",
+    "columns": {
+      "fullName": "Nama Lengkap",
+      "accountType": "Tipe Akun",
+      "status": "Status",
+      "referralCode": "Kode Referral",
+      "createdAt": "Tanggal Daftar"
+    },
+    "accountTypes": {
+      "INDIVIDUAL": "Individual",
+      "ORGANIZATION": "Organisasi"
+    },
+    "statuses": {
+      "ACTIVE": "Aktif",
+      "INACTIVE": "Tidak Aktif",
+      "PENDING": "Menunggu",
+      "SUSPENDED": "Ditangguhkan",
+      "DELETED": "Dihapus"
+    },
+    "detail": {
+      "title": "Detail Pengguna",
+      "loading": "Memuat detail pengguna...",
+      "notFound": "Pengguna tidak ditemukan.",
+      "tabs": {
+        "overview": "Informasi Umum",
+        "sessions": "Sesi Aktif",
+        "transactions": "Riwayat Transaksi"
+      },
+      "overview": {
+        "systemInfo": "Informasi Sistem & Akses",
+        "roles": "Peran (Roles)",
+        "lastUpdated": "Pembaruan Terakhir",
+        "referralProgram": "Program Referral",
+        "referralCodeLabel": "Kode Referral Pengguna",
+        "copyCode": "Salin Kode",
+        "copied": "Tersalin!",
+        "totalInvitations": "Total Undangan",
+        "successful": "Berhasil",
+        "totalCommission": "Total Komisi"
+      },
+      "sessions": {
+        "title": "Sesi Perangkat Aktif",
+        "subtitle": "Daftar perangkat yang terhubung ke akun ini.",
+        "statuses": {
+          "active": "Aktif",
+          "revoked": "Dicabut",
+          "expired": "Kedaluwarsa",
+          "rotated": "Diperbarui"
+        }
+      },
+      "transactions": {
+        "title": "Riwayat Pembayaran & Transaksi",
+        "subtitle": "Daftar semua transaksi langganan dan pembelian yang pernah dilakukan.",
+        "columns": {
+          "createdAt": "Tanggal Dibuat",
+          "reference": "Referensi",
+          "paymentMethod": "Metode Bayar",
+          "amount": "Nominal",
+          "status": "Status",
+          "paidAt": "Tanggal Bayar",
+          "actions": "Aksi"
+        },
+        "statuses": {
+          "PAID": "Lunas",
+          "PENDING": "Menunggu",
+          "EXPIRED": "Kedaluwarsa",
+          "FAILED": "Gagal"
+        },
+        "dialog": {
+          "title": "Detail Transaksi",
+          "expiredAt": "Tanggal Kedaluwarsa",
+          "subscriptionTitle": "Detail Langganan",
+          "subscriptionStatus": "Status Langganan",
+          "startDate": "Mulai",
+          "endDate": "Berakhir",
+          "canceledAt": "Dibatalkan Pada"
+        },
+        "subscriptionStatuses": {
+          "ACTIVE": "Aktif",
+          "CANCELED": "Dibatalkan",
+          "EXPIRED": "Kedaluwarsa",
+          "PAYMENT_PENDING": "Menunggu Pembayaran"
+        }
+      }
+    }
   }
 }

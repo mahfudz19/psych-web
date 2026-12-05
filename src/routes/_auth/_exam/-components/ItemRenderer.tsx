@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import type {
   AnswerResponse,
   ExamItem,
@@ -45,6 +46,7 @@ function OptionContent({
   option: ExamItemOption;
   isHorizontal?: boolean;
 }) {
+  const { t } = useTranslation();
   const hasImage = Boolean(option.imageUrl);
   const hasLabel = Boolean(option.label);
 
@@ -59,7 +61,11 @@ function OptionContent({
       {hasImage && (
         <img
           src={option.imageUrl!}
-          alt={hasLabel ? option.label! : `Opsi ${option.key}`}
+          alt={
+            hasLabel
+              ? option.label!
+              : t("exam.item.optionAlt", { key: option.key })
+          }
           loading="lazy"
           className={`shrink-0 rounded-xl border border-divider bg-white object-contain p-1 ${
             isHorizontal ? "max-h-32 w-full" : "h-20 w-20"
@@ -87,6 +93,7 @@ function ChoiceWidget({
   disabled,
   config,
 }: WidgetProps) {
+  const { t } = useTranslation();
   const selected = keysOf(value)[0];
   const options = sortedOptions(item);
   const isHorizontal = config?.layout === "HORIZONTAL";
@@ -99,7 +106,7 @@ function ChoiceWidget({
           : "space-y-2.5"
       }
       role="radiogroup"
-      aria-label="Pilihan jawaban"
+      aria-label={t("exam.item.choiceAria")}
     >
       {options.map((o) => (
         <Radio
@@ -117,6 +124,7 @@ function ChoiceWidget({
 }
 
 function LikertWidget({ item, value, onChange, disabled }: WidgetProps) {
+  const { t } = useTranslation();
   const selected = keysOf(value)[0];
   const options = sortedOptions(item);
 
@@ -131,7 +139,7 @@ function LikertWidget({ item, value, onChange, disabled }: WidgetProps) {
           : undefined
       }
       role="radiogroup"
-      aria-label="Skala jawaban"
+      aria-label={t("exam.item.likertAria")}
     >
       {options.map((o) => {
         const active = selected === o.key;
@@ -167,6 +175,7 @@ function MultiChoiceWidget({
   disabled,
   config,
 }: WidgetProps) {
+  const { t } = useTranslation();
   const selected = keysOf(value);
   const max = numConstraint(item, "maxSelect");
   const min = numConstraint(item, "minSelect");
@@ -183,11 +192,16 @@ function MultiChoiceWidget({
     <div className="space-y-3">
       <p className="text-xs font-medium text-text-secondary">
         {min && max && min === max
-          ? `Pilih tepat ${min} jawaban.`
-          : `Pilih ${min ?? 1}${max ? ` sampai ${max}` : " atau lebih"} jawaban.`}
+          ? t("exam.item.multiChoiceExact", { min })
+          : max
+            ? t("exam.item.multiChoiceRange", { min: min ?? 1, max })
+            : t("exam.item.multiChoiceMin", { min: min ?? 1 })}
         {max !== null && (
           <span className="ml-1 text-text-primary">
-            ({selected.length}/{max} dipilih)
+            {t("exam.item.multiChoiceSelected", {
+              selected: selected.length,
+              max,
+            })}
           </span>
         )}
       </p>
@@ -225,6 +239,7 @@ function MultiChoiceWidget({
 }
 
 function MostLeastWidget({ item, value, onChange, disabled }: WidgetProps) {
+  const { t } = useTranslation();
   const current = value && "most" in value ? value : { most: "", least: "" };
 
   const pick = (kind: "most" | "least", key: string) => {
@@ -239,9 +254,9 @@ function MostLeastWidget({ item, value, onChange, disabled }: WidgetProps) {
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-[minmax(0,1fr)_72px_72px] gap-2 px-3 text-[11px] font-bold uppercase tracking-wider text-text-secondary">
-        <span>Pernyataan</span>
-        <span className="text-center">Paling</span>
-        <span className="text-center">Paling tidak</span>
+        <span>{t("exam.item.mostLeastStatement")}</span>
+        <span className="text-center">{t("exam.item.mostLabel")}</span>
+        <span className="text-center">{t("exam.item.leastLabel")}</span>
       </div>
       {sortedOptions(item).map((o) => {
         const isMost = current.most === o.key;
@@ -265,7 +280,7 @@ function MostLeastWidget({ item, value, onChange, disabled }: WidgetProps) {
                 checked={isMost}
                 disabled={disabled}
                 onChange={() => pick("most", o.key)}
-                aria-label={`Paling: ${optionLabel(o)}`}
+                aria-label={`${t("exam.item.mostLabel")}: ${optionLabel(o)}`}
                 className="h-4 w-4 accent-primary-main"
               />
             </label>
@@ -276,7 +291,7 @@ function MostLeastWidget({ item, value, onChange, disabled }: WidgetProps) {
                 checked={isLeast}
                 disabled={disabled}
                 onChange={() => pick("least", o.key)}
-                aria-label={`Paling tidak: ${optionLabel(o)}`}
+                aria-label={`${t("exam.item.leastLabel")}: ${optionLabel(o)}`}
                 className="h-4 w-4 accent-primary-main"
               />
             </label>
@@ -288,6 +303,7 @@ function MostLeastWidget({ item, value, onChange, disabled }: WidgetProps) {
 }
 
 function RankingWidget({ item, value, onChange, disabled }: WidgetProps) {
+  const { t } = useTranslation();
   const options = sortedOptions(item);
   const committed = value && "ranking" in value ? value.ranking : null;
   const order = committed ?? options.map((o) => o.key);
@@ -304,9 +320,8 @@ function RankingWidget({ item, value, onChange, disabled }: WidgetProps) {
   return (
     <div className="space-y-3">
       <p className="text-xs text-text-secondary">
-        Urutkan dari yang paling sesuai (1) sampai yang paling tidak sesuai.
-        {!committed &&
-          " Ubah urutan, atau tekan Konfirmasi jika urutan awal sudah sesuai."}
+        {t("exam.item.rankingInstruction")}
+        {!committed && t("exam.item.rankingUncommittedHint")}
       </p>
       <ol className="space-y-2">
         {order.map((key, i) => {
@@ -328,7 +343,9 @@ function RankingWidget({ item, value, onChange, disabled }: WidgetProps) {
                   type="button"
                   disabled={disabled || i === 0}
                   onClick={() => move(i, -1)}
-                  aria-label={`Naikkan ${optionLabel(option)}`}
+                  aria-label={t("exam.item.moveUpAria", {
+                    label: optionLabel(option),
+                  })}
                   className="rounded-lg border border-divider px-2.5 py-1.5 text-xs font-semibold hover:border-primary-main hover:text-primary-main disabled:opacity-40"
                 >
                   ↑
@@ -337,7 +354,9 @@ function RankingWidget({ item, value, onChange, disabled }: WidgetProps) {
                   type="button"
                   disabled={disabled || i === order.length - 1}
                   onClick={() => move(i, 1)}
-                  aria-label={`Turunkan ${optionLabel(option)}`}
+                  aria-label={t("exam.item.moveDownAria", {
+                    label: optionLabel(option),
+                  })}
                   className="rounded-lg border border-divider px-2.5 py-1.5 text-xs font-semibold hover:border-primary-main hover:text-primary-main disabled:opacity-40"
                 >
                   ↓
@@ -354,7 +373,7 @@ function RankingWidget({ item, value, onChange, disabled }: WidgetProps) {
           onClick={() => onChange({ ranking: order })}
           className="rounded-xl bg-primary-main px-4 py-2 text-xs font-bold text-primary-contrast transition-opacity hover:opacity-90 disabled:opacity-50"
         >
-          Konfirmasi urutan ini
+          {t("exam.item.confirmRanking")}
         </button>
       )}
     </div>
@@ -363,6 +382,7 @@ function RankingWidget({ item, value, onChange, disabled }: WidgetProps) {
 
 /** NUMERIC_INPUT dan TEXT_INPUT */
 function InputWidget({ item, value, onChange, disabled, config }: WidgetProps) {
+  const { t } = useTranslation();
   const numeric =
     item.type === "NUMERIC_INPUT" || config?.inputType === "NUMBER";
   const allowDecimals = config?.allowDecimals ?? true;
@@ -405,18 +425,22 @@ function InputWidget({ item, value, onChange, disabled, config }: WidgetProps) {
         placeholder={
           numeric
             ? allowDecimals
-              ? "Ketik angka jawaban..."
-              : "Ketik bilangan bulat..."
-            : "Ketik jawaban Anda..."
+              ? t("exam.item.placeholderNumericDecimal")
+              : t("exam.item.placeholderNumericInteger")
+            : t("exam.item.placeholderText")
         }
-        aria-label="Jawaban"
+        aria-label={t("exam.item.inputAria")}
         className="w-full rounded-2xl border border-divider bg-bg-default px-4 py-3 text-base text-text-primary focus:border-primary-main focus:outline-none focus:ring-2 focus:ring-primary-main/20 disabled:opacity-60"
       />
       {numeric && (min !== null || max !== null || !allowDecimals) && (
         <p className="text-xs text-text-secondary">
           {min !== null || max !== null
-            ? `Rentang jawaban: ${min ?? "bebas"} sampai ${max ?? "bebas"}${!allowDecimals ? " (bilangan bulat)" : ""}.`
-            : "Hanya menerima bilangan bulat (tanpa desimal)."}
+            ? t("exam.item.rangeHint", {
+                min: min ?? t("exam.item.rangeFree"),
+                max: max ?? t("exam.item.rangeFree"),
+                integerNote: !allowDecimals ? t("exam.item.integerNote") : "",
+              })
+            : t("exam.item.integerOnlyHint")}
         </p>
       )}
     </div>
@@ -426,8 +450,11 @@ function InputWidget({ item, value, onChange, disabled, config }: WidgetProps) {
 function UnsupportedWidget({ item }: WidgetProps) {
   return (
     <div className="rounded-2xl border border-dashed border-divider bg-bg-default p-4 text-sm text-text-secondary">
-      Soal bertipe <span className="font-mono font-semibold">{item.type}</span>{" "}
-      belum bisa dikerjakan di halaman ini. Soal ini akan dilewati.
+      <Trans
+        i18nKey="exam.item.unsupported"
+        values={{ type: item.type }}
+        components={{ mono: <span className="font-mono font-semibold" /> }}
+      />
     </div>
   );
 }
@@ -465,6 +492,7 @@ interface ItemViewProps extends Omit<WidgetProps, "config"> {
 }
 
 export default function ItemView(props: ItemViewProps) {
+  const { t } = useTranslation();
   const { displayNumber, section, ...widget } = props;
   const { item, value, onChange, disabled } = widget;
   const unsupported = UNSUPPORTED_TYPES.includes(item.type);
@@ -476,7 +504,7 @@ export default function ItemView(props: ItemViewProps) {
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center rounded-full bg-primary-main/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-main">
-            Soal {displayNumber}
+            {t("exam.item.questionBadge", { number: displayNumber })}
           </span>
         </div>
 
@@ -501,7 +529,7 @@ export default function ItemView(props: ItemViewProps) {
               >
                 <img
                   src={img.url}
-                  alt={`Gambar ${img.label}`}
+                  alt={t("exam.item.imageAlt", { label: img.label })}
                   loading="lazy"
                   className="max-h-64 w-auto object-contain"
                 />
@@ -517,7 +545,7 @@ export default function ItemView(props: ItemViewProps) {
 
         {item.content.audioUrl && (
           <audio controls src={item.content.audioUrl} className="w-full">
-            Perangkat Anda tidak mendukung pemutar audio.
+            {t("exam.item.audioUnsupported")}
           </audio>
         )}
       </div>
@@ -535,7 +563,7 @@ export default function ItemView(props: ItemViewProps) {
             onClick={() => onChange(null)}
             className="text-xs font-semibold text-text-secondary underline-offset-2 transition-colors hover:text-error-main hover:underline"
           >
-            Hapus jawaban
+            {t("exam.item.clearAnswer")}
           </button>
         </div>
       )}

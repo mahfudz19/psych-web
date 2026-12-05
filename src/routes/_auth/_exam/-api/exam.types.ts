@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import type {
   SectionConfig,
   StimulusPhase,
@@ -177,8 +178,21 @@ export function formatClock(totalSeconds: number): string {
   return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
-export function formatLimit(seconds: number | null | undefined): string {
-  if (!seconds) return "Tanpa batas waktu";
-  if (seconds % 60 === 0) return `${seconds / 60} menit`;
-  return `${Math.floor(seconds / 60)} menit ${seconds % 60} detik`;
+export function formatLimit(
+  seconds: number | null | undefined,
+  t?: TFunction,
+): string {
+  if (!seconds) {
+    return t ? t("exam.formatLimit.noLimit") : "Tanpa batas waktu";
+  }
+  const minutes = Math.floor(seconds / 60);
+  const remSeconds = seconds % 60;
+  if (remSeconds === 0) {
+    return t
+      ? t("exam.formatLimit.minutesOnly", { minutes })
+      : `${minutes} menit`;
+  }
+  return t
+    ? t("exam.formatLimit.minutesAndSeconds", { minutes, seconds: remSeconds })
+    : `${minutes} menit ${remSeconds} detik`;
 }

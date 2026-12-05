@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, Lightbulb } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
 import type {
   AttemptSection,
   AttemptState,
@@ -60,6 +61,7 @@ function normalizeRun(data: SectionRun): SectionRun {
 }
 
 const SectionList = ({ attempt, nextSection, resuming }: SectionListProps) => {
+  const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLDivElement>(null);
 
@@ -149,7 +151,7 @@ const SectionList = ({ attempt, nextSection, resuming }: SectionListProps) => {
                     </div>
 
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-text-disabled">
-                      Subtes {s.order}
+                      {t("exam.lobby.subtestLabel", { order: s.order })}
                     </span>
                   </div>
 
@@ -158,10 +160,10 @@ const SectionList = ({ attempt, nextSection, resuming }: SectionListProps) => {
                     <span className="flex items-center gap-1 rounded-full bg-primary-main/10 px-2 py-0.5 text-[10px] font-bold text-primary-main">
                       <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary-main" />
                       {isStimulusInProgress
-                        ? "Hafalan"
+                        ? t("exam.lobby.statusStimulus")
                         : isInProgress
-                          ? "Berjalan"
-                          : "Berikutnya"}
+                          ? t("exam.lobby.statusInProgress")
+                          : t("exam.lobby.statusNext")}
                     </span>
                   )}
                 </div>
@@ -179,13 +181,13 @@ const SectionList = ({ attempt, nextSection, resuming }: SectionListProps) => {
                   <div className="flex items-center gap-2 text-[11px] text-text-secondary">
                     <span>
                       {s.itemCount === 0 && s.code.includes("KRAEPELIN")
-                        ? "50 Kolom"
-                        : `${s.itemCount} Soal`}
+                        ? t("exam.lobby.kraepelinColumns")
+                        : t("exam.lobby.itemsCount", { count: s.itemCount })}
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
                       <Clock size={11} />
-                      {formatLimit(s.timeLimitSeconds)}
+                      {formatLimit(s.timeLimitSeconds, t)}
                     </span>
                   </div>
                 </div>
@@ -193,7 +195,7 @@ const SectionList = ({ attempt, nextSection, resuming }: SectionListProps) => {
                 {/* BOTTOM ROW: POLICY BADGE (IF ANY) */}
                 {s.navigationPolicy === "FORWARD_ONLY" && (
                   <div className="w-fit rounded-md bg-warning-main/10 px-1.5 py-0.5 text-[10px] font-medium text-warning-main">
-                    Searah (Forward Only)
+                    {t("exam.lobby.forwardOnlyBadge")}
                   </div>
                 )}
               </div>
@@ -213,6 +215,7 @@ const SectionList = ({ attempt, nextSection, resuming }: SectionListProps) => {
 };
 
 const NextSection = (props: { testId: string; sectionId: string }) => {
+  const { t } = useTranslation();
   const { sectionId, testId } = props;
   const { data, isLoading } = useGetTestSection(testId, sectionId);
   const section = data?.data;
@@ -232,7 +235,7 @@ const NextSection = (props: { testId: string; sectionId: string }) => {
         <div className="space-y-2 rounded-2xl border border-primary-main/20 bg-primary-main/5 p-4 sm:p-5">
           <h3 className="flex items-center gap-2 text-sm font-bold text-primary-main">
             <BookOpen size={16} />
-            Petunjuk Pengerjaan
+            {t("exam.lobby.instructions")}
           </h3>
           <p className="whitespace-pre-line text-sm leading-relaxed text-text-primary">
             {section.instructions}
@@ -247,7 +250,7 @@ const NextSection = (props: { testId: string; sectionId: string }) => {
           <div className="space-y-4">
             <h3 className="flex items-center gap-2 text-sm font-bold text-text-primary">
               <Lightbulb size={16} className="text-warning-main" />
-              Contoh Soal
+              {t("exam.lobby.examples")}
             </h3>
 
             {section.examples.map((ex, idx: number) => {
@@ -293,7 +296,12 @@ const NextSection = (props: { testId: string; sectionId: string }) => {
                         >
                           <img
                             src={img.url}
-                            alt={img.label || `Contoh gambar ${imgIdx + 1}`}
+                            alt={
+                              img.label ||
+                              t("exam.lobby.imageAltFallback", {
+                                index: imgIdx + 1,
+                              })
+                            }
                             className="max-h-40 object-contain"
                           />
                           {img.label && (
@@ -338,7 +346,12 @@ const NextSection = (props: { testId: string; sectionId: string }) => {
                               <div className="flex h-20 w-full items-center justify-center rounded-lg bg-white p-1.5">
                                 <img
                                   src={optImage}
-                                  alt={opt.label || `Opsi ${opt.key}`}
+                                  alt={
+                                    opt.label ||
+                                    t("exam.lobby.optionAltFallback", {
+                                      key: opt.key,
+                                    })
+                                  }
                                   className="max-h-full max-w-full object-contain"
                                 />
                               </div>
@@ -366,7 +379,7 @@ const NextSection = (props: { testId: string; sectionId: string }) => {
                   {!hasOptions && formattedAnswer && (
                     <div className="flex items-center gap-2.5 rounded-xl border border-success-main/40 bg-success-main/10 px-3.5 py-2.5 text-sm">
                       <span className="text-xs font-medium text-text-secondary">
-                        Jawaban:
+                        {t("exam.lobby.answerLabel")}
                       </span>
                       <span className="font-semibold text-success-main">
                         {formattedAnswer}
@@ -377,7 +390,9 @@ const NextSection = (props: { testId: string; sectionId: string }) => {
                   {/* Penjelasan Contoh Soal */}
                   {ex.explanation && (
                     <div className="rounded-xl bg-info-main/10 p-3 text-xs leading-relaxed text-info-main">
-                      <span className="font-bold">Penjelasan: </span>
+                      <span className="font-bold">
+                        {t("exam.lobby.explanationLabel")}
+                      </span>
                       {ex.explanation}
                     </div>
                   )}
@@ -391,6 +406,7 @@ const NextSection = (props: { testId: string; sectionId: string }) => {
 };
 
 const FinishButton = (props: { attemptId: string }) => {
+  const { t } = useTranslation();
   const { attemptId } = props;
   const navigate = useNavigate();
   const [finishError, setFinishError] = useState<string | null>(null);
@@ -406,19 +422,17 @@ const FinishButton = (props: { attemptId: string }) => {
         params: { attemptId },
       } as any);
     } catch {
-      setFinishError(
-        "Tes belum bisa diselesaikan. Periksa koneksi Anda lalu coba lagi.",
-      );
+      setFinishError(t("exam.lobby.finishError"));
     }
   };
 
   return (
     <>
       <h2 className="text-lg font-bold text-text-primary">
-        Semua subtes sudah dikerjakan
+        {t("exam.lobby.allDoneTitle")}
       </h2>
       <p className="mx-auto max-w-md text-sm leading-relaxed text-text-secondary">
-        Tekan tombol di bawah untuk mengirim jawaban Anda dan menyelesaikan tes.
+        {t("exam.lobby.allDoneDesc")}
       </p>
       {finishError && <p className="text-sm text-error-main">{finishError}</p>}
       <Button
@@ -427,7 +441,7 @@ const FinishButton = (props: { attemptId: string }) => {
         disabled={finishing}
         loading={finishing}
       >
-        {finishing ? "Menyelesaikan..." : "Selesaikan Tes"}
+        {finishing ? t("exam.lobby.finishing") : t("exam.lobby.finishTest")}
       </Button>
     </>
   );
@@ -442,6 +456,7 @@ const StartButton = (props: {
   run: SectionRun | null;
   setRun: Dispatch<SetStateAction<SectionRun | null>>;
 }) => {
+  const { t } = useTranslation();
   const { isTryAgain, attemptId, attempt, nextSection, run, resuming, setRun } =
     props;
   const [startError, setStartError] = useState<string | null>(null);
@@ -482,12 +497,10 @@ const StartButton = (props: {
         setRun(normalized);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch {
-        setStartError(
-          "Subtes belum bisa dimulai. Periksa koneksi Anda lalu coba lagi.",
-        );
+        setStartError(t("exam.lobby.startError"));
       }
     },
-    [attemptId, startSectionAsync, setRun],
+    [attemptId, startSectionAsync, setRun, t],
   );
 
   const resumedRef = useRef<Set<string>>(new Set());
@@ -513,7 +526,7 @@ const StartButton = (props: {
               disabled={starting}
               className="shrink-0 font-bold hover:underline"
             >
-              Coba lagi
+              {t("exam.lobby.retry")}
             </Button>
           </div>
         )}
@@ -532,13 +545,14 @@ const StartButton = (props: {
         loading={starting}
         endIcon={<ArrowRight size={16} />}
       >
-        Mulai Subtes
+        {t("exam.lobby.startSubtest")}
       </Button>
     </>
   );
 };
 
 export default function Lobby(props: LobbyProps) {
+  const { t } = useTranslation();
   const { attemptId, attempt, run, setRun } = props;
 
   const sections = [...attempt.sections].sort((a, b) => a.order - b.order);
@@ -566,11 +580,10 @@ export default function Lobby(props: LobbyProps) {
       {resuming && (
         <div className="space-y-3 rounded-3xl border border-divider bg-bg-paper p-6">
           <p className="text-sm font-bold text-text-primary">
-            Memulihkan subtes “{resuming.name}”...
+            {t("exam.lobby.resumingTitle", { name: resuming.name })}
           </p>
           <p className="text-xs leading-relaxed text-text-secondary">
-            Subtes ini sedang berjalan. Waktunya tetap dihitung sejak Anda
-            memulainya.
+            {t("exam.lobby.resumingDesc")}
           </p>
 
           <StartButton
@@ -590,7 +603,7 @@ export default function Lobby(props: LobbyProps) {
         <div className="space-y-4 rounded-3xl border border-divider bg-bg-paper p-6 shadow-sm sm:p-8">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-text-secondary">
-              Subtes berikutnya
+              {t("exam.lobby.nextSubtestLabel")}
             </p>
             <h2 className="mt-1 text-lg font-bold text-text-primary">
               {nextSection.name}
@@ -603,22 +616,28 @@ export default function Lobby(props: LobbyProps) {
           />
 
           <ul className="space-y-1.5 text-xs text-text-secondary">
-            <li>📝 {nextSection.itemCount} soal</li>
-            <li>⏱️ {formatLimit(nextSection.timeLimitSeconds)}</li>
+            <li>
+              📝{" "}
+              {t("exam.lobby.itemsCountLower", {
+                count: nextSection.itemCount,
+              })}
+            </li>
+            <li>⏱️ {formatLimit(nextSection.timeLimitSeconds, t)}</li>
             {nextSection.navigationPolicy === "FORWARD_ONLY" && (
-              <li>➡️ Anda tidak dapat kembali ke soal sebelumnya.</li>
+              <li>{t("exam.lobby.forwardOnlyNotice")}</li>
             )}
           </ul>
 
           {nextSection.timeLimitSeconds ? (
             <div className="rounded-2xl border border-warning-main/30 bg-warning-main/5 p-4 text-xs leading-relaxed text-text-primary">
-              <span className="font-bold">Perhatian:</span> waktu mulai berjalan
-              saat Anda menekan tombol di bawah, dan tidak berhenti walau
-              halaman ditutup. Pastikan Anda siap dan koneksi stabil.
+              <Trans
+                i18nKey="exam.lobby.timedWarning"
+                components={{ bold: <span className="font-bold" /> }}
+              />
             </div>
           ) : (
             <p className="text-xs text-text-secondary">
-              Subtes ini tidak dibatasi waktu. Jawaban Anda tersimpan otomatis.
+              {t("exam.lobby.untimedNotice")}
             </p>
           )}
 

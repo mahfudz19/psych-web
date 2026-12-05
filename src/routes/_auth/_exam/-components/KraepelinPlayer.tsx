@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { ArrowRight, Check, Clock, Delete, AlertCircle } from "lucide-react";
 import type { SectionRun, SaveResult } from "../-api/exam.types";
 import { unwrap } from "../-api/exam.types";
@@ -50,6 +51,7 @@ export default function KraepelinPlayer({
   run,
   onFinished,
 }: KraepelinPlayerProps) {
+  const { t } = useTranslation();
   const { section } = run;
   const config = section.config || {};
 
@@ -308,22 +310,26 @@ export default function KraepelinPlayer({
         <div className="min-w-0">
           <p className="text-xs text-text-secondary">{testName}</p>
           <h2 className="truncate text-base font-bold text-text-primary">
-            {section.name} · Kolom {columnIndex} / {totalColumns}
+            {t("exam.kraepelin.columnHeader", {
+              name: section.name,
+              current: columnIndex,
+              total: totalColumns,
+            })}
           </h2>
         </div>
 
         <div className="flex items-center gap-3">
           {/* Status Save */}
           <span className="hidden text-xs text-text-secondary sm:inline">
-            {saveStatus === "saving" && "Menyimpan..."}
+            {saveStatus === "saving" && t("exam.kraepelin.saving")}
             {saveStatus === "saved" && (
               <span className="flex items-center gap-1 text-success-main font-medium">
-                <Check size={13} /> Tersimpan
+                <Check size={13} /> {t("exam.kraepelin.saved")}
               </span>
             )}
             {saveStatus === "error" && (
               <span className="flex items-center gap-1 text-error-main font-medium">
-                <AlertCircle size={13} /> Gagal simpan
+                <AlertCircle size={13} /> {t("exam.kraepelin.saveError")}
               </span>
             )}
           </span>
@@ -342,10 +348,10 @@ export default function KraepelinPlayer({
 
           {/* Selesai / Submit Manual Awal */}
           <DialogConfirmAction
-            title="Selesaikan Tes Kraepelin Sekarang?"
-            description="Tes Kraepelin biasanya berlangsung hingga seluruh kolom selesai. Apakah Anda ingin mengakhiri sekarang? Jawaban kolom yang telah terisi akan disimpan."
-            confirmText="Ya, Selesaikan"
-            cancelText="Lanjutkan Tes"
+            title={t("exam.kraepelin.finishDialogTitle")}
+            description={t("exam.kraepelin.finishDialogDesc")}
+            confirmText={t("exam.kraepelin.finishDialogConfirm")}
+            cancelText={t("exam.kraepelin.finishDialogCancel")}
             variant="warning"
             onConfirm={advanceColumn}
             trigger={(open: () => void) => (
@@ -357,7 +363,7 @@ export default function KraepelinPlayer({
                 onClick={open}
                 disabled={isSubmitting}
               >
-                Selesai
+                {t("exam.kraepelin.finishButton")}
               </Button>
             )}
           />
@@ -368,10 +374,16 @@ export default function KraepelinPlayer({
       <div className="space-y-1">
         <div className="flex justify-between text-xs font-semibold text-text-secondary">
           <span>
-            Kolom {columnIndex} dari {totalColumns}
+            {t("exam.kraepelin.columnProgress", {
+              current: columnIndex,
+              total: totalColumns,
+            })}
           </span>
           <span>
-            {answers.length} / {totalPairsPerColumn} terjawab di kolom ini
+            {t("exam.kraepelin.pairsAnswered", {
+              answered: answers.length,
+              total: totalPairsPerColumn,
+            })}
           </span>
         </div>
         <div
@@ -393,7 +405,7 @@ export default function KraepelinPlayer({
         {/* KOLOM STRIP PENJUMLAHAN (DARI BAWAH KE ATAS) */}
         <div className="flex flex-col items-center rounded-2xl border border-divider bg-bg-paper p-4 lg:col-span-5">
           <div className="mb-2 text-center text-xs font-semibold text-text-secondary">
-            Deretan Angka (Kerjakan dari bawah ke atas)
+            {t("exam.kraepelin.stripHeader")}
           </div>
 
           <div className="flex h-105 w-full max-w-50 flex-col-reverse overflow-y-auto rounded-xl border border-divider/60 bg-bg-default/40 p-3 shadow-inner scroll-smooth">
@@ -459,7 +471,7 @@ export default function KraepelinPlayer({
           {/* DISPLAY PASANGAN AKTIF BESAR */}
           <div className="flex w-full flex-col items-center rounded-2xl border border-primary-main/20 bg-primary-main/5 p-6 shadow-xs">
             <span className="text-xs font-semibold text-text-secondary">
-              Pasangan Saat Ini (Ambil Digit Satuan)
+              {t("exam.kraepelin.currentPairLabel")}
             </span>
 
             {activePairIndex < totalPairsPerColumn ? (
@@ -476,13 +488,15 @@ export default function KraepelinPlayer({
               </div>
             ) : (
               <div className="mt-3 text-center text-sm font-bold text-success-main">
-                Kolom {columnIndex} Selesai! Menunggu kolom berikutnya...
+                {t("exam.kraepelin.columnComplete", { column: columnIndex })}
               </div>
             )}
 
             <p className="mt-3 text-[11px] text-text-secondary">
-              Tekan angka <strong>0 - 9</strong> pada keyboard atau klik keypad di
-              bawah.
+              <Trans
+                i18nKey="exam.kraepelin.keyboardHint"
+                components={{ bold: <strong /> }}
+              />
             </p>
           </div>
 
@@ -506,7 +520,7 @@ export default function KraepelinPlayer({
               onClick={handleBackspace}
               disabled={isSubmitting || answers.length === 0}
               className="flex h-14 items-center justify-center rounded-xl border border-divider bg-bg-default text-text-secondary shadow-xs transition-all hover:border-error-main hover:bg-error-main/10 hover:text-error-main active:scale-95 disabled:opacity-50"
-              title="Hapus jawaban terakhir"
+              title={t("exam.kraepelin.backspaceTitle")}
             >
               <Delete size={22} />
             </button>
@@ -527,7 +541,7 @@ export default function KraepelinPlayer({
               onClick={advanceColumn}
               disabled={isSubmitting}
               className="flex h-14 items-center justify-center rounded-xl border border-divider bg-bg-default text-primary-main shadow-xs transition-all hover:border-primary-main hover:bg-primary-main/10 active:scale-95 disabled:opacity-50"
-              title="Lanjut ke kolom berikutnya"
+              title={t("exam.kraepelin.nextColumnTitle")}
             >
               <ArrowRight size={22} />
             </button>

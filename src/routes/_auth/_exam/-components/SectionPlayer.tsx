@@ -3,6 +3,8 @@
 // tidak boleh copy paste
 // UI harusnya berpindah ke item yang belum di kerjakan (saat ini jika di refresh UI masih tetap di item 1 walaupun item tersebut sudah di kerjakan)
 import { ArrowRight } from "lucide-react";
+import { type TFunction } from "i18next";
+import { Trans, useTranslation } from "react-i18next";
 import {
   useCallback,
   useEffect,
@@ -71,6 +73,7 @@ function useSectionSession(
   attemptId: string,
   run: SectionRun,
   onFinished: () => void,
+  t: TFunction,
 ) {
   const { section, items } = run;
   const { mutateAsync: saveAsync } = useSaveAnswers();
@@ -241,9 +244,7 @@ function useSectionSession(
       } else {
         submittingRef.current = false;
         setSubmitting(false);
-        setSubmitError(
-          "Subtes belum bisa diselesaikan. Periksa koneksi Anda lalu coba lagi.",
-        );
+        setSubmitError(t("exam.player.submitError"));
       }
     }
   };
@@ -333,6 +334,7 @@ function classAndText(
   saveState: SaveState,
   hasUnsaved: boolean,
   remaining: number | null,
+  t: TFunction,
 ) {
   const timerClass =
     remaining === null
@@ -345,13 +347,13 @@ function classAndText(
 
   const saveText =
     saveState === "saving"
-      ? "Menyimpan..."
+      ? t("exam.player.saveStatus.saving")
       : saveState === "error"
-        ? "Gagal menyimpan, mencoba lagi"
+        ? t("exam.player.saveStatus.error")
         : hasUnsaved
-          ? "Belum tersimpan"
+          ? t("exam.player.saveStatus.unsaved")
           : saveState === "saved"
-            ? "Tersimpan"
+            ? t("exam.player.saveStatus.saved")
             : "";
   return { timerClass, saveText };
 }
@@ -400,6 +402,7 @@ const TimeCount = (props: {
     onJumpToUnanswered,
   } = props;
 
+  const { t } = useTranslation();
   const remaining = useCountdown(session.deadlineAt, session.serverTime, () => {
     setConfirmOpen(false);
     void session.finishSection(true);
@@ -410,6 +413,7 @@ const TimeCount = (props: {
     saveState,
     hasUnsaved,
     remaining,
+    t,
   );
 
   const unanswered = answerable.length - answeredCount;
@@ -441,10 +445,14 @@ const TimeCount = (props: {
           )}
           <div className="text-right" aria-live="off">
             <p className="text-[10px] font-bold uppercase tracking-wider text-text-secondary">
-              {remaining === null ? "Waktu" : "Sisa waktu"}
+              {remaining === null
+                ? t("exam.player.timeLabel")
+                : t("exam.player.timeLeftLabel")}
             </p>
             <p className={`font-mono text-lg font-black ${timerClass}`}>
-              {remaining === null ? "Bebas" : formatClock(remaining)}
+              {remaining === null
+                ? t("exam.player.freeTime")
+                : formatClock(remaining)}
             </p>
           </div>
         </div>
@@ -469,85 +477,91 @@ const TimeCount = (props: {
   );
 };
 
-const ExamplesBlock = ({ examples }: { examples: TestExample[] }) => (
-  <div className="space-y-3">
-    {examples.map((raw, i) => {
-      const ex = raw as ExampleLike;
-      return (
-        <div
-          key={i}
-          className="space-y-2 rounded-xl border border-divider bg-bg-default p-3 text-sm"
-        >
-          <p className="text-[11px] font-bold uppercase tracking-wider text-text-secondary">
-            Contoh {i + 1}
-          </p>
-          {ex.content?.text && (
-            <p className="text-text-primary">{ex.content.text}</p>
-          )}
-          {/* Gambar tunggal dari content.imageUrl / content.imgUrl */}
-          {ex.content?.imgUrl && (
-            <img
-              src={ex.content.imgUrl!}
-              alt=""
-              className="max-h-40 rounded-lg border border-divider bg-white object-contain"
-            />
-          )}
-          {ex.content?.images && ex.content.images.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {ex.content.images.map((img, idx) =>
-                img.url ? (
-                  <img
-                    key={idx}
-                    src={img.url}
-                    alt={`Gambar ${img.label ?? ""}`}
-                    className="max-h-28 rounded-lg border border-divider bg-white object-contain"
-                  />
-                ) : null,
-              )}
-            </div>
-          )}
-          {ex.options && ex.options.length > 0 && (
-            <ul className="space-y-1.5 text-text-secondary">
-              {ex.options.map((o, idx) => {
-                const optImg = o.imageUrl || o.imgUrl;
-                return (
-                  <li key={idx} className="flex items-center gap-2">
-                    <span className="font-semibold text-text-primary">
-                      {o.key}.
-                    </span>
-                    {optImg && (
-                      <img
-                        src={optImg}
-                        alt=""
-                        className="h-10 w-10 shrink-0 rounded border border-divider object-contain bg-white"
-                      />
-                    )}
-                    {o.label && <span>{o.label}</span>}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          {ex.answer && ex.answer.length > 0 && (
-            <p className="font-semibold text-success-main">
-              Jawaban:{" "}
-              {Array.isArray(ex.answer) ? ex.answer?.join(", ") : ex.answer}
+const ExamplesBlock = ({ examples }: { examples: TestExample[] }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-3">
+      {examples.map((raw, i) => {
+        const ex = raw as ExampleLike;
+        return (
+          <div
+            key={i}
+            className="space-y-2 rounded-xl border border-divider bg-bg-default p-3 text-sm"
+          >
+            <p className="text-[11px] font-bold uppercase tracking-wider text-text-secondary">
+              {t("exam.player.exampleNumber", { number: i + 1 })}
             </p>
-          )}
-          {ex.explanation && (
-            <p className="text-xs text-text-secondary">{ex.explanation}</p>
-          )}
-        </div>
-      );
-    })}
-  </div>
-);
+            {ex.content?.text && (
+              <p className="text-text-primary">{ex.content.text}</p>
+            )}
+            {/* Gambar tunggal dari content.imageUrl / content.imgUrl */}
+            {ex.content?.imgUrl && (
+              <img
+                src={ex.content.imgUrl!}
+                alt=""
+                className="max-h-40 rounded-lg border border-divider bg-white object-contain"
+              />
+            )}
+            {ex.content?.images && ex.content.images.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {ex.content.images.map((img, idx) =>
+                  img.url ? (
+                    <img
+                      key={idx}
+                      src={img.url}
+                      alt={t("exam.player.exampleImageAlt", {
+                        label: img.label ?? "",
+                      })}
+                      className="max-h-28 rounded-lg border border-divider bg-white object-contain"
+                    />
+                  ) : null,
+                )}
+              </div>
+            )}
+            {ex.options && ex.options.length > 0 && (
+              <ul className="space-y-1.5 text-text-secondary">
+                {ex.options.map((o, idx) => {
+                  const optImg = o.imageUrl || o.imgUrl;
+                  return (
+                    <li key={idx} className="flex items-center gap-2">
+                      <span className="font-semibold text-text-primary">
+                        {o.key}.
+                      </span>
+                      {optImg && (
+                        <img
+                          src={optImg}
+                          alt=""
+                          className="h-10 w-10 shrink-0 rounded border border-divider object-contain bg-white"
+                        />
+                      )}
+                      {o.label && <span>{o.label}</span>}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {ex.answer && ex.answer.length > 0 && (
+              <p className="font-semibold text-success-main">
+                {t("exam.player.exampleAnswer")}{" "}
+                {Array.isArray(ex.answer) ? ex.answer?.join(", ") : ex.answer}
+              </p>
+            )}
+            {ex.explanation && (
+              <p className="text-xs text-text-secondary">{ex.explanation}</p>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
 
 const InstructionsAccordion = (props: {
   instructions: string | null;
   examples: TestExample[];
   showExamplesFirst: boolean;
 }) => {
+  const { t } = useTranslation();
   const { instructions, examples, showExamplesFirst } = props;
   const [open, setOpen] = useState(false);
 
@@ -561,7 +575,7 @@ const InstructionsAccordion = (props: {
         className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-bold text-text-primary"
         aria-expanded={open}
       >
-        <span>Petunjuk pengerjaan</span>
+        <span>{t("exam.player.instructionsAccordion")}</span>
         <span className="text-text-secondary">{open ? "▾" : "▸"}</span>
       </button>
       {open && (
@@ -586,6 +600,7 @@ const ProgressBar = (props: {
   answeredCount: number;
   answerableCount: number;
 }) => {
+  const { t } = useTranslation();
   const { currentIndex, totalItems, answeredCount, answerableCount } = props;
   const percentage =
     answerableCount > 0 ? (answeredCount / answerableCount) * 100 : 0;
@@ -594,9 +609,14 @@ const ProgressBar = (props: {
     <div className="space-y-2">
       <div className="flex justify-between text-xs font-semibold text-text-secondary">
         <span>
-          Soal {currentIndex + 1} dari {totalItems}
+          {t("exam.player.progressTitle", {
+            current: currentIndex + 1,
+            total: totalItems,
+          })}
         </span>
-        <span>{answeredCount} terjawab</span>
+        <span>
+          {t("exam.player.progressAnswered", { count: answeredCount })}
+        </span>
       </div>
       <div
         className="h-1.5 overflow-hidden rounded-full bg-divider"
@@ -604,7 +624,7 @@ const ProgressBar = (props: {
         aria-valuenow={answeredCount}
         aria-valuemin={0}
         aria-valuemax={answerableCount}
-        aria-label="Soal yang sudah terjawab"
+        aria-label={t("exam.player.progressAria")}
       >
         <div
           className="h-full rounded-full bg-primary-main transition-all duration-300"
@@ -622,6 +642,7 @@ const QuestionNavigator = (props: {
   forwardOnly: boolean;
   onSelect: (index: number) => void;
 }) => {
+  const { t } = useTranslation();
   const { items, answers, currentIndex, forwardOnly, onSelect } = props;
   const [filter, setFilter] = useState<"all" | "unanswered">("all");
   const activeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -650,7 +671,7 @@ const QuestionNavigator = (props: {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-divider pb-2">
         <div className="flex items-center gap-2">
           <p className="text-[11px] font-bold uppercase tracking-wider text-text-secondary">
-            Navigasi Soal
+            {t("exam.player.navigatorTitle")}
           </p>
           {!forwardOnly && items.length > 20 && (
             <div className="inline-flex rounded-lg border border-divider bg-bg-default p-0.5 text-xs">
@@ -663,7 +684,7 @@ const QuestionNavigator = (props: {
                     : "text-text-secondary hover:text-text-primary"
                 }`}
               >
-                Semua ({items.length})
+                {t("exam.player.filterAll", { count: items.length })}
               </button>
               <button
                 type="button"
@@ -674,7 +695,9 @@ const QuestionNavigator = (props: {
                     : "text-text-secondary hover:text-text-primary"
                 }`}
               >
-                Belum ({unansweredIndices.length})
+                {t("exam.player.filterUnanswered", {
+                  count: unansweredIndices.length,
+                })}
               </button>
             </div>
           )}
@@ -684,15 +707,15 @@ const QuestionNavigator = (props: {
         <div className="flex items-center gap-3 text-[11px] text-text-secondary">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded bg-primary-main" />
-            Aktif
+            {t("exam.player.legendActive")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded bg-success-main/60" />
-            Terjawab
+            {t("exam.player.legendAnswered")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded border border-divider bg-bg-default" />
-            Belum
+            {t("exam.player.legendUnanswered")}
           </span>
         </div>
       </div>
@@ -709,7 +732,11 @@ const QuestionNavigator = (props: {
               type="button"
               onClick={() => onSelect(i)}
               disabled={locked}
-              aria-label={`Soal ${i + 1}${done ? ", sudah dijawab" : ", belum dijawab"}`}
+              aria-label={
+                done
+                  ? t("exam.player.questionAriaAnswered", { number: i + 1 })
+                  : t("exam.player.questionAriaUnanswered", { number: i + 1 })
+              }
               aria-current={current ? "step" : undefined}
               className={`h-9 w-9 rounded-lg border text-xs font-bold transition-all ${
                 current
@@ -726,8 +753,7 @@ const QuestionNavigator = (props: {
       </div>
       {forwardOnly && (
         <p className="text-[11px] text-text-secondary">
-          Pada subtes ini Anda hanya bisa maju. Soal yang sudah dilewati tidak
-          bisa dibuka lagi.
+          {t("exam.player.forwardOnlyHint")}
         </p>
       )}
     </div>
@@ -745,6 +771,7 @@ const NavigationFooter = (props: {
   onNext: () => void;
   onRequestFinish: () => void;
 }) => {
+  const { t } = useTranslation();
   const {
     currentIndex,
     isLast,
@@ -768,12 +795,15 @@ const NavigationFooter = (props: {
           disabled={currentIndex === 0 || forwardOnly || submitting}
           variant="text"
         >
-          Sebelumnya
+          {t("exam.player.prevButton")}
         </Button>
 
         {isLast ? (
           <Button type="button" onClick={onRequestFinish} disabled={submitting}>
-            Selesaikan Subtes {unanswered > 0 ? `(${unanswered} belum)` : ""}
+            {t("exam.player.finishButton")}{" "}
+            {unanswered > 0
+              ? t("exam.player.finishUnansweredSuffix", { count: unanswered })
+              : ""}
           </Button>
         ) : (
           <Button
@@ -782,7 +812,7 @@ const NavigationFooter = (props: {
             disabled={submitting}
             endIcon={<ArrowRight size={16} />}
           >
-            Selanjutnya
+            {t("exam.player.nextButton")}
           </Button>
         )}
       </div>
@@ -800,8 +830,12 @@ const NavigationFooter = (props: {
                 : "text-text-secondary hover:text-primary-main"
             }`}
           >
-            Selesaikan subtes sekarang{" "}
-            {unanswered > 0 ? `(${unanswered} soal belum dijawab)` : ""}
+            {t("exam.player.finishEarlyButton")}{" "}
+            {unanswered > 0
+              ? t("exam.player.finishEarlyUnansweredSuffix", {
+                  count: unanswered,
+                })
+              : ""}
           </button>
         </div>
       )}
@@ -818,6 +852,7 @@ const ConfirmSubmitModal = (props: {
   onCancel: () => void;
   onConfirm: () => void;
 }) => {
+  const { t } = useTranslation();
   const {
     unanswered,
     submitting,
@@ -839,19 +874,21 @@ const ConfirmSubmitModal = (props: {
     >
       <div className="w-full max-w-md space-y-4 rounded-3xl bg-bg-paper p-6 shadow-xl">
         <h2 id="confirm-title" className="text-lg font-bold text-text-primary">
-          {isBlocked ? "Belum Bisa Dikumpulkan" : "Selesaikan subtes ini?"}
+          {isBlocked
+            ? t("exam.player.confirmBlockedTitle")
+            : t("exam.player.confirmTitle")}
         </h2>
         <p className="text-sm leading-relaxed text-text-secondary">
           {isBlocked ? (
-            <>
-              Subtes ini mewajibkan seluruh soal dijawab. Masih ada{" "}
-              <strong className="text-error-main">{unanswered} soal</strong>{" "}
-              yang belum diisi.
-            </>
+            <Trans
+              i18nKey="exam.player.confirmBlockedDesc"
+              values={{ unanswered }}
+              components={{ bold: <strong className="text-error-main" /> }}
+            />
           ) : unanswered > 0 ? (
-            `Masih ada ${unanswered} soal yang belum terjawab. Setelah diselesaikan, subtes ini tidak bisa dibuka lagi.`
+            t("exam.player.confirmUnansweredDesc", { unanswered })
           ) : (
-            "Semua soal sudah terjawab. Setelah diselesaikan, subtes ini tidak bisa dibuka lagi."
+            t("exam.player.confirmAllAnsweredDesc")
           )}
         </p>
         {submitError && (
@@ -864,7 +901,7 @@ const ConfirmSubmitModal = (props: {
             disabled={submitting}
             className="rounded-xl bg-divider/10 px-5 py-2.5 text-xs font-bold text-text-primary"
           >
-            {isBlocked ? "Tutup" : "Kembali"}
+            {isBlocked ? t("exam.player.close") : t("exam.player.back")}
           </button>
           {isBlocked && onJumpToUnanswered && (
             <button
@@ -875,7 +912,7 @@ const ConfirmSubmitModal = (props: {
               }}
               className="rounded-xl bg-primary-main px-5 py-2.5 text-xs font-bold text-primary-contrast"
             >
-              Lompat ke Soal Kosong →
+              {t("exam.player.jumpToUnanswered")}
             </button>
           )}
           {!isBlocked && (
@@ -885,7 +922,9 @@ const ConfirmSubmitModal = (props: {
               disabled={submitting}
               className="rounded-xl bg-primary-main px-5 py-2.5 text-xs font-bold text-primary-contrast"
             >
-              {submitting ? "Menyimpan..." : "Ya, selesaikan"}
+              {submitting
+                ? t("exam.player.savingButton")
+                : t("exam.player.confirmFinish")}
             </button>
           )}
         </div>
@@ -894,23 +933,26 @@ const ConfirmSubmitModal = (props: {
   );
 };
 
-const TimeUpModal = () => (
-  <div
-    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-    role="alertdialog"
-    aria-modal="true"
-    aria-labelledby="timeup-title"
-  >
-    <div className="w-full max-w-sm space-y-2 rounded-3xl bg-bg-paper p-6 text-center shadow-xl">
-      <h2 id="timeup-title" className="text-lg font-bold text-text-primary">
-        Waktu subtes habis
-      </h2>
-      <p className="text-sm text-text-secondary">
-        Jawaban Anda sedang disimpan. Mohon tunggu sebentar.
-      </p>
+const TimeUpModal = () => {
+  const { t } = useTranslation();
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="timeup-title"
+    >
+      <div className="w-full max-w-sm space-y-2 rounded-3xl bg-bg-paper p-6 text-center shadow-xl">
+        <h2 id="timeup-title" className="text-lg font-bold text-text-primary">
+          {t("exam.player.timeUpTitle")}
+        </h2>
+        <p className="text-sm text-text-secondary">
+          {t("exam.player.timeUpDesc")}
+        </p>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /* ============================================================================
  * STIMULUS PHASE: Layar hafalan (misalnya daftar kata ME)
@@ -925,6 +967,7 @@ const StimulusScreen = (props: {
   displaySeconds: number;
   onDone: () => void;
 }) => {
+  const { t } = useTranslation();
   const {
     testName,
     sectionName,
@@ -979,12 +1022,12 @@ const StimulusScreen = (props: {
             {testName}
           </p>
           <h1 className="truncate text-base font-extrabold text-text-primary">
-            {sectionName} — Hafalan
+            {t("exam.player.stimulusHeader", { sectionName })}
           </h1>
         </div>
         <div className="text-right" aria-live="off">
           <p className="text-[10px] font-bold uppercase tracking-wider text-text-secondary">
-            Sisa waktu hafalan
+            {t("exam.player.stimulusTimeLeft")}
           </p>
           <p className={`font-mono text-lg font-black ${timerClass}`}>
             {formatClock(remaining)}
@@ -995,8 +1038,10 @@ const StimulusScreen = (props: {
       {/* Instruksi singkat */}
       <div className="rounded-2xl border border-divider bg-bg-paper px-4 py-3">
         <p className="text-sm font-semibold text-text-primary">
-          Hafalkan kata-kata di bawah ini. Layar ini akan otomatis tertutup saat
-          waktu habis dan <strong>tidak bisa dibuka lagi</strong>.
+          <Trans
+            i18nKey="exam.player.stimulusInstruction"
+            components={{ bold: <strong /> }}
+          />
         </p>
       </div>
 
@@ -1033,7 +1078,7 @@ const StimulusScreen = (props: {
             onClick={() => setConfirmSkip(true)}
             className="rounded-xl bg-primary-main px-6 py-2.5 text-xs font-bold text-primary-contrast shadow-sm transition-all hover:opacity-90"
           >
-            Saya Sudah Hafal, Lanjut ke Soal →
+            {t("exam.player.stimulusSkipButton")}
           </button>
         </div>
       )}
@@ -1047,15 +1092,14 @@ const StimulusScreen = (props: {
         >
           <div className="w-full max-w-md space-y-4 rounded-3xl bg-bg-paper p-6 shadow-xl">
             <h2 className="text-lg font-bold text-text-primary">
-              Lanjutkan ke soal?
+              {t("exam.player.stimulusSkipTitle")}
             </h2>
             <p className="text-sm leading-relaxed text-text-secondary">
-              Anda masih memiliki{" "}
-              <strong className="text-text-primary">
-                {formatClock(remaining)}
-              </strong>{" "}
-              untuk menghafal. Setelah lanjut, daftar kata{" "}
-              <strong>tidak bisa dilihat lagi</strong>.
+              <Trans
+                i18nKey="exam.player.stimulusSkipDesc"
+                values={{ time: formatClock(remaining) }}
+                components={{ bold: <strong className="text-text-primary" /> }}
+              />
             </p>
             <div className="flex justify-end gap-3">
               <button
@@ -1063,14 +1107,14 @@ const StimulusScreen = (props: {
                 onClick={() => setConfirmSkip(false)}
                 className="rounded-xl bg-divider/10 px-5 py-2.5 text-xs font-bold text-text-primary"
               >
-                Kembali Menghafal
+                {t("exam.player.stimulusStay")}
               </button>
               <button
                 type="button"
                 onClick={onDone}
                 className="rounded-xl bg-primary-main px-5 py-2.5 text-xs font-bold text-primary-contrast"
               >
-                Ya, Lanjut ke Soal
+                {t("exam.player.stimulusConfirmSkip")}
               </button>
             </div>
           </div>
@@ -1081,6 +1125,7 @@ const StimulusScreen = (props: {
 };
 
 export default function SectionPlayer(props: SectionPlayerProps) {
+  const { t } = useTranslation();
   const { attemptId, testName, run, onFinished } = props;
 
   // Local copy so we can swap in the full run after stimulus→questions transition
@@ -1140,13 +1185,11 @@ export default function SectionPlayer(props: SectionPlayerProps) {
       });
       setPhase("QUESTIONS");
     } catch {
-      setTransitionError(
-        "Gagal memuat soal. Periksa koneksi Anda lalu coba lagi.",
-      );
+      setTransitionError(t("exam.player.transitionError"));
     }
-  }, [attemptId, section.id, startSectionAsync]);
+  }, [attemptId, section.id, startSectionAsync, t]);
 
-  const session = useSectionSession(attemptId, activeRun, onFinished);
+  const session = useSectionSession(attemptId, activeRun, onFinished, t);
 
   const answerable = items.filter((it) => !UNSUPPORTED_TYPES.includes(it.type));
   const answeredCount = answerable.filter((it) =>
@@ -1238,7 +1281,7 @@ export default function SectionPlayer(props: SectionPlayerProps) {
         <div className="space-y-4 text-center">
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-primary-main border-t-transparent" />
           <p className="text-sm font-semibold text-text-secondary">
-            Memuat soal...
+            {t("exam.player.loadingQuestions")}
           </p>
           {transitionError && (
             <div className="space-y-2">
@@ -1248,7 +1291,7 @@ export default function SectionPlayer(props: SectionPlayerProps) {
                 onClick={() => void handleStimulusDone()}
                 className="rounded-xl bg-primary-main px-5 py-2.5 text-xs font-bold text-primary-contrast"
               >
-                Coba Lagi
+                {t("exam.player.retry")}
               </button>
             </div>
           )}
@@ -1285,7 +1328,7 @@ export default function SectionPlayer(props: SectionPlayerProps) {
       {items.length === 0 ? (
         <div className="space-y-4 rounded-3xl border border-divider bg-bg-paper p-8 text-center">
           <p className="text-sm text-text-secondary">
-            Subtes ini belum memiliki soal.
+            {t("exam.player.emptySection")}
           </p>
           <button
             type="button"
@@ -1293,7 +1336,7 @@ export default function SectionPlayer(props: SectionPlayerProps) {
             disabled={session.submitting}
             className="rounded-xl bg-primary-main px-6 py-2.5 text-xs font-bold text-primary-contrast"
           >
-            Lanjutkan
+            {t("exam.player.continue")}
           </button>
         </div>
       ) : (

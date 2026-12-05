@@ -1,4 +1,5 @@
 import { Edit, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import Dialog from "../../../../../../components/ui/Dialog";
 import IconButton from "../../../../../../components/ui/IconButton";
 import Skeleton from "../../../../../../components/ui/Skeleton";
@@ -95,6 +96,8 @@ const Content = ({ id }: { id: string }) => {
 };
 
 function DialogEdit({ id }: { id: string }) {
+  const { t } = useTranslation();
+
   return (
     <Dialog
       isDynamic={true}
@@ -107,7 +110,7 @@ function DialogEdit({ id }: { id: string }) {
             openDialog(e);
           }}
         >
-          Edit
+          {t("testManagement.actions.edit")}
         </MenuItem>
       )}
       maxWidth="4xl"
@@ -117,7 +120,7 @@ function DialogEdit({ id }: { id: string }) {
         <>
           <div className="p-4 flex items-center justify-between border-b border-gray-200 dark:border-gray-800">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-              Edit Test
+              {t("testManagement.dialog.editTitle")}
             </h3>
             <IconButton variant="text" size="sm" onClick={close} color="error">
               <X size={20} />

@@ -1209,5 +1209,177 @@
       "emptySection": "Subtes ini belum memiliki soal.",
       "continue": "Lanjutkan"
     }
+  },
+  "testManagement": {
+    "title": "Manajemen Tes",
+    "subtitle": "Kelola definisi dan konfigurasi alat tes psikometri.",
+    "breadcrumb": "Definisi Tes",
+    "columns": {
+      "name": "Nama Tes",
+      "category": "Kategori",
+      "status": "Status",
+      "details": "Detail",
+      "target": "Target",
+      "actions": "Aksi"
+    },
+    "categories": {
+      "ABILITY": "Kemampuan (ABILITY)",
+      "PERSONALITY_SCALE": "Kepribadian Skala (PERSONALITY_SCALE)",
+      "PERSONALITY_FORCED_CHOICE": "Kepribadian Pilihan Paksa (PERSONALITY_FORCED_CHOICE)",
+      "INTEREST": "Minat (INTEREST)",
+      "SPEED_ENDURANCE": "Kecepatan & Ketelitian (SPEED_ENDURANCE)",
+      "PROJECTIVE": "Proyektif (PROJECTIVE)",
+      "MANAGEMENT": "Manajemen (MANAGEMENT)"
+    },
+    "categoriesShort": {
+      "ABILITY": "Kemampuan",
+      "PERSONALITY_FORCED_CHOICE": "Kepribadian (Pilihan Paksa)",
+      "PERSONALITY_SCALE": "Kepribadian (Skala)",
+      "INTEREST": "Minat",
+      "SPEED_ENDURANCE": "Kecepatan & Ketelitian",
+      "PROJECTIVE": "Proyektif",
+      "MANAGEMENT": "Manajemen"
+    },
+    "statuses": {
+      "ACTIVE": "Aktif",
+      "DRAFT": "Draf",
+      "ARCHIVED": "Diarsipkan"
+    },
+    "details": {
+      "items": "{{count}} butir",
+      "minutes": "{{count}} menit",
+      "ageRange": "{{min}} - {{max}} thn",
+      "minEducation": "Min: {{value}}"
+    },
+    "actions": {
+      "createNew": "Buat Tes Baru",
+      "builderDetail": "Builder / Detail",
+      "edit": "Edit",
+      "publish": "Terbitkan",
+      "archive": "Arsipkan",
+      "delete": "Hapus"
+    },
+    "confirm": {
+      "publish": "Apakah Anda yakin ingin mem-publish tes ini? Setelah ACTIVE, tes akan terkunci dan tidak bisa diedit lagi.",
+      "archive": "Apakah Anda yakin ingin mengarsipkan tes ini?",
+      "delete": "Apakah Anda yakin ingin menghapus tes ini?"
+    },
+    "dialog": {
+      "createTitle": "Buat Tes Baru",
+      "editTitle": "Edit Tes"
+    },
+    "form": {
+      "errors": {
+        "invalidConfigJson": "Format JSON pada Konfigurasi Tambahan tidak valid",
+        "invalidScoringConfigJson": "Format JSON pada Scoring Config tidak valid"
+      },
+      "tabs": {
+        "catalog": "Katalog Dasar",
+        "execution": "Pengaturan Pengerjaan",
+        "scoring": "Scoring & Akses"
+      },
+      "fields": {
+        "code": "Kode Tes",
+        "codeTooltip": "Kode unik tetap untuk keperluan aplikasi, URL, dan hak akses. Contoh: BIG_FIVE",
+        "codePlaceholder": "Contoh: BIG_FIVE",
+        "version": "Versi",
+        "versionTooltip": "Versi iterasi alat tes (dicatat di riwayat attempt). Contoh: 1.0.0",
+        "name": "Nama Lengkap Tes",
+        "nameTooltip": "Nama lengkap tes yang akan terlihat di laporan dan rincian.",
+        "namePlaceholder": "Contoh: Big Five Personality",
+        "shortName": "Nama Singkat (UI)",
+        "shortNameTooltip": "Singkatan nama tes untuk tampilan UI yang lebih ringkas/sempit seperti Kartu Tes.",
+        "shortNamePlaceholder": "Contoh: Big Five",
+        "category": "Kategori",
+        "categoryTooltip": "Pengelompokan jenis psikotes (Kemampuan, Kepribadian, Minat, dll).",
+        "categoryPlaceholder": "-- Pilih Kategori --",
+        "status": "Status",
+        "statusTooltip": "Status rilis alat tes. Pilih ACTIVE agar tes bisa digunakan oleh sistem.",
+        "description": "Deskripsi Katalog",
+        "descriptionTooltip": "Penjelasan singkat tentang apa yang diukur oleh tes ini untuk ditampilkan pada daftar eksplorasi.",
+        "instructions": "Instruksi Umum",
+        "instructionsTooltip": "Panduan yang akan dibaca oleh user sebelum mereka menekan tombol 'Mulai Tes'.",
+        "purposes": "Tujuan Penggunaan",
+        "purposesTooltip": "Tujuan dari tes ini untuk pemfilteran ketersediaan pada dashboard (Bisa lebih dari satu).",
+        "purposeSelfDiscovery": "Self Discovery",
+        "purposeRecruitment": "Recruitment",
+        "language": "Bahasa",
+        "languageTooltip": "Bahasa yang digunakan dalam soal dan instruksi tes. Default: id",
+        "languagePlaceholder": "Contoh: id, en",
+        "minEducation": "Pendidikan Minimal",
+        "minEducationTooltip": "Syarat tingkat pendidikan minimal bagi peserta untuk tes ini.",
+        "minEducationPlaceholder": "-- Tanpa Syarat Minimum --",
+        "targetAgeMin": "Target Usia Min",
+        "targetAgeMinTooltip": "Batas usia minimal peserta (kosongkan jika tidak ada batas).",
+        "targetAgeMinPlaceholder": "Contoh: 16",
+        "targetAgeMax": "Target Usia Max",
+        "targetAgeMaxTooltip": "Batas usia maksimal peserta (kosongkan jika tidak ada batas).",
+        "targetAgeMaxPlaceholder": "Contoh: 65",
+        "tags": "Tags (Pisahkan koma)",
+        "tagsTooltip": "Label pencarian/filter, pisahkan dengan koma. Contoh: klinis, mmpi, kepribadian",
+        "tagsPlaceholder": "klinis, kepribadian, mmpi",
+        "totalItems": "Total Soal",
+        "totalItemsTooltip": "Jumlah total butir soal pada alat tes ini.",
+        "totalDurationSeconds": "Batas Waktu Total (Detik)",
+        "totalDurationSecondsTooltip": "Batas waktu total seluruh tes dalam detik (kosongkan jika tanpa batas waktu atau diatur per subtes).",
+        "totalDurationSecondsPlaceholder": "Contoh: 3600 (1 jam)",
+        "estimatedMinutes": "Estimasi (Menit)",
+        "estimatedMinutesTooltip": "Estimasi waktu rata-rata yang diperlukan peserta untuk menyelesaikan.",
+        "disconnectGraceSeconds": "Toleransi Putus (Detik)",
+        "disconnectGraceSecondsTooltip": "Waktu tenggang (Grace Period) saat koneksi pengguna terputus agar tes belum tertutup.",
+        "pausePolicy": "Kebijakan Jeda",
+        "pausePolicyTooltip": "Apakah pengguna diperbolehkan melakukan pause selama waktu pengerjaan berjalan.",
+        "pauseOptions": {
+          "FREE": "Bebas (FREE)",
+          "BETWEEN_SECTIONS_ONLY": "Antar Bagian Saja (BETWEEN_SECTIONS_ONLY)",
+          "NONE": "Tidak Boleh Jeda (NONE)"
+        },
+        "itemOrderPolicy": "Urutan Soal",
+        "itemOrderPolicyTooltip": "Menentukan apakah urutan soal akan diacak (RANDOMIZED) atau tetap (FIXED) per pengguna.",
+        "orderOptions": {
+          "FIXED": "Tetap (FIXED)",
+          "RANDOMIZED": "Acak (RANDOMIZED)"
+        },
+        "config": "Konfigurasi Tambahan (JSON)",
+        "configTooltip": "Konfigurasi JSON opsional untuk alat tes ini (misal: requireGender, allowUnanswered, maxUnanswered).",
+        "scoringMode": "Mode Scoring",
+        "scoringModeTooltip": "Cara skor dihitung (Otomatis oleh sistem, Manual oleh psikolog seperti tes Wartegg, atau Hybrid).",
+        "scoringOptions": {
+          "AUTO": "Otomatis (AUTO)",
+          "MANUAL": "Manual (MANUAL)",
+          "HYBRID": "Hybrid (HYBRID)"
+        },
+        "scorerKey": "Scorer Key (Kode Sistem)",
+        "scorerKeyTooltip": "Nama kelas/fungsi engine scorer di dalam server (Misal: BIG_FIVE_V1).",
+        "scorerKeyPlaceholder": "Contoh: BIG_FIVE_V1",
+        "resultViewType": "Tipe Visual Hasil",
+        "resultViewTypeTooltip": "Bentuk grafik utama yang disajikan dalam report hasil (Radar, Bar, dll).",
+        "viewTypeOptions": {
+          "RADAR": "Radar (RADAR)",
+          "BAR": "Bar Chart (BAR)",
+          "PROFILE": "Profil Garis (PROFILE)",
+          "TYPE_CARD": "Kartu Tipe (TYPE_CARD)",
+          "IQ_CARD": "Kartu IQ (IQ_CARD)",
+          "NARRATIVE_ONLY": "Narasi Saja (NARRATIVE_ONLY)"
+        },
+        "resultAccessLevel": "Akses Hasil",
+        "resultAccessLevelTooltip": "Jika RESTRICTED, hasil akan ditahan sampai disetujui / dinilai oleh Psikolog.",
+        "accessOptions": {
+          "NONE": "None",
+          "STANDARD": "Standar (STANDARD)",
+          "RESTRICTED": "Terbatas/Perlu Review (RESTRICTED)"
+        },
+        "requiredFeature": "Syarat Feature Code",
+        "requiredFeatureTooltip": "Key langganan/subscription yang diperlukan organisasi untuk mengakses tes ini.",
+        "requiredFeaturePlaceholder": "Contoh: test.big_five",
+        "scoringConfig": "Scoring Config (JSON)",
+        "scoringConfigTooltip": "Konfigurasi JSON untuk engine scoring (misal: aturan K-Correction MMPI, norma gender, rumus konversi)."
+      },
+      "buttons": {
+        "saving": "Menyimpan...",
+        "saveChanges": "Simpan Perubahan",
+        "create": "Buat Test Definition"
+      }
+    }
   }
 }

@@ -56,7 +56,11 @@ export default function PasswordFields({
 
         <Tooltip
           position={sm ? "top-center" : "right-center"}
-          classNames={{ children: "w-full" }}
+          arrow
+          classNames={{
+            children: "w-full",
+            tooltip: "bg-bg-paper border-divider",
+          }}
           title={
             <div className="w-full min-w-70 p-2">
               <p className="text-xs font-bold uppercase tracking-wider text-text-secondary mb-3">

@@ -58,16 +58,16 @@ const GroupItem = (props: { item: NavItem; dynamicMenu: NavGroup[] }) => {
         classNames={{
           children: "block w-full",
           tooltip:
-            "p-0 ml-3 bg-primary-dark text-primary-contrast border-primary-contrast/20 shadow-xl rounded-2xl",
+            "p-1 ml-3 bg-primary-dark text-primary-contrast border-primary-contrast/20 shadow-xl rounded-2xl",
         }}
         title={(close) =>
           hasChildren ? (
             <div className="w-52">
-              <div className="py-3 px-6 font-bold text-xs text-primary-contrast">
+              <div className="py-3 px-5 font-bold text-xs text-primary-contrast">
                 {t(item.titleKey as any)}
               </div>
-              <div className="border-b border-primary-contrast/20 mx-5" />
-              <div className="p-3">
+              <div className="border-b border-primary-contrast/20 mx-4" />
+              <div className="p-1">
                 {(item.children || []).map((c, i) => (
                   <Link
                     key={i}

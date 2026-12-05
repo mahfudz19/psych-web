@@ -1209,5 +1209,177 @@
       "emptySection": "This subtest has no questions yet.",
       "continue": "Continue"
     }
+  },
+  "testManagement": {
+    "title": "Test Management",
+    "subtitle": "Manage psychometric test definitions and configurations.",
+    "breadcrumb": "Test Definition",
+    "columns": {
+      "name": "Test Name",
+      "category": "Category",
+      "status": "Status",
+      "details": "Details",
+      "target": "Target",
+      "actions": "Actions"
+    },
+    "categories": {
+      "ABILITY": "Ability (ABILITY)",
+      "PERSONALITY_SCALE": "Personality Scale (PERSONALITY_SCALE)",
+      "PERSONALITY_FORCED_CHOICE": "Personality Forced Choice (PERSONALITY_FORCED_CHOICE)",
+      "INTEREST": "Interest (INTEREST)",
+      "SPEED_ENDURANCE": "Speed & Endurance (SPEED_ENDURANCE)",
+      "PROJECTIVE": "Projective (PROJECTIVE)",
+      "MANAGEMENT": "Management (MANAGEMENT)"
+    },
+    "categoriesShort": {
+      "ABILITY": "Ability",
+      "PERSONALITY_FORCED_CHOICE": "Personality (Forced Choice)",
+      "PERSONALITY_SCALE": "Personality (Scale)",
+      "INTEREST": "Interest",
+      "SPEED_ENDURANCE": "Speed & Endurance",
+      "PROJECTIVE": "Projective",
+      "MANAGEMENT": "Management"
+    },
+    "statuses": {
+      "ACTIVE": "Active",
+      "DRAFT": "Draft",
+      "ARCHIVED": "Archived"
+    },
+    "details": {
+      "items": "{{count}} items",
+      "minutes": "{{count}} mins",
+      "ageRange": "{{min}} - {{max}} yrs",
+      "minEducation": "Min: {{value}}"
+    },
+    "actions": {
+      "createNew": "Create New Test",
+      "builderDetail": "Builder / Detail",
+      "edit": "Edit",
+      "publish": "Publish",
+      "archive": "Archive",
+      "delete": "Delete"
+    },
+    "confirm": {
+      "publish": "Are you sure you want to publish this test? Once ACTIVE, it will be locked and can no longer be edited.",
+      "archive": "Are you sure you want to archive this test?",
+      "delete": "Are you sure you want to delete this test?"
+    },
+    "dialog": {
+      "createTitle": "Create New Test",
+      "editTitle": "Edit Test"
+    },
+    "form": {
+      "errors": {
+        "invalidConfigJson": "Invalid JSON format in Additional Configuration",
+        "invalidScoringConfigJson": "Invalid JSON format in Scoring Config"
+      },
+      "tabs": {
+        "catalog": "Basic Catalog",
+        "execution": "Execution Settings",
+        "scoring": "Scoring & Access"
+      },
+      "fields": {
+        "code": "Test Code",
+        "codeTooltip": "Fixed unique code for application, URL, and permission purposes. Example: BIG_FIVE",
+        "codePlaceholder": "Example: BIG_FIVE",
+        "version": "Version",
+        "versionTooltip": "Test iteration version (recorded in attempt history). Example: 1.0.0",
+        "name": "Full Test Name",
+        "nameTooltip": "Full test name visible in reports and details.",
+        "namePlaceholder": "Example: Big Five Personality",
+        "shortName": "Short Name (UI)",
+        "shortNameTooltip": "Abbreviated test name for compact UI views such as Test Cards.",
+        "shortNamePlaceholder": "Example: Big Five",
+        "category": "Category",
+        "categoryTooltip": "Psychological test classification (Ability, Personality, Interest, etc.).",
+        "categoryPlaceholder": "-- Select Category --",
+        "status": "Status",
+        "statusTooltip": "Test release status. Select ACTIVE so the test can be used by the system.",
+        "description": "Catalog Description",
+        "descriptionTooltip": "Short explanation of what this test measures, shown in the exploration list.",
+        "instructions": "General Instructions",
+        "instructionsTooltip": "Guidelines read by users before they click 'Start Test'.",
+        "purposes": "Intended Purposes",
+        "purposesTooltip": "Purposes of this test for availability filtering on the dashboard (multiple allowed).",
+        "purposeSelfDiscovery": "Self Discovery",
+        "purposeRecruitment": "Recruitment",
+        "language": "Language",
+        "languageTooltip": "Language used in test items and instructions. Default: id",
+        "languagePlaceholder": "Example: id, en",
+        "minEducation": "Minimum Education",
+        "minEducationTooltip": "Minimum education requirement for test participants.",
+        "minEducationPlaceholder": "-- No Minimum Requirement --",
+        "targetAgeMin": "Min Target Age",
+        "targetAgeMinTooltip": "Minimum participant age limit (leave blank if unlimited).",
+        "targetAgeMinPlaceholder": "Example: 16",
+        "targetAgeMax": "Max Target Age",
+        "targetAgeMaxTooltip": "Maximum participant age limit (leave blank if unlimited).",
+        "targetAgeMaxPlaceholder": "Example: 65",
+        "tags": "Tags (Comma-separated)",
+        "tagsTooltip": "Search/filter labels separated by commas. Example: clinical, mmpi, personality",
+        "tagsPlaceholder": "clinical, personality, mmpi",
+        "totalItems": "Total Items",
+        "totalItemsTooltip": "Total number of items in this test.",
+        "totalDurationSeconds": "Total Time Limit (Seconds)",
+        "totalDurationSecondsTooltip": "Total test duration limit in seconds (leave blank if untimed or set per subtest).",
+        "totalDurationSecondsPlaceholder": "Example: 3600 (1 hour)",
+        "estimatedMinutes": "Estimated (Minutes)",
+        "estimatedMinutesTooltip": "Average estimated time needed for participants to finish.",
+        "disconnectGraceSeconds": "Disconnect Grace (Seconds)",
+        "disconnectGraceSecondsTooltip": "Grace period when the user's connection drops before the test closes.",
+        "pausePolicy": "Pause Policy",
+        "pausePolicyTooltip": "Whether users are allowed to pause while the test timer is running.",
+        "pauseOptions": {
+          "FREE": "Free (FREE)",
+          "BETWEEN_SECTIONS_ONLY": "Between Sections Only (BETWEEN_SECTIONS_ONLY)",
+          "NONE": "No Pause Allowed (NONE)"
+        },
+        "itemOrderPolicy": "Item Order",
+        "itemOrderPolicyTooltip": "Determines whether item order is randomized (RANDOMIZED) or fixed (FIXED) per user.",
+        "orderOptions": {
+          "FIXED": "Fixed (FIXED)",
+          "RANDOMIZED": "Randomized (RANDOMIZED)"
+        },
+        "config": "Additional Configuration (JSON)",
+        "configTooltip": "Optional JSON configuration for this test (e.g., requireGender, allowUnanswered, maxUnanswered).",
+        "scoringMode": "Scoring Mode",
+        "scoringModeTooltip": "How scores are calculated (Automatic by system, Manual by psychologist like Wartegg, or Hybrid).",
+        "scoringOptions": {
+          "AUTO": "Automatic (AUTO)",
+          "MANUAL": "Manual (MANUAL)",
+          "HYBRID": "Hybrid (HYBRID)"
+        },
+        "scorerKey": "Scorer Key (System Code)",
+        "scorerKeyTooltip": "Scorer engine class/function name on the server (e.g., BIG_FIVE_V1).",
+        "scorerKeyPlaceholder": "Example: BIG_FIVE_V1",
+        "resultViewType": "Result Visual Type",
+        "resultViewTypeTooltip": "Primary chart type presented in the result report (Radar, Bar, etc.).",
+        "viewTypeOptions": {
+          "RADAR": "Radar (RADAR)",
+          "BAR": "Bar Chart (BAR)",
+          "PROFILE": "Line Profile (PROFILE)",
+          "TYPE_CARD": "Type Card (TYPE_CARD)",
+          "IQ_CARD": "IQ Card (IQ_CARD)",
+          "NARRATIVE_ONLY": "Narrative Only (NARRATIVE_ONLY)"
+        },
+        "resultAccessLevel": "Result Access",
+        "resultAccessLevelTooltip": "If RESTRICTED, results are held until approved / reviewed by a Psychologist.",
+        "accessOptions": {
+          "NONE": "None",
+          "STANDARD": "Standard (STANDARD)",
+          "RESTRICTED": "Restricted / Needs Review (RESTRICTED)"
+        },
+        "requiredFeature": "Required Feature Code",
+        "requiredFeatureTooltip": "Subscription feature key required for an organization to access this test.",
+        "requiredFeaturePlaceholder": "Example: test.big_five",
+        "scoringConfig": "Scoring Config (JSON)",
+        "scoringConfigTooltip": "JSON configuration for the scoring engine (e.g., MMPI K-Correction rules, gender norms, conversion formulas)."
+      },
+      "buttons": {
+        "saving": "Saving...",
+        "saveChanges": "Save Changes",
+        "create": "Create Test Definition"
+      }
+    }
   }
 }

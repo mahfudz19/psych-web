@@ -1,4 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import {
   Archive,
   CheckCircle,
@@ -32,13 +33,15 @@ import DialogEdit from "./DialogEdit";
 import TestDefinitionForm from "./Form";
 
 function DialogCreate() {
+  const { t } = useTranslation();
+
   return (
     <Dialog
       isDynamic={true}
       dismissible={false}
       trigger={(openDialog) => (
         <Button onClick={openDialog} startIcon={<Plus size={16} />}>
-          Create New Test
+          {t("testManagement.actions.createNew")}
         </Button>
       )}
       scroll="paper"
@@ -47,7 +50,9 @@ function DialogCreate() {
       {(close) => (
         <>
           <div className="p-4 flex items-center justify-between border-b border-divider">
-            <h3 className="text-lg font-semibold">Create New Test</h3>
+            <h3 className="text-lg font-semibold">
+              {t("testManagement.dialog.createTitle")}
+            </h3>
             <IconButton variant="text" size="sm" onClick={close} color="error">
               <X size={20} />
             </IconButton>
@@ -60,29 +65,26 @@ function DialogCreate() {
 }
 
 function ActionMenu({ row }: { row: TestDefinition }) {
+  const { t } = useTranslation();
   const navigate = useNavigate({ from: Route.fullPath });
   const publishMutation = usePublishTestDefinitionMutation();
   const archiveMutation = useArchiveTestDefinitionMutation();
   const deleteMutation = useDeleteTestDefinitionMutation();
 
   const handlePublish = () => {
-    if (
-      confirm(
-        "Apakah Anda yakin ingin mem-publish tes ini? Setelah ACTIVE, tes akan terkunci dan tidak bisa diedit lagi.",
-      )
-    ) {
+    if (confirm(t("testManagement.confirm.publish"))) {
       publishMutation.mutate(row.id);
     }
   };
 
   const handleArchive = () => {
-    if (confirm("Apakah Anda yakin ingin mengarsipkan tes ini?")) {
+    if (confirm(t("testManagement.confirm.archive"))) {
       archiveMutation.mutate(row.id);
     }
   };
 
   const handleDelete = () => {
-    if (confirm("Apakah Anda yakin ingin menghapus tes ini?")) {
+    if (confirm(t("testManagement.confirm.delete"))) {
       deleteMutation.mutate(row.id);
     }
   };
@@ -106,7 +108,7 @@ function ActionMenu({ row }: { row: TestDefinition }) {
                 navigate({ to: row.id });
               }}
             >
-              Builder / Detail
+              {t("testManagement.actions.builderDetail")}
             </MenuItem>
 
             {row.status === "DRAFT" && <DialogEdit id={row.id} />}
@@ -120,7 +122,7 @@ function ActionMenu({ row }: { row: TestDefinition }) {
                 }}
                 className="text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20"
               >
-                Publish
+                {t("testManagement.actions.publish")}
               </MenuItem>
             )}
 
@@ -133,7 +135,7 @@ function ActionMenu({ row }: { row: TestDefinition }) {
                 }}
                 className="text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20"
               >
-                Archive
+                {t("testManagement.actions.archive")}
               </MenuItem>
             )}
 
@@ -148,7 +150,7 @@ function ActionMenu({ row }: { row: TestDefinition }) {
                   }}
                   className="text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
                 >
-                  Delete
+                  {t("testManagement.actions.delete")}
                 </MenuItem>
               </>
             )}
@@ -160,6 +162,7 @@ function ActionMenu({ row }: { row: TestDefinition }) {
 }
 
 export default function TestManagement() {
+  const { t } = useTranslation();
   const tableState = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const handleStateChange = (newState: BaseListParams) => {
@@ -171,7 +174,7 @@ export default function TestManagement() {
 
   const columns: ColumnDef<TestDefinition>[] = [
     {
-      header: "Test Name",
+      header: t("testManagement.columns.name"),
       accessorKey: "name",
       sortable: true,
       filterType: "text",
@@ -185,37 +188,54 @@ export default function TestManagement() {
       ),
     },
     {
-      header: "Category",
+      header: t("testManagement.columns.category"),
       accessorKey: "category",
       sortable: true,
       filterType: "faceted",
       filterOptions: [
-        { label: "Ability", value: "ABILITY" },
+        { label: t("testManagement.categoriesShort.ABILITY"), value: "ABILITY" },
         {
-          label: "Personality (Forced Choice)",
+          label: t(
+            "testManagement.categoriesShort.PERSONALITY_FORCED_CHOICE",
+          ),
           value: "PERSONALITY_FORCED_CHOICE",
         },
-        { label: "Personality (Scale)", value: "PERSONALITY_SCALE" },
-        { label: "Interest", value: "INTEREST" },
-        { label: "Speed & Endurance", value: "SPEED_ENDURANCE" },
-        { label: "Projective", value: "PROJECTIVE" },
-        { label: "Management", value: "MANAGEMENT" },
+        {
+          label: t("testManagement.categoriesShort.PERSONALITY_SCALE"),
+          value: "PERSONALITY_SCALE",
+        },
+        {
+          label: t("testManagement.categoriesShort.INTEREST"),
+          value: "INTEREST",
+        },
+        {
+          label: t("testManagement.categoriesShort.SPEED_ENDURANCE"),
+          value: "SPEED_ENDURANCE",
+        },
+        {
+          label: t("testManagement.categoriesShort.PROJECTIVE"),
+          value: "PROJECTIVE",
+        },
+        {
+          label: t("testManagement.categoriesShort.MANAGEMENT"),
+          value: "MANAGEMENT",
+        },
       ],
       cell: (row) => (
         <span className="text-sm text-gray-600 dark:text-gray-300">
-          {row.category.replace(/_/g, " ")}
+          {t(`testManagement.categoriesShort.${row.category}`)}
         </span>
       ),
     },
     {
-      header: "Status",
+      header: t("testManagement.columns.status"),
       accessorKey: "status",
       sortable: true,
       filterType: "faceted",
       filterOptions: [
-        { label: "Active", value: "ACTIVE" },
-        { label: "Draft", value: "DRAFT" },
-        { label: "Archived", value: "ARCHIVED" },
+        { label: t("testManagement.statuses.ACTIVE"), value: "ACTIVE" },
+        { label: t("testManagement.statuses.DRAFT"), value: "DRAFT" },
+        { label: t("testManagement.statuses.ARCHIVED"), value: "ARCHIVED" },
       ],
       cell: (row) => (
         <span
@@ -227,36 +247,45 @@ export default function TestManagement() {
                 : "bg-gray-50 text-gray-700 border-gray-100 dark:bg-gray-900 dark:text-gray-300 dark:border-gray-800"
           }`}
         >
-          {row.status}
+          {t(`testManagement.statuses.${row.status}`)}
         </span>
       ),
     },
     {
-      header: "Details",
+      header: t("testManagement.columns.details"),
       accessorKey: "totalItems",
       cell: (row) => (
         <div className="text-sm text-gray-600 dark:text-gray-300">
-          <p>{row.totalItems} items</p>
-          <p className="text-xs text-gray-400">{row.estimatedMinutes} mins</p>
+          <p>{t("testManagement.details.items", { count: row.totalItems })}</p>
+          <p className="text-xs text-gray-400">
+            {t("testManagement.details.minutes", {
+              count: row.estimatedMinutes,
+            })}
+          </p>
         </div>
       ),
     },
     {
-      header: "Target",
+      header: t("testManagement.columns.target"),
       accessorKey: "targetAge",
       cell: (row) => (
         <div className="text-sm text-gray-600 dark:text-gray-300">
           <p>
-            {row.targetAge?.min || 0} - {row.targetAge?.max || "∞"} yrs
+            {t("testManagement.details.ageRange", {
+              min: row.targetAge?.min || 0,
+              max: row.targetAge?.max || "∞",
+            })}
           </p>
           <p className="text-xs text-gray-400">
-            Min: {row.minEducation || "-"}
+            {t("testManagement.details.minEducation", {
+              value: row.minEducation || "-",
+            })}
           </p>
         </div>
       ),
     },
     {
-      header: "Actions",
+      header: t("testManagement.columns.actions"),
       accessorKey: "id",
       cell: (row) => <ActionMenu row={row} />,
     },
@@ -265,10 +294,10 @@ export default function TestManagement() {
   return (
     <>
       <PageHeader
-        title="Test Management"
-        subtitle="Manage psychometric test definitions and configurations."
+        title={t("testManagement.title")}
+        subtitle={t("testManagement.subtitle")}
         other={<DialogCreate />}
-        breadcrumbs={["Test Definition"]}
+        breadcrumbs={[t("testManagement.breadcrumb")]}
       />
 
       <DataTable

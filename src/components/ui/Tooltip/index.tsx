@@ -364,13 +364,13 @@ export default function Tooltip({
                 className={twMerge(
                   "absolute w-2.5 h-2.5 rotate-45 border-inherit pointer-events-none bg-inherit",
                   position.startsWith("top") &&
-                    "bottom-[-0.257rem] border-r border-b",
+                    "bottom-[-0.35rem] border-r border-b",
                   position.startsWith("bottom") &&
-                    "top-[-0.257rem] border-l border-t",
+                    "top-[-0.35rem] border-l border-t",
                   position.startsWith("left") &&
-                    "right-[-0.257rem] border-t border-r",
+                    "right-[-0.35rem] border-t border-r",
                   position.startsWith("right") &&
-                    "left-[-0.257rem] border-b border-l",
+                    "left-[-0.35rem] border-b border-l",
                   classNames?.arrow,
                 )}
               />

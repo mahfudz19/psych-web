@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import Button from "../../../../../../components/ui/Button";
 import Input from "../../../../../../components/ui/Input";
 import Label from "../../../../../../components/ui/Label";
@@ -39,6 +40,7 @@ function TestDefinitionForm({
   onCancel,
   onSuccessCallback,
 }: Props) {
+  const { t } = useTranslation();
   const isEdit = Boolean(testDefinition);
   const [activeTab, setActiveTab] = useState<string>("katalog");
 
@@ -90,7 +92,7 @@ function TestDefinitionForm({
       try {
         config = JSON.parse(configRaw);
       } catch {
-        toast.error("Format JSON pada Konfigurasi Tambahan tidak valid");
+        toast.error(t("testManagement.form.errors.invalidConfigJson"));
         return;
       }
     }
@@ -111,7 +113,7 @@ function TestDefinitionForm({
       try {
         scoringConfig = JSON.parse(scoringConfigRaw);
       } catch {
-        toast.error("Format JSON pada Scoring Config tidak valid");
+        toast.error(t("testManagement.form.errors.invalidScoringConfigJson"));
         return;
       }
     }
@@ -163,9 +165,12 @@ function TestDefinitionForm({
       {/* HEADER TABS */}
       <div className="px-4 pt-4 pb-2 border-b border-divider">
         <Tabs value={activeTab} onChange={setActiveTab}>
-          <Tab value="katalog" label="Katalog Dasar" />
-          <Tab value="pengerjaan" label="Pengaturan Pengerjaan" />
-          <Tab value="hasil" label="Scoring & Akses" />
+          <Tab value="katalog" label={t("testManagement.form.tabs.catalog")} />
+          <Tab
+            value="pengerjaan"
+            label={t("testManagement.form.tabs.execution")}
+          />
+          <Tab value="hasil" label={t("testManagement.form.tabs.scoring")} />
         </Tabs>
       </div>
 
@@ -182,9 +187,9 @@ function TestDefinitionForm({
               <Label
                 htmlFor="code"
                 required
-                tooltip="Kode unik tetap untuk keperluan aplikasi, URL, dan hak akses. Contoh: BIG_FIVE"
+                tooltip={t("testManagement.form.fields.codeTooltip")}
               >
-                Kode Tes
+                {t("testManagement.form.fields.code")}
               </Label>
               <Input
                 id="code"
@@ -192,7 +197,7 @@ function TestDefinitionForm({
                 type="text"
                 required
                 defaultValue={testDefinition?.code}
-                placeholder="Contoh: BIG_FIVE"
+                placeholder={t("testManagement.form.fields.codePlaceholder")}
                 disabled={isEdit}
                 className="w-full uppercase"
               />
@@ -201,9 +206,9 @@ function TestDefinitionForm({
               <Label
                 htmlFor="version"
                 required
-                tooltip="Versi iterasi alat tes (dicatat di riwayat attempt). Contoh: 1.0.0"
+                tooltip={t("testManagement.form.fields.versionTooltip")}
               >
-                Versi
+                {t("testManagement.form.fields.version")}
               </Label>
               <Input
                 id="version"
@@ -221,9 +226,9 @@ function TestDefinitionForm({
               <Label
                 htmlFor="name"
                 required
-                tooltip="Nama lengkap tes yang akan terlihat di laporan dan rincian."
+                tooltip={t("testManagement.form.fields.nameTooltip")}
               >
-                Nama Lengkap Tes
+                {t("testManagement.form.fields.name")}
               </Label>
               <Input
                 id="name"
@@ -231,7 +236,7 @@ function TestDefinitionForm({
                 type="text"
                 required
                 defaultValue={testDefinition?.name}
-                placeholder="Contoh: Big Five Personality"
+                placeholder={t("testManagement.form.fields.namePlaceholder")}
                 className="w-full"
               />
             </div>
@@ -239,9 +244,9 @@ function TestDefinitionForm({
               <Label
                 htmlFor="shortName"
                 required
-                tooltip="Singkatan nama tes untuk tampilan UI yang lebih ringkas/sempit seperti Kartu Tes."
+                tooltip={t("testManagement.form.fields.shortNameTooltip")}
               >
-                Nama Singkat (UI)
+                {t("testManagement.form.fields.shortName")}
               </Label>
               <Input
                 id="shortName"
@@ -249,7 +254,9 @@ function TestDefinitionForm({
                 type="text"
                 required
                 defaultValue={testDefinition?.shortName}
-                placeholder="Contoh: Big Five"
+                placeholder={t(
+                  "testManagement.form.fields.shortNamePlaceholder",
+                )}
                 className="w-full"
               />
             </div>
@@ -260,9 +267,9 @@ function TestDefinitionForm({
               <Label
                 htmlFor="category"
                 required
-                tooltip="Pengelompokan jenis psikotes (Kemampuan, Kepribadian, Minat, dll)."
+                tooltip={t("testManagement.form.fields.categoryTooltip")}
               >
-                Kategori
+                {t("testManagement.form.fields.category")}
               </Label>
               <Select
                 id="category"
@@ -272,30 +279,38 @@ function TestDefinitionForm({
                 className="w-full"
               >
                 <option value="" disabled>
-                  -- Pilih Kategori --
+                  {t("testManagement.form.fields.categoryPlaceholder")}
                 </option>
-                <option value="ABILITY">Kemampuan (ABILITY)</option>
+                <option value="ABILITY">
+                  {t("testManagement.categories.ABILITY")}
+                </option>
                 <option value="PERSONALITY_SCALE">
-                  Kepribadian Skala (PERSONALITY_SCALE)
+                  {t("testManagement.categories.PERSONALITY_SCALE")}
                 </option>
                 <option value="PERSONALITY_FORCED_CHOICE">
-                  Kepribadian Pilihan Paksa (PERSONALITY_FORCED_CHOICE)
+                  {t("testManagement.categories.PERSONALITY_FORCED_CHOICE")}
                 </option>
-                <option value="INTEREST">Minat (INTEREST)</option>
+                <option value="INTEREST">
+                  {t("testManagement.categories.INTEREST")}
+                </option>
                 <option value="SPEED_ENDURANCE">
-                  Kecepatan & Ketelitian (SPEED_ENDURANCE)
+                  {t("testManagement.categories.SPEED_ENDURANCE")}
                 </option>
-                <option value="PROJECTIVE">Proyektif (PROJECTIVE)</option>
-                <option value="MANAGEMENT">Manajemen (MANAGEMENT)</option>
+                <option value="PROJECTIVE">
+                  {t("testManagement.categories.PROJECTIVE")}
+                </option>
+                <option value="MANAGEMENT">
+                  {t("testManagement.categories.MANAGEMENT")}
+                </option>
               </Select>
             </div>
             <div>
               <Label
                 htmlFor="status"
                 required
-                tooltip="Status rilis alat tes. Pilih ACTIVE agar tes bisa digunakan oleh sistem."
+                tooltip={t("testManagement.form.fields.statusTooltip")}
               >
-                Status
+                {t("testManagement.form.fields.status")}
               </Label>
               <Select
                 id="status"
@@ -313,9 +328,9 @@ function TestDefinitionForm({
           <div>
             <Label
               htmlFor="description"
-              tooltip="Penjelasan singkat tentang apa yang diukur oleh tes ini untuk ditampilkan pada daftar eksplorasi."
+              tooltip={t("testManagement.form.fields.descriptionTooltip")}
             >
-              Deskripsi Katalog
+              {t("testManagement.form.fields.description")}
             </Label>
             <Textarea
               id="description"
@@ -329,9 +344,9 @@ function TestDefinitionForm({
           <div>
             <Label
               htmlFor="instructions"
-              tooltip="Panduan yang akan dibaca oleh user sebelum mereka menekan tombol 'Mulai Tes'."
+              tooltip={t("testManagement.form.fields.instructionsTooltip")}
             >
-              Instruksi Umum
+              {t("testManagement.form.fields.instructions")}
             </Label>
             <Textarea
               id="instructions"
@@ -343,8 +358,8 @@ function TestDefinitionForm({
           </div>
 
           <div>
-            <Label tooltip="Tujuan dari tes ini untuk pemfilteran ketersediaan pada dashboard (Bisa lebih dari satu).">
-              Tujuan Penggunaan
+            <Label tooltip={t("testManagement.form.fields.purposesTooltip")}>
+              {t("testManagement.form.fields.purposes")}
             </Label>
             <div className="flex items-center gap-4">
               <Checkbox
@@ -352,14 +367,14 @@ function TestDefinitionForm({
                 sizes="lg"
                 value="SELF_DISCOVERY"
                 defaultChecked={purposes.includes("SELF_DISCOVERY")}
-                label="Self Discovery"
+                label={t("testManagement.form.fields.purposeSelfDiscovery")}
               />
               <Checkbox
                 name="purposes"
                 sizes="lg"
                 value="RECRUITMENT"
                 defaultChecked={purposes.includes("RECRUITMENT")}
-                label="Recruitment"
+                label={t("testManagement.form.fields.purposeRecruitment")}
               />
             </div>
           </div>
@@ -368,25 +383,27 @@ function TestDefinitionForm({
             <div>
               <Label
                 htmlFor="language"
-                tooltip="Bahasa yang digunakan dalam soal dan instruksi tes. Default: id"
+                tooltip={t("testManagement.form.fields.languageTooltip")}
               >
-                Bahasa
+                {t("testManagement.form.fields.language")}
               </Label>
               <Input
                 id="language"
                 name="language"
                 type="text"
                 defaultValue={testDefinition?.language || "id"}
-                placeholder="Contoh: id, en"
+                placeholder={t(
+                  "testManagement.form.fields.languagePlaceholder",
+                )}
                 className="w-full"
               />
             </div>
             <div>
               <Label
                 htmlFor="minEducation"
-                tooltip="Syarat tingkat pendidikan minimal bagi peserta untuk tes ini."
+                tooltip={t("testManagement.form.fields.minEducationTooltip")}
               >
-                Pendidikan Minimal
+                {t("testManagement.form.fields.minEducation")}
               </Label>
               <Select
                 id="minEducation"
@@ -394,7 +411,9 @@ function TestDefinitionForm({
                 defaultValue={testDefinition?.minEducation || ""}
                 className="w-full"
               >
-                <option value="">-- Tanpa Syarat Minimum --</option>
+                <option value="">
+                  {t("testManagement.form.fields.minEducationPlaceholder")}
+                </option>
                 <option value="SD">SD</option>
                 <option value="SMP">SMP</option>
                 <option value="SMA">SMA</option>
@@ -410,9 +429,9 @@ function TestDefinitionForm({
             <div>
               <Label
                 htmlFor="targetAgeMin"
-                tooltip="Batas usia minimal peserta (kosongkan jika tidak ada batas)."
+                tooltip={t("testManagement.form.fields.targetAgeMinTooltip")}
               >
-                Target Usia Min
+                {t("testManagement.form.fields.targetAgeMin")}
               </Label>
               <Input
                 id="targetAgeMin"
@@ -420,16 +439,18 @@ function TestDefinitionForm({
                 type="number"
                 min="0"
                 defaultValue={testDefinition?.targetAge?.min ?? ""}
-                placeholder="Contoh: 16"
+                placeholder={t(
+                  "testManagement.form.fields.targetAgeMinPlaceholder",
+                )}
                 className="w-full"
               />
             </div>
             <div>
               <Label
                 htmlFor="targetAgeMax"
-                tooltip="Batas usia maksimal peserta (kosongkan jika tidak ada batas)."
+                tooltip={t("testManagement.form.fields.targetAgeMaxTooltip")}
               >
-                Target Usia Max
+                {t("testManagement.form.fields.targetAgeMax")}
               </Label>
               <Input
                 id="targetAgeMax"
@@ -437,23 +458,25 @@ function TestDefinitionForm({
                 type="number"
                 min="0"
                 defaultValue={testDefinition?.targetAge?.max ?? ""}
-                placeholder="Contoh: 65"
+                placeholder={t(
+                  "testManagement.form.fields.targetAgeMaxPlaceholder",
+                )}
                 className="w-full"
               />
             </div>
             <div>
               <Label
                 htmlFor="tags"
-                tooltip="Label pencarian/filter, pisahkan dengan koma. Contoh: klinis, mmpi, kepribadian"
+                tooltip={t("testManagement.form.fields.tagsTooltip")}
               >
-                Tags (Pisahkan koma)
+                {t("testManagement.form.fields.tags")}
               </Label>
               <Input
                 id="tags"
                 name="tags"
                 type="text"
                 defaultValue={testDefinition?.tags?.join(", ") ?? ""}
-                placeholder="klinis, kepribadian, mmpi"
+                placeholder={t("testManagement.form.fields.tagsPlaceholder")}
                 className="w-full"
               />
             </div>
@@ -472,9 +495,9 @@ function TestDefinitionForm({
               <div>
                 <Label
                   htmlFor="totalItems"
-                  tooltip="Jumlah total butir soal pada alat tes ini."
+                  tooltip={t("testManagement.form.fields.totalItemsTooltip")}
                 >
-                  Total Soal
+                  {t("testManagement.form.fields.totalItems")}
                 </Label>
                 <Input
                   id="totalItems"
@@ -488,9 +511,11 @@ function TestDefinitionForm({
               <div>
                 <Label
                   htmlFor="totalDurationSeconds"
-                  tooltip="Batas waktu total seluruh tes dalam detik (kosongkan jika tanpa batas waktu atau diatur per subtes)."
+                  tooltip={t(
+                    "testManagement.form.fields.totalDurationSecondsTooltip",
+                  )}
                 >
-                  Batas Waktu Total (Detik)
+                  {t("testManagement.form.fields.totalDurationSeconds")}
                 </Label>
                 <Input
                   id="totalDurationSeconds"
@@ -498,7 +523,9 @@ function TestDefinitionForm({
                   type="number"
                   min="0"
                   defaultValue={testDefinition?.totalDurationSeconds ?? ""}
-                  placeholder="Contoh: 3600 (1 jam)"
+                  placeholder={t(
+                    "testManagement.form.fields.totalDurationSecondsPlaceholder",
+                  )}
                   className="w-full"
                 />
               </div>
@@ -508,9 +535,11 @@ function TestDefinitionForm({
               <div>
                 <Label
                   htmlFor="estimatedMinutes"
-                  tooltip="Estimasi waktu rata-rata yang diperlukan peserta untuk menyelesaikan."
+                  tooltip={t(
+                    "testManagement.form.fields.estimatedMinutesTooltip",
+                  )}
                 >
-                  Estimasi (Menit)
+                  {t("testManagement.form.fields.estimatedMinutes")}
                 </Label>
                 <Input
                   id="estimatedMinutes"
@@ -524,9 +553,11 @@ function TestDefinitionForm({
               <div>
                 <Label
                   htmlFor="disconnectGraceSeconds"
-                  tooltip="Waktu tenggang (Grace Period) saat koneksi pengguna terputus agar tes belum tertutup."
+                  tooltip={t(
+                    "testManagement.form.fields.disconnectGraceSecondsTooltip",
+                  )}
                 >
-                  Toleransi Putus (Detik)
+                  {t("testManagement.form.fields.disconnectGraceSeconds")}
                 </Label>
                 <Input
                   id="disconnectGraceSeconds"
@@ -543,9 +574,9 @@ function TestDefinitionForm({
               <div>
                 <Label
                   htmlFor="pausePolicy"
-                  tooltip="Apakah pengguna diperbolehkan melakukan pause selama waktu pengerjaan berjalan."
+                  tooltip={t("testManagement.form.fields.pausePolicyTooltip")}
                 >
-                  Kebijakan Jeda
+                  {t("testManagement.form.fields.pausePolicy")}
                 </Label>
                 <Select
                   id="pausePolicy"
@@ -553,19 +584,27 @@ function TestDefinitionForm({
                   defaultValue={testDefinition?.pausePolicy || "FREE"}
                   className="w-full rounded-2xl border border-divider text-text-primary px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-primary-main focus:ring-primary-main/20"
                 >
-                  <option value="FREE">Bebas (FREE)</option>
-                  <option value="BETWEEN_SECTIONS_ONLY">
-                    Antar Bagian Saja (BETWEEN_SECTIONS_ONLY)
+                  <option value="FREE">
+                    {t("testManagement.form.fields.pauseOptions.FREE")}
                   </option>
-                  <option value="NONE">Tidak Boleh Jeda (NONE)</option>
+                  <option value="BETWEEN_SECTIONS_ONLY">
+                    {t(
+                      "testManagement.form.fields.pauseOptions.BETWEEN_SECTIONS_ONLY",
+                    )}
+                  </option>
+                  <option value="NONE">
+                    {t("testManagement.form.fields.pauseOptions.NONE")}
+                  </option>
                 </Select>
               </div>
               <div>
                 <Label
                   htmlFor="itemOrderPolicy"
-                  tooltip="Menentukan apakah urutan soal akan diacak (RANDOMIZED) atau tetap (FIXED) per pengguna."
+                  tooltip={t(
+                    "testManagement.form.fields.itemOrderPolicyTooltip",
+                  )}
                 >
-                  Urutan Soal
+                  {t("testManagement.form.fields.itemOrderPolicy")}
                 </Label>
                 <Select
                   id="itemOrderPolicy"
@@ -573,8 +612,12 @@ function TestDefinitionForm({
                   defaultValue={testDefinition?.itemOrderPolicy || "FIXED"}
                   className="w-full rounded-2xl border border-divider text-text-primary px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-primary-main focus:ring-primary-main/20"
                 >
-                  <option value="FIXED">Tetap (FIXED)</option>
-                  <option value="RANDOMIZED">Acak (RANDOMIZED)</option>
+                  <option value="FIXED">
+                    {t("testManagement.form.fields.orderOptions.FIXED")}
+                  </option>
+                  <option value="RANDOMIZED">
+                    {t("testManagement.form.fields.orderOptions.RANDOMIZED")}
+                  </option>
                 </Select>
               </div>
             </div>
@@ -582,9 +625,9 @@ function TestDefinitionForm({
             <div>
               <Label
                 htmlFor="config"
-                tooltip="Konfigurasi JSON opsional untuk alat tes ini (misal: requireGender, allowUnanswered, maxUnanswered)."
+                tooltip={t("testManagement.form.fields.configTooltip")}
               >
-                Konfigurasi Tambahan (JSON)
+                {t("testManagement.form.fields.config")}
               </Label>
               <Textarea
                 id="config"
@@ -617,9 +660,9 @@ function TestDefinitionForm({
               <div>
                 <Label
                   htmlFor="scoringMode"
-                  tooltip="Cara skor dihitung (Otomatis oleh sistem, Manual oleh psikolog seperti tes Wartegg, atau Hybrid)."
+                  tooltip={t("testManagement.form.fields.scoringModeTooltip")}
                 >
-                  Mode Scoring
+                  {t("testManagement.form.fields.scoringMode")}
                 </Label>
                 <Select
                   id="scoringMode"
@@ -627,24 +670,32 @@ function TestDefinitionForm({
                   defaultValue={testDefinition?.scoringMode || "AUTO"}
                   className="w-full rounded-2xl border border-divider text-text-primary px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-primary-main focus:ring-primary-main/20"
                 >
-                  <option value="AUTO">Otomatis (AUTO)</option>
-                  <option value="MANUAL">Manual (MANUAL)</option>
-                  <option value="HYBRID">Hybrid (HYBRID)</option>
+                  <option value="AUTO">
+                    {t("testManagement.form.fields.scoringOptions.AUTO")}
+                  </option>
+                  <option value="MANUAL">
+                    {t("testManagement.form.fields.scoringOptions.MANUAL")}
+                  </option>
+                  <option value="HYBRID">
+                    {t("testManagement.form.fields.scoringOptions.HYBRID")}
+                  </option>
                 </Select>
               </div>
               <div>
                 <Label
                   htmlFor="scorerKey"
-                  tooltip="Nama kelas/fungsi engine scorer di dalam server (Misal: BIG_FIVE_V1)."
+                  tooltip={t("testManagement.form.fields.scorerKeyTooltip")}
                 >
-                  Scorer Key (Kode Sistem)
+                  {t("testManagement.form.fields.scorerKey")}
                 </Label>
                 <Input
                   id="scorerKey"
                   name="scorerKey"
                   type="text"
                   defaultValue={testDefinition?.scorerKey}
-                  placeholder="Contoh: BIG_FIVE_V1"
+                  placeholder={t(
+                    "testManagement.form.fields.scorerKeyPlaceholder",
+                  )}
                   className="w-full"
                 />
               </div>
@@ -654,9 +705,11 @@ function TestDefinitionForm({
               <div>
                 <Label
                   htmlFor="resultViewType"
-                  tooltip="Bentuk grafik utama yang disajikan dalam report hasil (Radar, Bar, dll)."
+                  tooltip={t(
+                    "testManagement.form.fields.resultViewTypeTooltip",
+                  )}
                 >
-                  Tipe Visual Hasil
+                  {t("testManagement.form.fields.resultViewType")}
                 </Label>
                 <Select
                   id="resultViewType"
@@ -664,22 +717,36 @@ function TestDefinitionForm({
                   defaultValue={testDefinition?.resultViewType || "PROFILE"}
                   className="w-full rounded-2xl border border-divider text-text-primary px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-primary-main focus:ring-primary-main/20"
                 >
-                  <option value="RADAR">Radar (RADAR)</option>
-                  <option value="BAR">Bar Chart (BAR)</option>
-                  <option value="PROFILE">Profil Garis (PROFILE)</option>
-                  <option value="TYPE_CARD">Kartu Tipe (TYPE_CARD)</option>
-                  <option value="IQ_CARD">Kartu IQ (IQ_CARD)</option>
+                  <option value="RADAR">
+                    {t("testManagement.form.fields.viewTypeOptions.RADAR")}
+                  </option>
+                  <option value="BAR">
+                    {t("testManagement.form.fields.viewTypeOptions.BAR")}
+                  </option>
+                  <option value="PROFILE">
+                    {t("testManagement.form.fields.viewTypeOptions.PROFILE")}
+                  </option>
+                  <option value="TYPE_CARD">
+                    {t("testManagement.form.fields.viewTypeOptions.TYPE_CARD")}
+                  </option>
+                  <option value="IQ_CARD">
+                    {t("testManagement.form.fields.viewTypeOptions.IQ_CARD")}
+                  </option>
                   <option value="NARRATIVE_ONLY">
-                    Narasi Saja (NARRATIVE_ONLY)
+                    {t(
+                      "testManagement.form.fields.viewTypeOptions.NARRATIVE_ONLY",
+                    )}
                   </option>
                 </Select>
               </div>
               <div>
                 <Label
                   htmlFor="resultAccessLevel"
-                  tooltip="Jika RESTRICTED, hasil akan ditahan sampai disetujui / dinilai oleh Psikolog."
+                  tooltip={t(
+                    "testManagement.form.fields.resultAccessLevelTooltip",
+                  )}
                 >
-                  Akses Hasil
+                  {t("testManagement.form.fields.resultAccessLevel")}
                 </Label>
                 <Select
                   id="resultAccessLevel"
@@ -687,26 +754,34 @@ function TestDefinitionForm({
                   defaultValue={testDefinition?.resultAccessLevel}
                   className="w-full rounded-2xl border border-divider text-text-primary px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-primary-main focus:ring-primary-main/20"
                 >
-                  <option value="">None</option>
-                  <option value="STANDARD">Standar (STANDARD)</option>
+                  <option value="">
+                    {t("testManagement.form.fields.accessOptions.NONE")}
+                  </option>
+                  <option value="STANDARD">
+                    {t("testManagement.form.fields.accessOptions.STANDARD")}
+                  </option>
                   <option value="RESTRICTED">
-                    Terbatas/Perlu Review (RESTRICTED)
+                    {t("testManagement.form.fields.accessOptions.RESTRICTED")}
                   </option>
                 </Select>
               </div>
               <div>
                 <Label
                   htmlFor="requiredFeature"
-                  tooltip="Key langganan/subscription yang diperlukan organisasi untuk mengakses tes ini."
+                  tooltip={t(
+                    "testManagement.form.fields.requiredFeatureTooltip",
+                  )}
                 >
-                  Syarat Feature Code
+                  {t("testManagement.form.fields.requiredFeature")}
                 </Label>
                 <Input
                   id="requiredFeature"
                   name="requiredFeature"
                   type="text"
                   defaultValue={testDefinition?.requiredFeature}
-                  placeholder="Contoh: test.big_five"
+                  placeholder={t(
+                    "testManagement.form.fields.requiredFeaturePlaceholder",
+                  )}
                   className="w-full"
                 />
               </div>
@@ -715,9 +790,9 @@ function TestDefinitionForm({
             <div>
               <Label
                 htmlFor="scoringConfig"
-                tooltip="Konfigurasi JSON untuk engine scoring (misal: aturan K-Correction MMPI, norma gender, rumus konversi)."
+                tooltip={t("testManagement.form.fields.scoringConfigTooltip")}
               >
-                Scoring Config (JSON)
+                {t("testManagement.form.fields.scoringConfig")}
               </Label>
               <Textarea
                 id="scoringConfig"
@@ -748,15 +823,15 @@ function TestDefinitionForm({
             onClick={onCancel}
             disabled={isLoading}
           >
-            Batal
+            {t("common.cancel")}
           </Button>
         )}
         <Button type="submit" disabled={isLoading}>
           {isLoading
-            ? "Menyimpan..."
+            ? t("testManagement.form.buttons.saving")
             : isEdit
-              ? "Simpan Perubahan"
-              : "Buat Test Definition"}
+              ? t("testManagement.form.buttons.saveChanges")
+              : t("testManagement.form.buttons.create")}
         </Button>
       </div>
     </form>

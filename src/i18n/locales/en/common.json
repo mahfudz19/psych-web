@@ -89,6 +89,12 @@
       "quickLinks": "Quick Access",
       "closeHint": "Close",
       "selectHint": "Select"
+    },
+    "theme": {
+      "label": "Select Theme",
+      "light": "Light Mode",
+      "dark": "Dark Mode",
+      "system": "System"
     }
   },
   "guest": {

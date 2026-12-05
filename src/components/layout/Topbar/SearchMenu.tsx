@@ -14,9 +14,46 @@ import { useAuthStore } from "../../../utils/authStore";
 import Dialog from "../../ui/Dialog";
 import IconButton from "../../ui/IconButton";
 import MenuItem from "../../ui/Menu/MenuItem";
+import type { color } from "../../ui/Type";
 import { getAuthorizedFlatMenus, type FlatNavItem } from "../Sidebar/menu";
 
 const RECENT_SEARCHES_KEY = "psych_recent_searches";
+
+const ACCENT_PALETTE = [
+  {
+    color: "primary" as color,
+    iconBg: "bg-primary-main/15 text-primary-main",
+    cardHover: "hover:border-primary-main/40 hover:bg-primary-main/8",
+  },
+  {
+    color: "secondary" as color,
+    iconBg:
+      "bg-secondary-main/15 text-secondary-dark dark:text-secondary-light",
+    cardHover: "hover:border-secondary-main/40 hover:bg-secondary-main/8",
+    titleHover:
+      "group-hover:text-secondary-dark dark:group-hover:text-secondary-light",
+  },
+  {
+    color: "info" as color,
+    iconBg: "bg-info-main/15 text-info-main",
+    cardHover: "hover:border-info-main/40 hover:bg-info-main/8",
+  },
+  {
+    color: "success" as color,
+    iconBg: "bg-success-main/15 text-success-main",
+    cardHover: "hover:border-success-main/40 hover:bg-success-main/8",
+  },
+  {
+    color: "warning" as color,
+    iconBg: "bg-warning-main/15 text-warning-main",
+    cardHover: "hover:border-warning-main/40 hover:bg-warning-main/8",
+  },
+  {
+    color: "error" as color,
+    iconBg: "bg-error-main/15 text-error-main",
+    cardHover: "hover:border-error-main/40 hover:bg-error-main/8",
+  },
+];
 
 interface SearchableMenuItem extends FlatNavItem {
   name: string;
@@ -205,7 +242,7 @@ export function SearchMenu() {
             <button
               type="button"
               onClick={(e) => openModal(e)}
-              className="hidden md:flex focus:outline-primary-main items-center gap-3 px-3 h-10 border border-divider/70 bg-bg-paper/70 hover:bg-bg-paper hover:border-primary-main/40 transition-all duration-200 group w-56 rounded-xl"
+              className="hidden md:flex focus:outline-primary-main items-center gap-3 px-3 h-10 border border-divider/70 bg-bg-paper/70 hover:bg-bg-paper hover:border-primary-main/40 transition-all duration-200 group w-56 rounded-2xl"
             >
               <Search className="w-4 h-4 text-text-secondary shrink-0" />
               <span className="flex-1 text-left text-xs font-medium text-text-secondary truncate">
@@ -275,51 +312,60 @@ export function SearchMenu() {
               {search ? (
                 <div className="flex flex-col gap-1">
                   {filteredResults.length > 0 ? (
-                    filteredResults.map((item, i) => (
-                      <MenuItem
-                        key={item.path}
-                        id={`search-result-${i}`}
-                        iconStart={
-                          <div className="w-9 h-9 rounded-lg bg-primary-main/10 flex items-center justify-center text-primary-main">
-                            {item.icon}
-                          </div>
-                        }
-                        iconEnd={
-                          <ChevronRight className="w-4 h-4 text-text-disabled" />
-                        }
-                        onClick={() => handleSelect(item)}
-                        active={i === activeIndex}
-                        className={twMerge(
-                          "group transition-all duration-200 rounded-xl p-2.5",
-                          i === activeIndex
-                            ? "bg-primary-main/10 shadow-xs"
-                            : "hover:bg-divider/20",
-                        )}
-                      >
-                        <div className="flex flex-col">
-                          <div className="flex items-center gap-2">
-                            <span
+                    filteredResults.map((item, i) => {
+                      const accent = ACCENT_PALETTE[i % ACCENT_PALETTE.length];
+                      return (
+                        <MenuItem
+                          key={item.path}
+                          id={`search-result-${i}`}
+                          rippleColor={accent.color}
+                          iconStart={
+                            <div
                               className={twMerge(
-                                "text-sm",
-                                i === activeIndex
-                                  ? "font-bold text-primary-main"
-                                  : "font-medium text-text-primary",
+                                "w-9 h-9 rounded-xl flex items-center justify-center",
+                                accent.iconBg,
                               )}
                             >
-                              {item.name}
-                            </span>
-                            {item.parentName && (
-                              <span className="text-xs text-text-secondary opacity-70 italic">
-                                ({item.parentName})
+                              {item.icon}
+                            </div>
+                          }
+                          iconEnd={
+                            <ChevronRight className="w-4 h-4 text-text-disabled" />
+                          }
+                          onClick={() => handleSelect(item)}
+                          active={i === activeIndex}
+                          className={twMerge(
+                            "group transition-all duration-200 rounded-2xl p-2.5",
+                            i === activeIndex
+                              ? "bg-primary-main/10 shadow-xs"
+                              : "hover:bg-divider/20",
+                          )}
+                        >
+                          <div className="flex flex-col">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={twMerge(
+                                  "text-sm",
+                                  i === activeIndex
+                                    ? "font-bold text-primary-main"
+                                    : "font-medium text-text-primary",
+                                )}
+                              >
+                                {item.name}
                               </span>
-                            )}
+                              {item.parentName && (
+                                <span className="text-xs text-text-secondary opacity-70 italic">
+                                  ({item.parentName})
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-xs text-text-secondary opacity-75 truncate">
+                              {item.groupLabel} · {item.path}
+                            </span>
                           </div>
-                          <span className="text-xs text-text-secondary opacity-75 truncate">
-                            {item.groupLabel} · {item.path}
-                          </span>
-                        </div>
-                      </MenuItem>
-                    ))
+                        </MenuItem>
+                      );
+                    })
                   ) : (
                     <div className="flex-1 py-12 m-auto flex flex-col items-center justify-center text-center opacity-60 gap-2">
                       <div className="w-14 h-14 rounded-full bg-divider/30 flex items-center justify-center text-text-secondary">
@@ -338,7 +384,7 @@ export function SearchMenu() {
                 <>
                   <div className="flex-1 flex flex-col">
                     <div className="flex items-center justify-between mb-3">
-                      <p className="uppercase tracking-widest text-primary-main text-xs font-bold">
+                      <p className="uppercase tracking-widest text-text-secondary text-xs font-bold">
                         {t("topbar.search.recent")}
                       </p>
                       {recentSearches.length > 0 && (
@@ -359,8 +405,8 @@ export function SearchMenu() {
                             key={item.path}
                             id={`recent-search-${i}`}
                             iconStart={
-                              <div className="w-7 h-7 rounded-md bg-divider/40 flex items-center justify-center text-text-primary">
-                                <Clock className="w-3.5 h-3.5" />
+                              <div className="w-8 h-8 rounded-xl bg-divider/40 flex items-center justify-center text-text-secondary">
+                                <Clock className="w-4 h-4" />
                               </div>
                             }
                             iconEnd={
@@ -388,7 +434,7 @@ export function SearchMenu() {
                             onClick={() => handleSelect(item)}
                             active={i === activeIndex}
                             className={twMerge(
-                              "text-sm group transition-all duration-200 rounded-xl",
+                              "text-sm group transition-all duration-200 rounded-2xl",
                               i === activeIndex
                                 ? "bg-primary-main/10"
                                 : "hover:bg-divider/20",
@@ -412,26 +458,43 @@ export function SearchMenu() {
 
                   {quickLinks.length > 0 && (
                     <div className="shrink-0">
-                      <p className="uppercase tracking-widest text-primary-main text-xs font-bold mb-2">
+                      <p className="uppercase tracking-widest text-text-secondary text-xs font-bold mb-2">
                         {t("topbar.search.quickLinks")}
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {quickLinks.map((link) => (
-                          <MenuItem
-                            key={link.path}
-                            className="px-3 py-2.5 rounded-xl border border-divider/60 bg-bg-paper shadow-xs hover:shadow-sm hover:border-primary-main/30 hover:bg-primary-main/5 transition-all group"
-                            iconStart={
-                              <div className="w-8 h-8 rounded-lg bg-primary-main/15 flex items-center justify-center text-primary-main group-hover:scale-105 transition-transform">
-                                {link.icon}
-                              </div>
-                            }
-                            onClick={() => handleSelect(link)}
-                          >
-                            <span className="font-semibold text-xs text-text-primary group-hover:text-primary-main transition-colors">
-                              {link.name}
-                            </span>
-                          </MenuItem>
-                        ))}
+                        {quickLinks.map((link, i) => {
+                          const accent =
+                            ACCENT_PALETTE[i % ACCENT_PALETTE.length];
+                          return (
+                            <MenuItem
+                              key={link.path}
+                              rippleColor={accent.color}
+                              className={twMerge(
+                                "px-3 py-2.5 rounded-2xl border border-divider/60 bg-bg-paper shadow-xs hover:shadow-sm transition-all group",
+                                accent.cardHover,
+                              )}
+                              iconStart={
+                                <div
+                                  className={twMerge(
+                                    "w-8 h-8 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform",
+                                    accent.iconBg,
+                                  )}
+                                >
+                                  {link.icon}
+                                </div>
+                              }
+                              onClick={() => handleSelect(link)}
+                            >
+                              <span
+                                className={twMerge(
+                                  "font-semibold text-xs text-text-primary transition-colors",
+                                )}
+                              >
+                                {link.name}
+                              </span>
+                            </MenuItem>
+                          );
+                        })}
                       </div>
                     </div>
                   )}

@@ -89,6 +89,12 @@
       "quickLinks": "Akses Cepat",
       "closeHint": "Tutup",
       "selectHint": "Pilih"
+    },
+    "theme": {
+      "label": "Pilih Tema",
+      "light": "Mode Terang",
+      "dark": "Mode Gelap",
+      "system": "Ikuti Sistem"
     }
   },
   "guest": {

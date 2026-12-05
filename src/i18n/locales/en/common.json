@@ -862,5 +862,186 @@
     "description": "<inviter>{{invitedName}}</inviter> has invited you to join and collaborate inside the <org>{{invitedOrganizationName}}</org> workspace.",
     "later": "Maybe Later",
     "accept": "Accept Invitation"
+  },
+  "portal": {
+    "badge": "Active Candidate Portal",
+    "welcome": "Welcome!",
+    "welcomeWithName": "Welcome, {{name}}!",
+    "subtitlePending": "You have {{count}} unfinished test(s). Continue from where you left off whenever you are ready.",
+    "subtitleIdle": "Prepare yourself in a quiet, distraction-free environment before starting today's psychological evaluation series.",
+    "backToPortal": "← Back to Portal",
+    "retry": "Try again",
+    "loadError": "Failed to load data.",
+    "unnamedTest": "Unnamed test",
+    "statuses": {
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "ABANDONED": "Abandoned",
+      "EXPIRED": "Expired",
+      "completedPendingScoring": "Completed · awaiting scoring",
+      "completedWithReport": "Completed · report available"
+    },
+    "pendingCard": {
+      "loadError": "Failed to load pending test.",
+      "badge": "Needs Completion",
+      "startedAt": "Started {{date}}",
+      "progressCount": "{{answered}} of {{total}} questions answered",
+      "progressAria": "Test progress",
+      "autosaveHint": "Your answers are saved automatically. Timed subtests keep running even if you close the page.",
+      "otherPending": "{{count}} other pending test(s)",
+      "continue": "Continue →",
+      "allDoneBadge": "All Done",
+      "startHereBadge": "Start Here",
+      "noPendingTitle": "No pending tests",
+      "noAttemptsTitle": "You haven't taken any tests yet",
+      "noPendingDesc": "Choose a new test from the catalog whenever you are ready.",
+      "noAttemptsDesc": "Browse the catalog and pick your first test.",
+      "chooseNewTest": "Choose New Test →",
+      "viewCatalogCta": "View Catalog →"
+    },
+    "catalogCard": {
+      "testCount": "{{count}} tests",
+      "title": "Available Test Catalog",
+      "description": "Browse the full self-assessment inventory and choose tests that match your needs.",
+      "cta": "View Catalog"
+    },
+    "historyCard": {
+      "title": "History & Reports",
+      "loadError": "Unable to load history right now.",
+      "empty": "No tests taken yet. Your history and reports will appear here.",
+      "cta": "Open History"
+    },
+    "activity": {
+      "title": "Activity Summary",
+      "empty": "No activity yet. Start your first test from the catalog.",
+      "completed": "Tests Completed",
+      "pending": "Pending Tests"
+    },
+    "tips": {
+      "title": "Preparation Tips",
+      "pendingTip": "You have an unfinished test. Resume when you have enough time, as timed subtests cannot be paused.",
+      "internetTip": "Ensure your internet connection is stable before starting the exam.",
+      "honestyTip": "Answer honestly—there are no right or wrong answers in personality tests."
+    }
+  },
+  "testCatalog": {
+    "title": "Test Catalog & Assignments",
+    "subtitle": "Select an assessment to work on or complete mandatory tests assigned by your institution.",
+    "errorTitle": "Failed to Load Test Catalog",
+    "errorDesc": "An error occurred while fetching data from the server. Please check your internet connection and try again.",
+    "emptyTitle": "No Tests Available",
+    "emptyDesc": "There are currently no published or assigned tests for you.",
+    "minutes": "{{count}} Minutes",
+    "noTimeLimit": "No Time Limit",
+    "itemsCount": "{{count}} Evaluation Items",
+    "startNow": "Start Test Now"
+  },
+  "testHistory": {
+    "title": "Assessment History & Results",
+    "subtitle": "Complete archive of all psychological tests you have completed along with their summary results.",
+    "errorTitle": "Failed to Load Test History",
+    "errorDesc": "A problem occurred while connecting to the server. Please check your connection and try again.",
+    "emptyTitle": "No Test History Yet",
+    "emptyDesc": "You do not have any psychological test attempt history yet.",
+    "attemptBadge": "Attempt #{{number}}",
+    "progressLabel": "Progress:",
+    "answeredProgress": "{{answered}} / {{total}} Items Answered",
+    "completedAt": "Completed on: {{date}}",
+    "startedAt": "Started on: {{date}}",
+    "viewResult": "📄 View Result",
+    "continueTest": "▶️ Resume Test",
+    "sessionEnded": "Session Ended",
+    "statuses": {
+      "COMPLETED": "Completed",
+      "IN_PROGRESS": "In Progress",
+      "EXPIRED": "Expired",
+      "ABANDONED": "Abandoned"
+    },
+    "detail": {
+      "loadError": "Failed to load test history details. Please try again later.",
+      "backToHistory": "← Back to History",
+      "attemptNumber": "Attempt #{{number}}",
+      "codeVersion": "Code: {{code}} (v{{version}})",
+      "totalSections": "Total Subtests",
+      "sectionCount": "{{count}} Subtests",
+      "answeredQuestions": "Answered Items",
+      "totalQuestionsSlash": "/ {{count}} Items",
+      "overallProgress": "Overall Progress",
+      "startTime": "Start Time:",
+      "endTime": "End Time:",
+      "sectionsHeading": "Subtest Details (Sections)",
+      "timePerSection": "Time Per Subtest:",
+      "minutes": "{{count}} min",
+      "noLimit": "No Limit",
+      "navigation": "Navigation:",
+      "answeredLabel": "Answered",
+      "sectionStatuses": {
+        "COMPLETED": "Completed",
+        "IN_PROGRESS": "In Progress",
+        "EXPIRED": "Expired",
+        "NOT_STARTED": "Not Started",
+        "STIMULUS_IN_PROGRESS": "Stimulus In Progress"
+      },
+      "pausePolicies": {
+        "FREE": "Free Pause",
+        "BETWEEN_SECTIONS_ONLY": "Pause Between Subtests",
+        "NONE": "No Pause (Non-stop)"
+      },
+      "navigationPolicies": {
+        "FREE": "Free Navigation",
+        "FORWARD_ONLY": "Forward Only (Cannot Go Back)"
+      },
+      "answerStatuses": {
+        "SUBMITTED": "Submitted",
+        "OPEN": "In Progress",
+        "AUTO_CLOSED": "Auto Closed"
+      },
+      "responseTimeSec": "{{sec}} sec",
+      "answers": {
+        "loadError": "Failed to load test answer details. Please try again later.",
+        "retry": "Try Again",
+        "empty": "No answer records found for this test session.",
+        "subtestTitle": "Subtest #{{number}}",
+        "sectionMeta": "Section ID: {{sectionId}} • Revision #{{revision}}",
+        "lastSaved": "Last saved: {{date}}",
+        "totalColumns": "Total Recorded Columns",
+        "totalAnswered": "Total Items Answered",
+        "columnsCount": "{{count}} Columns",
+        "itemsCount": "{{count}} Items",
+        "totalFilled": "Total Answers Filled",
+        "avgResponseTime": "Average Response Time",
+        "calculationsCount": "{{count}} Entries",
+        "finalizationStatus": "Finalization Status",
+        "finalizedRatio": "{{finalized}} / {{total}} Columns",
+        "columnTitle": "Column {{index}}",
+        "correctCount": "Correct {{correct}}/{{total}}",
+        "emptyColumn": "Empty (0/{{max}})",
+        "noColumnAnswers": "No answers recorded in this column.",
+        "itemLabel": "Item #{{number}}"
+      },
+      "definitions": {
+        "loadError": "Failed to load test definition details. Please try again later.",
+        "back": "Back",
+        "backToCatalog": "Back to Test Catalog",
+        "shortName": "Short name: {{name}}",
+        "estimatedDuration": "Estimated Duration",
+        "sectionCountLabel": "Subtest Count",
+        "sectionCountValue": "{{count}} Subtests",
+        "totalItemsLabel": "Total Items",
+        "totalItemsValue": "{{count}} Items",
+        "dynamicColumns": "Dynamic / Columns",
+        "pausePolicyLabel": "Pause Policy",
+        "instructionsTitle": "General Instructions",
+        "sectionsTitle": "Subtest Structure ({{count}})",
+        "noSections": "No subtests registered yet.",
+        "itemsBadge": "{{count}} items",
+        "noTimeLimit": "No time limit",
+        "activeAttemptNotice": "You have an ongoing test session (Status: <bold>{{status}}</bold>).",
+        "readyNotice": "Make sure your internet connection is stable and you are ready before starting.",
+        "resumeTest": "Resume Test",
+        "preparing": "Preparing...",
+        "startNow": "Start Test Now"
+      }
+    }
   }
 }

@@ -1,30 +1,32 @@
 import { Link } from "@tanstack/react-router";
+import { type TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useGetAttempts } from "../../portal/-api/tests.query";
 import type { Attempt } from "../../portal/-api/tests.type";
 import IconButton from "../../../../../components/ui/IconButton";
 import { RotateCcw } from "lucide-react";
 import formatDate from "../../../../../components/utility/formatDate";
 
-const getStatusBadge = (status: string) => {
+const getStatusBadge = (status: string, t: TFunction) => {
   switch (status) {
     case "COMPLETED":
       return {
-        label: "Selesai",
+        label: t("testHistory.statuses.COMPLETED"),
         className: "bg-success-main/10 text-success-main",
       };
     case "IN_PROGRESS":
       return {
-        label: "Berlangsung",
+        label: t("testHistory.statuses.IN_PROGRESS"),
         className: "bg-warning-main/10 text-warning-main",
       };
     case "EXPIRED":
       return {
-        label: "Kadaluarsa",
+        label: t("testHistory.statuses.EXPIRED"),
         className: "bg-error-main/10 text-error-main",
       };
     case "ABANDONED":
       return {
-        label: "Dibatalkan",
+        label: t("testHistory.statuses.ABANDONED"),
         className: "bg-divider/40 text-text-secondary",
       };
     default:
@@ -37,15 +39,15 @@ const getStatusBadge = (status: string) => {
 
 const Header = (props: { isLoading: boolean; refetch: () => void }) => {
   const { isLoading, refetch } = props;
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-divider">
       <div>
         <h1 className="text-2xl font-extrabold text-text-primary tracking-tight">
-          Riwayat & Hasil Asesmen
+          {t("testHistory.title")}
         </h1>
         <p className="text-sm text-text-secondary mt-1">
-          Arsip lengkap seluruh tes psikologi yang telah Anda selesaikan beserta
-          ringkasan hasilnya.
+          {t("testHistory.subtitle")}
         </p>
       </div>
       <div className="flex items-center">
@@ -53,7 +55,7 @@ const Header = (props: { isLoading: boolean; refetch: () => void }) => {
           to="/portal"
           className="inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-bold text-text-secondary bg-divider/20 hover:bg-divider/40 transition-colors w-fit"
         >
-          &larr; Kembali ke Portal
+          {t("portal.backToPortal")}
         </Link>
         <IconButton
           size="sm"
@@ -94,6 +96,7 @@ const Skeleton = ({ isLoading }: { isLoading: boolean }) => {
 
 const ErrorPage = (props: { isError: boolean }) => {
   const { isError } = props;
+  const { t } = useTranslation();
   if (!isError) return <></>;
 
   return (
@@ -103,11 +106,10 @@ const ErrorPage = (props: { isError: boolean }) => {
       </div>
       <div className="space-y-1">
         <h3 className="text-lg font-bold text-text-primary">
-          Gagal Memuat Riwayat Tes
+          {t("testHistory.errorTitle")}
         </h3>
         <p className="text-sm text-text-secondary max-w-md">
-          Terjadi masalah saat menghubungkan ke server. Silakan periksa koneksi
-          Anda dan coba lagi.
+          {t("testHistory.errorDesc")}
         </p>
       </div>
     </div>
@@ -116,6 +118,7 @@ const ErrorPage = (props: { isError: boolean }) => {
 
 const List = (props: { historyItems: Attempt[] }) => {
   const { historyItems } = props;
+  const { t } = useTranslation();
 
   if (historyItems.length === 0) {
     return (
@@ -125,11 +128,10 @@ const List = (props: { historyItems: Attempt[] }) => {
         </div>
         <div className="space-y-1">
           <h3 className="text-lg font-bold text-text-primary">
-            Tidak Ada Tes Tersedia
+            {t("testHistory.emptyTitle")}
           </h3>
           <p className="text-sm text-text-secondary max-w-sm">
-            Saat ini belum ada katalog tes yang dipublikasikan atau ditugaskan
-            untuk Anda.
+            {t("testHistory.emptyDesc")}
           </p>
         </div>
       </div>
@@ -137,7 +139,7 @@ const List = (props: { historyItems: Attempt[] }) => {
   }
 
   return historyItems.map((item) => {
-    const statusBadge = getStatusBadge(item.status);
+    const statusBadge = getStatusBadge(item.status, t);
     const isCompleted = item.status === "COMPLETED";
     const isInProgress = item.status === "IN_PROGRESS";
 
@@ -162,7 +164,7 @@ const List = (props: { historyItems: Attempt[] }) => {
 
             {/* Percobaan ke-N */}
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-divider/20 text-text-secondary">
-              Percobaan #{item.attemptNumber}
+              {t("testHistory.attemptBadge", { number: item.attemptNumber })}
             </span>
           </div>
 
@@ -172,17 +174,24 @@ const List = (props: { historyItems: Attempt[] }) => {
 
           {/* Progres Soal / Dijawab */}
           <p className="text-sm font-semibold text-text-secondary">
-            Progress:{" "}
+            {t("testHistory.progressLabel")}{" "}
             <span className="text-text-primary">
-              {item.answeredItems} / {item.totalItems} Soal Dijawab
+              {t("testHistory.answeredProgress", {
+                answered: item.answeredItems,
+                total: item.totalItems,
+              })}
             </span>
           </p>
 
           {/* Tanggal Pengerjaan */}
           <p className="text-xs text-text-disabled">
             {isCompleted
-              ? `Selesai pada: ${formatDate(item.completedAt)}`
-              : `Dimulai pada: ${formatDate(item.startedAt)}`}
+              ? t("testHistory.completedAt", {
+                  date: formatDate(item.completedAt),
+                })
+              : t("testHistory.startedAt", {
+                  date: formatDate(item.startedAt),
+                })}
           </p>
         </div>
 
@@ -194,7 +203,7 @@ const List = (props: { historyItems: Attempt[] }) => {
               params={{ attemptId: item.id }}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-bg-default border border-divider text-text-primary hover:bg-divider/20 transition-all shadow-sm"
             >
-              📄 Lihat Hasil
+              {t("testHistory.viewResult")}
             </Link>
           ) : isInProgress ? (
             <Link
@@ -202,11 +211,11 @@ const List = (props: { historyItems: Attempt[] }) => {
               params={{ testId: item.testId }}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-warning-main text-white hover:opacity-90 transition-all shadow-sm"
             >
-              ▶️ Lanjutkan Tes
+              {t("testHistory.continueTest")}
             </Link>
           ) : (
             <span className="text-xs font-medium text-text-disabled italic">
-              Sesi Berakhir
+              {t("testHistory.sessionEnded")}
             </span>
           )}
         </div>

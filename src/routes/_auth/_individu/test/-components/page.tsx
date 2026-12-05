@@ -1,20 +1,21 @@
 import { Link } from "@tanstack/react-router";
 import { RotateCcw } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import IconButton from "../../../../../components/ui/IconButton";
 import { useGetCatalog } from "../../portal/-api/tests.query";
 import type { TestCatalog } from "../../portal/-api/tests.type";
 
 const Header = (props: { isLoading: boolean; refetch: () => void }) => {
   const { isLoading, refetch } = props;
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-divider">
       <div>
         <h1 className="text-2xl font-extrabold text-text-primary tracking-tight">
-          Katalog & Penugasan Tes
+          {t("testCatalog.title")}
         </h1>
         <p className="text-sm text-text-secondary mt-1">
-          Pilih asesmen yang ingin Anda kerjakan atau selesaikan daftar tes
-          wajib dari institusi Anda.
+          {t("testCatalog.subtitle")}
         </p>
       </div>
       <div className="flex items-center">
@@ -22,7 +23,7 @@ const Header = (props: { isLoading: boolean; refetch: () => void }) => {
           to="/portal"
           className="inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-bold text-text-secondary bg-divider/20 hover:bg-divider/40 transition-colors w-fit"
         >
-          &larr; Kembali ke Portal
+          {t("portal.backToPortal")}
         </Link>
         <IconButton
           size="sm"
@@ -63,6 +64,7 @@ const Skeleton = ({ isLoading }: { isLoading: boolean }) => {
 
 const ErrorPage = (props: { isError: boolean }) => {
   const { isError } = props;
+  const { t } = useTranslation();
   if (!isError) return <></>;
 
   return (
@@ -72,11 +74,10 @@ const ErrorPage = (props: { isError: boolean }) => {
       </div>
       <div className="space-y-1">
         <h3 className="text-lg font-bold text-text-primary">
-          Gagal Memuat Katalog Tes
+          {t("testCatalog.errorTitle")}
         </h3>
         <p className="text-sm text-text-secondary max-w-md">
-          Terjadi kesalahan saat mengambil data dari server. Silakan periksa
-          koneksi internet Anda dan coba lagi.
+          {t("testCatalog.errorDesc")}
         </p>
       </div>
     </div>
@@ -85,6 +86,7 @@ const ErrorPage = (props: { isError: boolean }) => {
 
 const List = (props: { availableTests: TestCatalog[] }) => {
   const { availableTests } = props;
+  const { t } = useTranslation();
 
   if (availableTests.length === 0) {
     return (
@@ -94,11 +96,10 @@ const List = (props: { availableTests: TestCatalog[] }) => {
         </div>
         <div className="space-y-1">
           <h3 className="text-lg font-bold text-text-primary">
-            Tidak Ada Tes Tersedia
+            {t("testCatalog.emptyTitle")}
           </h3>
           <p className="text-sm text-text-secondary max-w-sm">
-            Saat ini belum ada katalog tes yang dipublikasikan atau ditugaskan
-            untuk Anda.
+            {t("testCatalog.emptyDesc")}
           </p>
         </div>
       </div>
@@ -129,11 +130,13 @@ const List = (props: { availableTests: TestCatalog[] }) => {
           <span>
             ⏱️{" "}
             {test.estimatedMinutes > 0
-              ? `${test.estimatedMinutes} Menit`
-              : "Tanpa Batas Waktu"}
+              ? t("testCatalog.minutes", { count: test.estimatedMinutes })
+              : t("testCatalog.noTimeLimit")}
           </span>
 
-          <span>📝 {test.totalItems} Soal Evaluasi</span>
+          <span>
+            📝 {t("testCatalog.itemsCount", { count: test.totalItems })}
+          </span>
         </div>
       </div>
 
@@ -143,7 +146,7 @@ const List = (props: { availableTests: TestCatalog[] }) => {
           params={{ testId: test.id }}
           className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 rounded-xl text-sm font-bold bg-primary-main text-primary-contrast hover:opacity-90 shadow-sm transition-all whitespace-nowrap"
         >
-          Mulai Tes Sekarang
+          {t("testCatalog.startNow")}
         </Link>
       </div>
     </div>

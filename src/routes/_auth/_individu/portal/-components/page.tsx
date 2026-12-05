@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { type TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useGetAttempts, useGetCatalog } from "../-api/tests.query";
 import formatDate from "../../../../../components/utility/formatDate";
 
@@ -42,13 +44,6 @@ function useDisplayName(): string | undefined {
   return undefined;
 }
 
-const STATUS_LABEL: Record<string, string> = {
-  IN_PROGRESS: "Sedang berjalan",
-  COMPLETED: "Selesai",
-  ABANDONED: "Ditinggalkan",
-  EXPIRED: "Kedaluwarsa",
-};
-
 const STATUS_STYLE: Record<string, string> = {
   IN_PROGRESS: "bg-warning-main/10 text-warning-main",
   COMPLETED: "bg-success-main/10 text-success-main",
@@ -56,12 +51,25 @@ const STATUS_STYLE: Record<string, string> = {
   EXPIRED: "bg-divider text-text-secondary",
 };
 
-function statusLabel(a: AttemptRow): string {
+function statusLabel(a: AttemptRow, t: TFunction): string {
   if (a.status === "COMPLETED") {
-    if (a.scoringStatus === "PENDING") return "Selesai · menunggu penilaian";
-    if (a.scoringStatus === "DONE") return "Selesai · laporan tersedia";
+    if (a.scoringStatus === "PENDING")
+      return t("portal.statuses.completedPendingScoring");
+    if (a.scoringStatus === "DONE")
+      return t("portal.statuses.completedWithReport");
   }
-  return STATUS_LABEL[a.status] ?? a.status;
+  switch (a.status) {
+    case "IN_PROGRESS":
+      return t("portal.statuses.IN_PROGRESS");
+    case "COMPLETED":
+      return t("portal.statuses.COMPLETED");
+    case "ABANDONED":
+      return t("portal.statuses.ABANDONED");
+    case "EXPIRED":
+      return t("portal.statuses.EXPIRED");
+    default:
+      return a.status;
+  }
 }
 
 function Skeleton({ className = "" }: { className?: string }) {
@@ -72,20 +80,21 @@ function Skeleton({ className = "" }: { className?: string }) {
 
 function BlockError({
   onRetry,
-  message = "Gagal memuat data.",
+  message,
 }: {
   onRetry: () => void;
   message?: string;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center justify-between gap-3 text-xs text-text-secondary">
-      <span>{message}</span>
+      <span>{message ?? t("portal.loadError")}</span>
       <button
         type="button"
         onClick={onRetry}
         className="font-bold text-primary-main hover:underline"
       >
-        Coba lagi
+        {t("portal.retry")}
       </button>
     </div>
   );
@@ -116,6 +125,7 @@ function PendingCard({
   otherPending,
   hasHistory,
 }: PendingCardProps) {
+  const { t } = useTranslation();
   let body: ReactNode;
 
   if (loading) {
@@ -128,7 +138,10 @@ function PendingCard({
     );
   } else if (error) {
     body = (
-      <BlockError onRetry={onRetry} message="Gagal memuat tes yang tertunda." />
+      <BlockError
+        onRetry={onRetry}
+        message={t("portal.pendingCard.loadError")}
+      />
     );
   } else if (pending) {
     const pendingId = pending.testId;
@@ -142,21 +155,23 @@ function PendingCard({
         <div className="relative z-10 flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-2">
             <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-warning-main/10 text-warning-main uppercase tracking-wider">
-              Perlu Diselesaikan
+              {t("portal.pendingCard.badge")}
             </span>
           </div>
           <h2 className="text-xl font-bold text-text-primary truncate">
-            {pending.testName ?? "Tes tanpa nama"}
+            {pending.testName ?? t("portal.unnamedTest")}
           </h2>
           <p className="text-xs text-text-secondary mt-1.5">
-            Dimulai {formatDate(pending.startedAt)}
+            {t("portal.pendingCard.startedAt", {
+              date: formatDate(pending.startedAt),
+            })}
           </p>
 
           {total > 0 && (
             <div className="mt-4 max-w-sm">
               <div className="flex justify-between text-[11px] text-text-secondary mb-1.5">
                 <span>
-                  {answered} dari {total} soal terjawab
+                  {t("portal.pendingCard.progressCount", { answered, total })}
                 </span>
                 <span className="font-bold text-text-primary">{percent}%</span>
               </div>
@@ -166,7 +181,7 @@ function PendingCard({
                 aria-valuenow={percent}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-label="Progres pengerjaan"
+                aria-label={t("portal.pendingCard.progressAria")}
               >
                 <div
                   className="h-full rounded-full bg-primary-main transition-all duration-500"
@@ -177,15 +192,14 @@ function PendingCard({
           )}
 
           <p className="mt-3 text-[11px] text-text-secondary leading-relaxed">
-            Jawaban Anda tersimpan otomatis. Subtes yang dibatasi waktu tetap
-            berjalan walau halaman ditutup.
+            {t("portal.pendingCard.autosaveHint")}
           </p>
           {otherPending > 0 && (
             <Link
               to="/test-history"
               className="mt-2 inline-block text-[11px] font-bold text-primary-main hover:underline"
             >
-              {otherPending} tes tertunda lainnya
+              {t("portal.pendingCard.otherPending", { count: otherPending })}
             </Link>
           )}
         </div>
@@ -196,7 +210,7 @@ function PendingCard({
           params={{ testId: pendingId }}
           className="relative z-10 w-full sm:w-auto text-center px-8 py-3.5 rounded-xl text-sm font-bold bg-primary-main text-primary-contrast shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
         >
-          Lanjutkan &rarr;
+          {t("portal.pendingCard.continue")}
         </Link>
       </>
     );
@@ -206,25 +220,29 @@ function PendingCard({
         <div className="relative z-10">
           <div className="flex items-center gap-2 mb-2">
             <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-success-main/10 text-success-main uppercase tracking-wider">
-              {hasHistory ? "Semua Selesai" : "Mulai Dari Sini"}
+              {hasHistory
+                ? t("portal.pendingCard.allDoneBadge")
+                : t("portal.pendingCard.startHereBadge")}
             </span>
           </div>
           <h2 className="text-xl font-bold text-text-primary">
             {hasHistory
-              ? "Tidak ada tes yang tertunda"
-              : "Anda belum mengerjakan tes apa pun"}
+              ? t("portal.pendingCard.noPendingTitle")
+              : t("portal.pendingCard.noAttemptsTitle")}
           </h2>
           <p className="text-xs text-text-secondary mt-1.5 leading-relaxed max-w-md">
             {hasHistory
-              ? "Pilih tes baru dari katalog kapan pun Anda siap."
-              : "Jelajahi katalog dan pilih tes pertama Anda."}
+              ? t("portal.pendingCard.noPendingDesc")
+              : t("portal.pendingCard.noAttemptsDesc")}
           </p>
         </div>
         <Link
           to="/test"
           className="relative z-10 w-full sm:w-auto text-center px-8 py-3.5 rounded-xl text-sm font-bold bg-primary-main text-primary-contrast shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
         >
-          {hasHistory ? "Pilih Tes Baru" : "Lihat Katalog"} &rarr;
+          {hasHistory
+            ? t("portal.pendingCard.chooseNewTest")
+            : t("portal.pendingCard.viewCatalogCta")}
         </Link>
       </>
     );
@@ -242,6 +260,7 @@ function PendingCard({
 }
 
 export default function PortalDashboard() {
+  const { t } = useTranslation();
   const catalog = useGetCatalog();
   const attemptsQuery = useGetAttempts();
   const userName = useDisplayName();
@@ -275,15 +294,17 @@ export default function PortalDashboard() {
         <div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary-main/10 text-primary-main mb-3">
             <span className="w-1.5 h-1.5 rounded-full bg-primary-main animate-pulse" />
-            Portal Kandidat Aktif
+            {t("portal.badge")}
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
-            {`Selamat Datang${firstName ? `, ${firstName}` : ""}!`}
+            {firstName
+              ? t("portal.welcomeWithName", { name: firstName })
+              : t("portal.welcome")}
           </h1>
           <p className="text-sm text-text-secondary mt-2 max-w-2xl leading-relaxed">
             {pending
-              ? `Anda memiliki ${inProgress.length} tes yang belum selesai. Lanjutkan dari titik terakhir saat Anda siap.`
-              : "Persiapkan diri Anda dalam lingkungan yang tenang dan bebas distraksi sebelum memulai rangkaian evaluasi psikologi hari ini."}
+              ? t("portal.subtitlePending", { count: inProgress.length })
+              : t("portal.subtitleIdle")}
           </p>
         </div>
       </div>
@@ -318,21 +339,22 @@ export default function PortalDashboard() {
                     !catalog.isError &&
                     catalogTotal > 0 && (
                       <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary-main/10 text-primary-main">
-                        {catalogTotal} tes
+                        {t("portal.catalogCard.testCount", {
+                          count: catalogTotal,
+                        })}
                       </span>
                     )
                   )}
                 </div>
                 <h3 className="text-base font-bold text-text-primary group-hover:text-primary-main transition-colors">
-                  Katalog Tes Tersedia
+                  {t("portal.catalogCard.title")}
                 </h3>
                 <p className="text-xs text-text-secondary mt-1.5 leading-relaxed">
-                  Jelajahi seluruh inventaris asesmen mandiri dan pilih tes yang
-                  sesuai dengan kebutuhan Anda.
+                  {t("portal.catalogCard.description")}
                 </p>
               </div>
               <div className="mt-5 flex items-center gap-2 text-[11px] font-bold text-primary-main uppercase tracking-wider">
-                <span>Lihat Katalog</span>
+                <span>{t("portal.catalogCard.cta")}</span>
                 <Arrow />
               </div>
             </Link>
@@ -342,11 +364,11 @@ export default function PortalDashboard() {
               className="group p-6 rounded-3xl bg-bg-paper border border-divider hover:border-info-main/50 hover:shadow-md transition-all duration-300 flex flex-col justify-between h-full"
             >
               <div>
-                <div className="w-12 h-12 rounded-2xl bg-bg-default border border-divider flex items-center justify-center text-xl mb-4 group-hover:bg-info-main/10 group-hover:border-info-main/20 transition-colors">
+                <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-bg-default border border-divider text-xl mb-4 group-hover:bg-info-main/10 group-hover:border-info-main/20 transition-colors">
                   📊
                 </div>
                 <h3 className="text-base font-bold text-text-primary group-hover:text-info-main transition-colors">
-                  Riwayat &amp; Laporan
+                  {t("portal.historyCard.title")}
                 </h3>
 
                 {attemptsQuery.isLoading ? (
@@ -356,12 +378,11 @@ export default function PortalDashboard() {
                   </div>
                 ) : attemptsQuery.isError ? (
                   <p className="text-xs text-text-secondary mt-1.5">
-                    Riwayat belum bisa dimuat saat ini.
+                    {t("portal.historyCard.loadError")}
                   </p>
                 ) : recent.length === 0 ? (
                   <p className="text-xs text-text-secondary mt-1.5 leading-relaxed">
-                    Belum ada tes yang dikerjakan. Riwayat dan laporan Anda akan
-                    muncul di sini.
+                    {t("portal.historyCard.empty")}
                   </p>
                 ) : (
                   <ul className="mt-3 space-y-2">
@@ -372,7 +393,7 @@ export default function PortalDashboard() {
                       >
                         <div className="min-w-0">
                           <p className="text-xs font-semibold text-text-primary truncate">
-                            {a.testName ?? "Tes tanpa nama"}
+                            {a.testName ?? t("portal.unnamedTest")}
                           </p>
                           <p className="text-[11px] text-text-secondary">
                             {formatDate(a.completedAt ?? a.startedAt)}
@@ -384,7 +405,7 @@ export default function PortalDashboard() {
                             "bg-divider text-text-secondary"
                           }`}
                         >
-                          {statusLabel(a)}
+                          {statusLabel(a, t)}
                         </span>
                       </li>
                     ))}
@@ -392,7 +413,7 @@ export default function PortalDashboard() {
                 )}
               </div>
               <div className="mt-5 flex items-center gap-2 text-[11px] font-bold text-info-main uppercase tracking-wider">
-                <span>Buka Riwayat</span>
+                <span>{t("portal.historyCard.cta")}</span>
                 <Arrow />
               </div>
             </Link>
@@ -404,7 +425,7 @@ export default function PortalDashboard() {
           {/* Rangkuman Aktivitas */}
           <div className="p-6 rounded-3xl bg-bg-paper border border-divider shadow-sm space-y-5">
             <h3 className="text-xs font-bold text-text-primary uppercase tracking-wider border-b border-divider pb-3">
-              Rangkuman Aktivitas
+              {t("portal.activity.title")}
             </h3>
 
             {attemptsQuery.isLoading ? (
@@ -416,7 +437,7 @@ export default function PortalDashboard() {
               <BlockError onRetry={() => void attemptsQuery.refetch()} />
             ) : attempts.length === 0 ? (
               <p className="text-xs text-text-secondary leading-relaxed">
-                Belum ada aktivitas. Mulai tes pertama Anda dari katalog.
+                {t("portal.activity.empty")}
               </p>
             ) : (
               <div className="space-y-4">
@@ -426,7 +447,7 @@ export default function PortalDashboard() {
                       ✓
                     </div>
                     <span className="text-sm font-semibold text-text-secondary">
-                      Tes Selesai
+                      {t("portal.activity.completed")}
                     </span>
                   </div>
                   <span className="text-lg font-black text-text-primary">
@@ -441,7 +462,7 @@ export default function PortalDashboard() {
                       ⏳
                     </div>
                     <span className="text-sm font-semibold text-text-secondary">
-                      Tes Tertunda
+                      {t("portal.activity.pending")}
                     </span>
                   </div>
                   <span className="text-lg font-black text-text-primary">
@@ -456,24 +477,22 @@ export default function PortalDashboard() {
           {/* Tips Persiapan */}
           <div className="p-6 rounded-3xl bg-bg-default border border-divider">
             <h3 className="text-xs font-bold text-text-primary uppercase tracking-wider mb-3 flex items-center gap-2">
-              <span>💡</span> Tips Persiapan
+              <span>💡</span> {t("portal.tips.title")}
             </h3>
             <ul className="space-y-3">
               {pending && (
                 <li className="text-xs text-text-secondary leading-relaxed flex items-start gap-2">
                   <span className="text-primary-main mt-0.5">•</span>
-                  Anda punya tes yang belum selesai. Lanjutkan saat waktu Anda
-                  cukup, karena subtes berwaktu tidak bisa dijeda.
+                  {t("portal.tips.pendingTip")}
                 </li>
               )}
               <li className="text-xs text-text-secondary leading-relaxed flex items-start gap-2">
                 <span className="text-primary-main mt-0.5">•</span>
-                Pastikan koneksi internet Anda stabil sebelum memulai ujian.
+                {t("portal.tips.internetTip")}
               </li>
               <li className="text-xs text-text-secondary leading-relaxed flex items-start gap-2">
                 <span className="text-primary-main mt-0.5">•</span>
-                Kerjakan tes secara jujur, tidak ada jawaban benar atau salah
-                dalam tes kepribadian.
+                {t("portal.tips.honestyTip")}
               </li>
             </ul>
           </div>

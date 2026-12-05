@@ -862,5 +862,186 @@
     "description": "<inviter>{{invitedName}}</inviter> telah mengundang Anda untuk bergabung dan berkolaborasi di dalam ruang kerja <org>{{invitedOrganizationName}}</org>.",
     "later": "Nanti Saja",
     "accept": "Terima Undangan"
+  },
+  "portal": {
+    "badge": "Portal Kandidat Aktif",
+    "welcome": "Selamat Datang!",
+    "welcomeWithName": "Selamat Datang, {{name}}!",
+    "subtitlePending": "Anda memiliki {{count}} tes yang belum selesai. Lanjutkan dari titik terakhir saat Anda siap.",
+    "subtitleIdle": "Persiapkan diri Anda dalam lingkungan yang tenang dan bebas distraksi sebelum memulai rangkaian evaluasi psikologi hari ini.",
+    "backToPortal": "← Kembali ke Portal",
+    "retry": "Coba lagi",
+    "loadError": "Gagal memuat data.",
+    "unnamedTest": "Tes tanpa nama",
+    "statuses": {
+      "IN_PROGRESS": "Sedang berjalan",
+      "COMPLETED": "Selesai",
+      "ABANDONED": "Ditinggalkan",
+      "EXPIRED": "Kedaluwarsa",
+      "completedPendingScoring": "Selesai · menunggu penilaian",
+      "completedWithReport": "Selesai · laporan tersedia"
+    },
+    "pendingCard": {
+      "loadError": "Gagal memuat tes yang tertunda.",
+      "badge": "Perlu Diselesaikan",
+      "startedAt": "Dimulai {{date}}",
+      "progressCount": "{{answered}} dari {{total}} soal terjawab",
+      "progressAria": "Progres pengerjaan",
+      "autosaveHint": "Jawaban Anda tersimpan otomatis. Subtes yang dibatasi waktu tetap berjalan walau halaman ditutup.",
+      "otherPending": "{{count}} tes tertunda lainnya",
+      "continue": "Lanjutkan →",
+      "allDoneBadge": "Semua Selesai",
+      "startHereBadge": "Mulai Dari Sini",
+      "noPendingTitle": "Tidak ada tes yang tertunda",
+      "noAttemptsTitle": "Anda belum mengerjakan tes apa pun",
+      "noPendingDesc": "Pilih tes baru dari katalog kapan pun Anda siap.",
+      "noAttemptsDesc": "Jelajahi katalog dan pilih tes pertama Anda.",
+      "chooseNewTest": "Pilih Tes Baru →",
+      "viewCatalogCta": "Lihat Katalog →"
+    },
+    "catalogCard": {
+      "testCount": "{{count}} tes",
+      "title": "Katalog Tes Tersedia",
+      "description": "Jelajahi seluruh inventaris asesmen mandiri dan pilih tes yang sesuai dengan kebutuhan Anda.",
+      "cta": "Lihat Katalog"
+    },
+    "historyCard": {
+      "title": "Riwayat & Laporan",
+      "loadError": "Riwayat belum bisa dimuat saat ini.",
+      "empty": "Belum ada tes yang dikerjakan. Riwayat dan laporan Anda akan muncul di sini.",
+      "cta": "Buka Riwayat"
+    },
+    "activity": {
+      "title": "Rangkuman Aktivitas",
+      "empty": "Belum ada aktivitas. Mulai tes pertama Anda dari katalog.",
+      "completed": "Tes Selesai",
+      "pending": "Tes Tertunda"
+    },
+    "tips": {
+      "title": "Tips Persiapan",
+      "pendingTip": "Anda punya tes yang belum selesai. Lanjutkan saat waktu Anda cukup, karena subtes berwaktu tidak bisa dijeda.",
+      "internetTip": "Pastikan koneksi internet Anda stabil sebelum memulai ujian.",
+      "honestyTip": "Kerjakan tes secara jujur, tidak ada jawaban benar atau salah dalam tes kepribadian."
+    }
+  },
+  "testCatalog": {
+    "title": "Katalog & Penugasan Tes",
+    "subtitle": "Pilih asesmen yang ingin Anda kerjakan atau selesaikan daftar tes wajib dari institusi Anda.",
+    "errorTitle": "Gagal Memuat Katalog Tes",
+    "errorDesc": "Terjadi kesalahan saat mengambil data dari server. Silakan periksa koneksi internet Anda dan coba lagi.",
+    "emptyTitle": "Tidak Ada Tes Tersedia",
+    "emptyDesc": "Saat ini belum ada katalog tes yang dipublikasikan atau ditugaskan untuk Anda.",
+    "minutes": "{{count}} Menit",
+    "noTimeLimit": "Tanpa Batas Waktu",
+    "itemsCount": "{{count}} Soal Evaluasi",
+    "startNow": "Mulai Tes Sekarang"
+  },
+  "testHistory": {
+    "title": "Riwayat & Hasil Asesmen",
+    "subtitle": "Arsip lengkap seluruh tes psikologi yang telah Anda selesaikan beserta ringkasan hasilnya.",
+    "errorTitle": "Gagal Memuat Riwayat Tes",
+    "errorDesc": "Terjadi masalah saat menghubungkan ke server. Silakan periksa koneksi Anda dan coba lagi.",
+    "emptyTitle": "Belum Ada Riwayat Tes",
+    "emptyDesc": "Anda belum memiliki riwayat pengerjaan tes psikologi.",
+    "attemptBadge": "Percobaan #{{number}}",
+    "progressLabel": "Progres:",
+    "answeredProgress": "{{answered}} / {{total}} Soal Dijawab",
+    "completedAt": "Selesai pada: {{date}}",
+    "startedAt": "Dimulai pada: {{date}}",
+    "viewResult": "📄 Lihat Hasil",
+    "continueTest": "▶️ Lanjutkan Tes",
+    "sessionEnded": "Sesi Berakhir",
+    "statuses": {
+      "COMPLETED": "Selesai",
+      "IN_PROGRESS": "Berlangsung",
+      "EXPIRED": "Kedaluwarsa",
+      "ABANDONED": "Dibatalkan"
+    },
+    "detail": {
+      "loadError": "Gagal memuat detail riwayat tes. Silakan coba lagi nanti.",
+      "backToHistory": "← Kembali ke Riwayat",
+      "attemptNumber": "Percobaan #{{number}}",
+      "codeVersion": "Kode: {{code}} (v{{version}})",
+      "totalSections": "Total Subtes",
+      "sectionCount": "{{count}} Subtes",
+      "answeredQuestions": "Soal Terjawab",
+      "totalQuestionsSlash": "/ {{count}} Soal",
+      "overallProgress": "Kemajuan Keseluruhan",
+      "startTime": "Waktu Mulai:",
+      "endTime": "Waktu Selesai:",
+      "sectionsHeading": "Rincian Subtes (Sections)",
+      "timePerSection": "Waktu Per Subtes:",
+      "minutes": "{{count}} menit",
+      "noLimit": "Tidak Ada Batas",
+      "navigation": "Navigasi:",
+      "answeredLabel": "Terjawab",
+      "sectionStatuses": {
+        "COMPLETED": "Selesai",
+        "IN_PROGRESS": "Berlangsung",
+        "EXPIRED": "Kedaluwarsa",
+        "NOT_STARTED": "Belum Mulai",
+        "STIMULUS_IN_PROGRESS": "Stimulus Berlangsung"
+      },
+      "pausePolicies": {
+        "FREE": "Bebas Jeda",
+        "BETWEEN_SECTIONS_ONLY": "Jeda Antar Subtes",
+        "NONE": "Tanpa Jeda (Non-stop)"
+      },
+      "navigationPolicies": {
+        "FREE": "Navigasi Bebas",
+        "FORWARD_ONLY": "Maju Saja (Tidak Bisa Kembali)"
+      },
+      "answerStatuses": {
+        "SUBMITTED": "Terkirim (Submitted)",
+        "OPEN": "Sedang Berlangsung",
+        "AUTO_CLOSED": "Ditutup Otomatis"
+      },
+      "responseTimeSec": "{{sec}} dtk",
+      "answers": {
+        "loadError": "Gagal memuat detail jawaban tes. Silakan coba lagi nanti.",
+        "retry": "Coba Lagi",
+        "empty": "Belum ada rekaman jawaban untuk sesi tes ini.",
+        "subtestTitle": "Subtes #{{number}}",
+        "sectionMeta": "Section ID: {{sectionId}} • Revisi #{{revision}}",
+        "lastSaved": "Terakhir disimpan: {{date}}",
+        "totalColumns": "Total Kolom Terekam",
+        "totalAnswered": "Total Soal Dijawab",
+        "columnsCount": "{{count}} Kolom",
+        "itemsCount": "{{count}} Butir",
+        "totalFilled": "Total Jawaban Diisi",
+        "avgResponseTime": "Rata-rata Waktu Jawab",
+        "calculationsCount": "{{count}} Hitungan",
+        "finalizationStatus": "Status Finalisasi",
+        "finalizedRatio": "{{finalized}} / {{total}} Kolom",
+        "columnTitle": "Kolom {{index}}",
+        "correctCount": "Benar {{correct}}/{{total}}",
+        "emptyColumn": "Kosong (0/{{max}})",
+        "noColumnAnswers": "Tidak ada jawaban diisi pada kolom ini.",
+        "itemLabel": "Soal #{{number}}"
+      },
+      "definitions": {
+        "loadError": "Gagal memuat detail definisi tes. Silakan coba lagi nanti.",
+        "back": "Kembali",
+        "backToCatalog": "Kembali ke Katalog Tes",
+        "shortName": "Nama singkat: {{name}}",
+        "estimatedDuration": "Estimasi Durasi",
+        "sectionCountLabel": "Jumlah Subtes",
+        "sectionCountValue": "{{count}} Subtes",
+        "totalItemsLabel": "Total Soal",
+        "totalItemsValue": "{{count}} Butir",
+        "dynamicColumns": "Dinamis / Kolom",
+        "pausePolicyLabel": "Kebijakan Jeda",
+        "instructionsTitle": "Petunjuk Umum Pengerjaan",
+        "sectionsTitle": "Struktur Subtes ({{count}})",
+        "noSections": "Belum ada subtes yang terdaftar.",
+        "itemsBadge": "{{count}} soal",
+        "noTimeLimit": "Tanpa batas waktu",
+        "activeAttemptNotice": "Anda memiliki sesi tes yang sedang berlangsung (Status: <bold>{{status}}</bold>).",
+        "readyNotice": "Pastikan koneksi internet stabil dan Anda siap sebelum memulai tes.",
+        "resumeTest": "Lanjutkan Tes",
+        "preparing": "Mempersiapkan...",
+        "startNow": "Mulai Tes Sekarang"
+      }
+    }
   }
 }

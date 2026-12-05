@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import toast from "../../../../../../components/ui/Toast";
 import { authStore } from "../../../../../../utils/authStore";
 import type { invitePayload } from "../../../../_organization/members/-components/ModalInvite";
@@ -79,17 +79,16 @@ function RouteComponent() {
             </svg>
           </div>
           <h2 className="mb-3 text-2xl font-extrabold text-text-primary tracking-tight">
-            Undangan Tidak Valid
+            {t("invite.invalidTitle")}
           </h2>
           <p className="mb-8 text-text-secondary leading-relaxed">
-            Tautan undangan yang Anda ikuti sepertinya sudah rusak, kedaluwarsa,
-            atau tidak valid. Silakan minta tautan baru kepada pengundang Anda.
+            {t("invite.invalidDescription")}
           </p>
           <Link
             to="/dashboard"
             className="inline-flex justify-center rounded-2xl bg-transparent border border-divider px-6 py-3 text-sm font-bold text-text-primary hover:bg-divider/20 transition-all"
           >
-            Kembali ke Beranda
+            {t("invite.backToHome")}
           </Link>
         </div>
       </div>
@@ -134,19 +133,21 @@ function RouteComponent() {
           </div>
 
           <h2 className="text-3xl font-extrabold text-text-primary tracking-tight mb-4">
-            Undangan Kolaborasi
+            {t("invite.title")}
           </h2>
 
           <p className="text-text-secondary text-base sm:text-lg mb-10 max-w-xl mx-auto leading-relaxed">
-            <strong className="text-text-primary font-extrabold">
-              {inviteData.invitedName}
-            </strong>{" "}
-            telah mengundang Anda untuk bergabung dan berkolaborasi di dalam
-            ruang kerja{" "}
-            <strong className="text-primary-main font-extrabold">
-              {inviteData.invitedOrganizationName}
-            </strong>
-            .
+            <Trans
+              i18nKey="invite.description"
+              values={{
+                invitedName: inviteData.invitedName,
+                invitedOrganizationName: inviteData.invitedOrganizationName,
+              }}
+              components={{
+                inviter: <strong className="text-text-primary font-extrabold" />,
+                org: <strong className="text-primary-main font-extrabold" />,
+              }}
+            />
           </p>
 
           <form
@@ -158,7 +159,7 @@ function RouteComponent() {
               to="/dashboard"
               className="w-full sm:w-1/2 flex items-center justify-center px-6 py-3.5 rounded-2xl border border-divider bg-transparent text-sm text-text-primary font-bold hover:bg-divider/20 transition-all focus:ring-2 focus:ring-divider outline-none"
             >
-              Nanti Saja
+              {t("invite.later")}
             </Link>
 
             {/* Tombol Terima */}
@@ -184,10 +185,10 @@ function RouteComponent() {
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     ></path>
                   </svg>
-                  Memproses...
+                  {t("common.processing")}
                 </>
               ) : (
-                "Terima Undangan"
+                t("invite.accept")
               )}
             </Button>
           </form>

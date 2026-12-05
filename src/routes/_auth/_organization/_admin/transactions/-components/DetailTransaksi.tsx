@@ -1,9 +1,11 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { AdminTransactionsInfo } from "../-api/transactions.type";
 import Dialog from "../../../../../../components/ui/Dialog";
 import IconButton from "../../../../../../components/ui/IconButton";
 import { Check, Copy, ExternalLink, Eye, User, X } from "lucide-react";
 import toast from "../../../../../../components/ui/Toast";
+import formatDate from "../../../../../../components/utility/formatDate";
 
 export const HandleCopy = ({
   value,
@@ -12,13 +14,14 @@ export const HandleCopy = ({
   value: string;
   label: string;
 }) => {
+  const { t } = useTranslation();
   const [isCopied, setIsCopied] = useState(false);
 
   const handleCopy = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     navigator.clipboard.writeText(value);
     setIsCopied(true);
-    toast.success(`${label} berhasil disalin!`);
+    toast.success(t("transactions.copy.success", { label }));
 
     setTimeout(() => setIsCopied(false), 2000);
   };
@@ -32,7 +35,11 @@ export const HandleCopy = ({
           ? "text-success-main bg-success-main/10 scale-105"
           : "text-text-disabled hover:text-primary-main hover:bg-divider/10 active:scale-95"
       }`}
-      title={isCopied ? "Berhasil disalin!" : `Salin ${label}`}
+      title={
+        isCopied
+          ? t("transactions.copy.copiedTitle")
+          : t("transactions.copy.copyTitle", { label })
+      }
     >
       {isCopied ? (
         <Check className="w-3.5 h-3.5 animate-in zoom-in-50 duration-200" />
@@ -44,6 +51,11 @@ export const HandleCopy = ({
 };
 
 function DetailTransaksi({ row }: { row: AdminTransactionsInfo }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language?.toLowerCase().startsWith("en")
+    ? "en-US"
+    : "id-ID";
+
   return (
     <Dialog
       trigger={(open) => (
@@ -57,10 +69,10 @@ function DetailTransaksi({ row }: { row: AdminTransactionsInfo }) {
           <div className="flex justify-between items-center border-b border-divider pb-4">
             <div>
               <h3 className="text-lg font-bold text-text-primary">
-                Detail Transaksi
+                {t("transactions.detail.title")}
               </h3>
               <p className="text-xs text-text-secondary font-mono">
-                Ref: {row.referenceId}
+                {t("transactions.detail.refPrefix", { ref: row.referenceId })}
               </p>
             </div>
             <IconButton variant="text" color="error" onClick={close} size="sm">
@@ -72,24 +84,34 @@ function DetailTransaksi({ row }: { row: AdminTransactionsInfo }) {
           <div className="bg-bg-default p-4 rounded-2xl border border-divider space-y-2 text-xs">
             <div className="flex items-center gap-2 font-bold text-text-primary border-b border-divider pb-2 mb-1">
               <User className="w-4 h-4 text-primary-main" />
-              Informasi Pelanggan
+              {t("transactions.detail.customerInfo")}
             </div>
             <div className="flex justify-between">
-              <span className="text-text-secondary">Nama</span>
+              <span className="text-text-secondary">
+                {t("transactions.detail.name")}
+              </span>
               <span className="font-semibold">{row.subscriberName || "-"}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-text-secondary">Email</span>
+              <span className="text-text-secondary">
+                {t("transactions.detail.email")}
+              </span>
               <span className="font-mono font-medium">
                 {row.subscriberEmail || "-"}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-text-secondary">Tipe Subskriber</span>
-              <span className="font-bold uppercase">{row.subscriberType}</span>
+              <span className="text-text-secondary">
+                {t("transactions.detail.subscriberType")}
+              </span>
+              <span className="font-bold uppercase">
+                {t(`transactions.subscriberTypes.${row.subscriberType}`)}
+              </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-text-secondary">Subscriber ID</span>
+              <span className="text-text-secondary">
+                {t("transactions.detail.subscriberId")}
+              </span>
               <span className="font-mono text-[11px] text-text-secondary">
                 {row.subscriberId || "-"}
               </span>
@@ -99,59 +121,71 @@ function DetailTransaksi({ row }: { row: AdminTransactionsInfo }) {
           {/* Detail Transaksi & Xendit */}
           <div className="space-y-3 text-sm">
             <div className="flex justify-between items-center">
-              <span className="text-text-secondary">Status Pembayaran</span>
+              <span className="text-text-secondary">
+                {t("transactions.detail.paymentStatus")}
+              </span>
               <span className="font-bold uppercase px-2 py-0.5 rounded text-xs bg-divider/20">
-                {row.status}
+                {t(`transactions.statuses.${row.status}`)}
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-text-secondary">Xendit Invoice ID</span>
+              <span className="text-text-secondary">
+                {t("transactions.xenditInvoiceIdLabel")}
+              </span>
               <div className="flex items-center gap-1.5 font-mono text-xs font-bold">
                 <span>{row.xenditInvoiceId || "-"}</span>
                 {row.xenditInvoiceId && (
                   <HandleCopy
                     value={row.xenditInvoiceId}
-                    label="Xendit Invoice ID"
+                    label={t("transactions.xenditInvoiceIdLabel")}
                   />
                 )}
               </div>
             </div>
             <div className="flex justify-between">
-              <span className="text-text-secondary">Paket</span>
+              <span className="text-text-secondary">
+                {t("transactions.columns.plan")}
+              </span>
               <span className="font-bold">
                 {row.planName || row.planCode || "-"}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-text-secondary">Nominal</span>
+              <span className="text-text-secondary">
+                {t("transactions.columns.amount")}
+              </span>
               <span className="font-extrabold text-primary-main">
-                Rp {row.amount.toLocaleString("id-ID")} {row.currency || "IDR"}
+                Rp {row.amount.toLocaleString(locale)} {row.currency || "IDR"}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-text-secondary">Metode Bayar</span>
+              <span className="text-text-secondary">
+                {t("transactions.columns.paymentMethod")}
+              </span>
               <span className="font-medium">{row.paymentMethod || "-"}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-text-secondary">Tanggal Dibuat</span>
-              <span className="font-medium">
-                {new Date(row.createdAt).toLocaleString("id-ID")}
+              <span className="text-text-secondary">
+                {t("transactions.detail.createdAt")}
               </span>
+              <span className="font-medium">{formatDate(row.createdAt)}</span>
             </div>
             {row.paidAt && (
               <div className="flex justify-between">
-                <span className="text-text-secondary">Tanggal Bayar</span>
+                <span className="text-text-secondary">
+                  {t("transactions.detail.paidAt")}
+                </span>
                 <span className="font-medium text-success-main">
-                  {new Date(row.paidAt).toLocaleString("id-ID")}
+                  {formatDate(row.paidAt)}
                 </span>
               </div>
             )}
             {row.expiredAt && (
               <div className="flex justify-between">
-                <span className="text-text-secondary">Tanggal Kadaluarsa</span>
-                <span className="font-medium">
-                  {new Date(row.expiredAt).toLocaleString("id-ID")}
+                <span className="text-text-secondary">
+                  {t("transactions.detail.expiredAt")}
                 </span>
+                <span className="font-medium">{formatDate(row.expiredAt)}</span>
               </div>
             )}
             {row.checkoutUrl && row.status === "PENDING" && (
@@ -162,7 +196,7 @@ function DetailTransaksi({ row }: { row: AdminTransactionsInfo }) {
                   rel="noopener noreferrer"
                   className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-primary-main text-white font-semibold text-xs hover:bg-primary-dark transition-colors"
                 >
-                  Buka Link Checkout Xendit{" "}
+                  {t("transactions.detail.openXenditCheckout")}{" "}
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
@@ -175,34 +209,40 @@ function DetailTransaksi({ row }: { row: AdminTransactionsInfo }) {
               <hr className="border-divider" />
               <div className="space-y-3 text-sm">
                 <h4 className="font-bold text-text-primary">
-                  Detail Langganan Terkait
+                  {t("transactions.detail.subscriptionTitle")}
                 </h4>
                 <div className="flex justify-between">
-                  <span className="text-text-secondary">Subscription ID</span>
+                  <span className="text-text-secondary">
+                    {t("transactions.detail.subscriptionId")}
+                  </span>
                   <span className="font-mono text-xs">
                     {row.subscription.subscriptionId}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-text-secondary">Status Langganan</span>
+                  <span className="text-text-secondary">
+                    {t("transactions.detail.subscriptionStatus")}
+                  </span>
                   <span className="font-bold uppercase">
-                    {row.subscription.status}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-text-secondary">Mulai</span>
-                  <span>
-                    {new Date(row.subscription.startDate).toLocaleDateString(
-                      "id-ID",
+                    {t(
+                      `transactions.subscriptionStatuses.${row.subscription.status}`,
                     )}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-text-secondary">Berakhir</span>
+                  <span className="text-text-secondary">
+                    {t("transactions.detail.startDate")}
+                  </span>
                   <span>
-                    {new Date(row.subscription.endDate).toLocaleDateString(
-                      "id-ID",
-                    )}
+                    {formatDate(row.subscription.startDate, { noTime: true })}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-text-secondary">
+                    {t("transactions.detail.endDate")}
+                  </span>
+                  <span>
+                    {formatDate(row.subscription.endDate, { noTime: true })}
                   </span>
                 </div>
               </div>

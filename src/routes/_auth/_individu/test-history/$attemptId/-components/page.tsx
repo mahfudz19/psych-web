@@ -30,6 +30,7 @@ import type {
   KraepelinColumnAnswer,
   StandardItemAnswerItem,
 } from "../../../portal/-api/tests.type";
+import formatDate from "../../../../../../components/utility/formatDate";
 
 const PAUSE_POLICY_LABEL: Record<PausePolicy, string> = {
   FREE: "Bebas Jeda",
@@ -56,14 +57,6 @@ function isKraepelinItem(
   item: AttemptAnswerItem,
 ): item is KraepelinColumnAnswer {
   return "columnIndex" in item && Array.isArray(item.digits);
-}
-
-function formatDateTime(iso?: string) {
-  if (!iso) return "-";
-  return new Date(iso).toLocaleString("id-ID", {
-    dateStyle: "medium",
-    timeStyle: "medium",
-  });
 }
 
 function formatResponseTime(ms?: number) {
@@ -223,7 +216,7 @@ const Answer = ({ attemptId }: { attemptId: string }) => {
 
                 <div className="flex items-center gap-2 text-xs text-text-secondary">
                   <Clock size={14} className="text-primary-main" />
-                  <span>Terakhir disimpan: {formatDateTime(doc.savedAt)}</span>
+                  <span>Terakhir disimpan: {formatDate(doc.savedAt)}</span>
                 </div>
               </div>
 
@@ -314,9 +307,7 @@ const Answer = ({ attemptId }: { attemptId: string }) => {
                               Kolom {col.columnIndex}
                             </p>
                             <p className="text-[11px] text-text-secondary">
-                              {new Date(col.answeredAt).toLocaleTimeString(
-                                "id-ID",
-                              )}
+                              {formatDate(col.answeredAt)}
                             </p>
                           </div>
                         </div>
@@ -863,13 +854,13 @@ export default function HistoryDetailPage() {
       <Card className="p-4 flex flex-wrap gap-6 text-xs text-text-secondary">
         <div>
           <span className="font-semibold text-text-primary">Waktu Mulai:</span>{" "}
-          {attempt.startedAt ? formatDate(attempt.startedAt) : "-"}
+          {formatDate(attempt.startedAt, { noTime: true })}
         </div>
         <div>
           <span className="font-semibold text-text-primary">
             Waktu Selesai:
           </span>{" "}
-          {attempt.completedAt ? formatDate(attempt.completedAt) : "-"}
+          {formatDate(attempt.completedAt, { noTime: true })}
         </div>
       </Card>
 
@@ -987,16 +978,4 @@ function SectionStatusBadge({
   } as const;
 
   return <Chip color={styles[status]}>{status.replace("_", " ")}</Chip>;
-}
-
-// Utility format tanggal
-function formatDate(dateStr: string) {
-  try {
-    return new Date(dateStr).toLocaleString("id-ID", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    });
-  } catch {
-    return dateStr;
-  }
 }

@@ -7,6 +7,7 @@ import IconButton from "../../../../../components/ui/IconButton";
 import type { OrganizationMember } from "../../../../../types";
 import { useAuthStore } from "../../../../../utils/authStore";
 import Select from "../../../../../components/ui/Select";
+import formatDate from "../../../../../components/utility/formatDate";
 
 interface Props {
   orgId: string;
@@ -170,7 +171,7 @@ function ContentDetail({ member, orgId }: Props) {
           <div className="flex justify-between py-1 border-b border-divider/50">
             <span className="text-text-secondary">Login Terakhir</span>
             <span className="font-medium text-text-primary">
-              {new Date(detail.lastLoginAt).toLocaleDateString("id-ID")}
+              {formatDate(detail.lastLoginAt)}
             </span>
           </div>
         )}
@@ -179,7 +180,7 @@ function ContentDetail({ member, orgId }: Props) {
             <Calendar size={12} /> Bergabung
           </span>
           <span className="font-medium text-text-primary">
-            {new Date(detail.createdAt).toLocaleDateString("id-ID")}
+            {formatDate(detail.createdAt)}
           </span>
         </div>
       </div>

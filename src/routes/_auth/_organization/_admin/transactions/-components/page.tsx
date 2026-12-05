@@ -1,4 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import {
   CheckCircle2,
   Clock,
@@ -19,8 +20,13 @@ import DetailTransaksi, { HandleCopy } from "./DetailTransaksi";
 import PageHeader from "../../../../../../components/reusebale-components/PageHeader";
 import Card from "../../../../../../components/ui/Card";
 import Chip from "../../../../../../components/ui/Chip";
+import formatDate from "../../../../../../components/utility/formatDate";
 
 function TransactionsPage() {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language?.toLowerCase().startsWith("en")
+    ? "en-US"
+    : "id-ID";
   const navigate = useNavigate({ from: Route.fullPath });
   const tableState = Route.useSearch();
 
@@ -55,25 +61,21 @@ function TransactionsPage() {
 
   const columns: ColumnDef<AdminTransactionsInfo>[] = [
     {
-      header: "Tanggal",
+      header: t("transactions.columns.date"),
       accessorKey: "createdAt",
       sortable: true,
       filterType: "date-range",
       cell: (row) => (
         <div className="space-y-0.5">
           <p className="font-medium text-xs">
-            {new Date(row.createdAt).toLocaleDateString("id-ID", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })}
+            {formatDate(row.createdAt, { noTime: true })}
           </p>
           {row.paidAt && (
             <p className="text-[11px] text-success-main font-medium">
-              Lunas:{" "}
-              {new Date(row.paidAt).toLocaleDateString("id-ID", {
-                day: "2-digit",
-                month: "short",
+              {t("transactions.paidPrefix")}{" "}
+              {formatDate(row.paidAt, {
+                noTime: true,
+                year: undefined,
               })}
             </p>
           )}
@@ -81,25 +83,25 @@ function TransactionsPage() {
       ),
     },
     {
-      header: "Pelanggan",
+      header: t("transactions.columns.customer"),
       accessorKey: "subscriberEmail",
       filterType: "text",
       cell: (row) => (
         <div>
           <p className="font-bold text-text-primary text-xs">
-            {row.subscriberName || "Tanpa Nama"}
+            {row.subscriberName || t("transactions.noName")}
           </p>
           <p className="text-xs text-text-secondary font-mono">
             {row.subscriberEmail || "-"}
           </p>
           <span className="inline-block mt-1 px-1.5 py-0.5 text-[10px] font-bold rounded bg-divider/20 text-text-secondary uppercase">
-            {row.subscriberType}
+            {t(`transactions.subscriberTypes.${row.subscriberType}`)}
           </span>
         </div>
       ),
     },
     {
-      header: "Referensi & Invoice",
+      header: t("transactions.columns.referenceInvoice"),
       accessorKey: "referenceId",
       sortable: true,
       filterType: "text",
@@ -109,7 +111,10 @@ function TransactionsPage() {
             <code className="font-mono text-xs font-bold text-text-primary">
               {row.referenceId}
             </code>
-            <HandleCopy value={row.referenceId} label="Referensi ID" />
+            <HandleCopy
+              value={row.referenceId}
+              label={t("transactions.refIdLabel")}
+            />
           </div>
           {row.xenditInvoiceId && (
             <div className="flex items-center gap-1">
@@ -118,7 +123,7 @@ function TransactionsPage() {
               </span>
               <HandleCopy
                 value={row.xenditInvoiceId}
-                label="Xendit Invoice ID"
+                label={t("transactions.xenditInvoiceIdLabel")}
               />
             </div>
           )}
@@ -126,7 +131,7 @@ function TransactionsPage() {
       ),
     },
     {
-      header: "Paket",
+      header: t("transactions.columns.plan"),
       accessorKey: "planName",
       cell: (row) => (
         <span className="font-semibold text-text-primary text-xs">
@@ -135,7 +140,7 @@ function TransactionsPage() {
       ),
     },
     {
-      header: "Metode Bayar",
+      header: t("transactions.columns.paymentMethod"),
       accessorKey: "paymentMethod",
       sortable: true,
       cell: (row) => (
@@ -145,25 +150,25 @@ function TransactionsPage() {
       ),
     },
     {
-      header: "Nominal",
+      header: t("transactions.columns.amount"),
       accessorKey: "amount",
       sortable: true,
       cell: (row) => (
         <span className="font-bold text-text-primary">
-          Rp {row.amount.toLocaleString("id-ID")}
+          Rp {row.amount.toLocaleString(locale)}
         </span>
       ),
     },
     {
-      header: "Status",
+      header: t("transactions.columns.status"),
       accessorKey: "status",
       sortable: true,
       filterType: "faceted",
       filterOptions: [
-        { label: "PAID", value: "PAID" },
-        { label: "PENDING", value: "PENDING" },
-        { label: "EXPIRED", value: "EXPIRED" },
-        { label: "FAILED", value: "FAILED" },
+        { label: t("transactions.statuses.PAID"), value: "PAID" },
+        { label: t("transactions.statuses.PENDING"), value: "PENDING" },
+        { label: t("transactions.statuses.EXPIRED"), value: "EXPIRED" },
+        { label: t("transactions.statuses.FAILED"), value: "FAILED" },
       ],
       cell: (row) => (
         <Chip
@@ -184,12 +189,12 @@ function TransactionsPage() {
             </>
           }
         >
-          {row.status}
+          {t(`transactions.statuses.${row.status}`)}
         </Chip>
       ),
     },
     {
-      header: "Aksi",
+      header: t("transactions.columns.actions"),
       accessorKey: "referenceId",
       cell: (row) => <DetailTransaksi row={row} />,
     },
@@ -198,9 +203,9 @@ function TransactionsPage() {
   return (
     <>
       <PageHeader
-        title="Manajemen Transaksi"
-        subtitle="Pantau seluruh transaksi, audit pembayaran Xendit, dan analisa pendapatan platform."
-        breadcrumbs={["Manajemen Transaksi"]}
+        title={t("transactions.title")}
+        subtitle={t("transactions.subtitle")}
+        breadcrumbs={[t("transactions.title")]}
       />
 
       {/* Ringkasan Laporan Keuangan & Perilaku */}
@@ -208,13 +213,13 @@ function TransactionsPage() {
         <Card className="p-4 flex items-center justify-between">
           <div>
             <p className="text-xs text-text-secondary font-medium">
-              Total Pendapatan (Lunas)
+              {t("transactions.summary.totalRevenueTitle")}
             </p>
             <p className="text-xl font-extrabold text-success-main mt-1">
-              Rp {totalPaidAmount.toLocaleString("id-ID")}
+              Rp {totalPaidAmount.toLocaleString(locale)}
             </p>
             <p className="text-[11px] text-text-secondary mt-0.5">
-              Dari {paidCount} transaksi lunas di halaman ini
+              {t("transactions.summary.totalRevenueSub", { count: paidCount })}
             </p>
           </div>
           <div className="p-3 bg-success-main/10 text-success-main rounded-xl">
@@ -225,22 +230,27 @@ function TransactionsPage() {
         <Card className="p-4 flex items-center justify-between">
           <div>
             <p className="text-xs text-text-secondary font-medium">
-              Rasio Pembayaran
+              {t("transactions.summary.paymentRatioTitle")}
             </p>
             <div className="flex items-center gap-2 mt-1">
               <span className="text-xs font-bold text-success-main">
-                {paidCount} Lunas
+                {t("transactions.summary.paidRatio", { count: paidCount })}
               </span>
               <span className="text-xs font-bold text-warning-main">
-                {pendingCount} Pending
+                {t("transactions.summary.pendingRatio", {
+                  count: pendingCount,
+                })}
               </span>
               <span className="text-xs font-bold text-error-main">
-                {failedOrExpiredCount} Gagal
+                {t("transactions.summary.failedRatio", {
+                  count: failedOrExpiredCount,
+                })}
               </span>
             </div>
             <p className="text-[11px] text-text-secondary mt-1">
-              Total {data?.meta?.total ?? transactionsList.length} transaksi
-              tercatat
+              {t("transactions.summary.totalRecorded", {
+                count: data?.meta?.total ?? transactionsList.length,
+              })}
             </p>
           </div>
           <div className="p-3 bg-primary-main/10 text-primary-main rounded-xl">
@@ -251,13 +261,13 @@ function TransactionsPage() {
         <Card className="p-4 flex items-center justify-between">
           <div>
             <p className="text-xs text-text-secondary font-medium">
-              Audit Xendit
+              {t("transactions.summary.xenditAuditTitle")}
             </p>
             <p className="text-xs font-bold text-text-primary mt-1">
-              Pencarian Email & Ref ID
+              {t("transactions.summary.xenditAuditSub")}
             </p>
             <p className="text-[11px] text-text-secondary mt-0.5">
-              Salin Xendit Invoice ID untuk rekonsiliasi dashboard
+              {t("transactions.summary.xenditAuditDesc")}
             </p>
           </div>
           <div className="p-3 bg-warning-main/10 text-warning-main rounded-xl">

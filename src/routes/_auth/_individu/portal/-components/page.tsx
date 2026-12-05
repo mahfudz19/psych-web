@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useGetAttempts, useGetCatalog } from "../-api/tests.query";
+import formatDate from "../../../../../components/utility/formatDate";
 
 interface AttemptRow {
   id: string;
@@ -39,18 +40,6 @@ function readPage(res: unknown): {
 
 function useDisplayName(): string | undefined {
   return undefined;
-}
-
-const dateFormat = new Intl.DateTimeFormat("id-ID", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-});
-
-function formatDate(iso?: string | null): string {
-  if (!iso) return "-";
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "-" : dateFormat.format(d);
 }
 
 const STATUS_LABEL: Record<string, string> = {

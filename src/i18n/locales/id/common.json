@@ -34,6 +34,7 @@
     "processing": "Memproses...",
     "error": "Terjadi kesalahan",
     "success": "Berhasil",
+    "backToDashboard": "Kembali ke Dashboard",
     "page": "halaman",
     "sort": {
       "asc": "Naik (A-Z)",
@@ -344,6 +345,10 @@
       "unauthorized": "Anda tidak memiliki akses ke organisasi ini",
       "ownerCannotDelete": "Silakan transfer ownership terlebih dahulu sebelum menghapus organisasi",
       "invalidConfirmation": "Teks konfirmasi tidak cocok"
+    },
+    "join": {
+      "success": "Berhasil bergabung dengan organisasi!",
+      "error": "Gagal bergabung dengan organisasi"
     }
   },
   "profile": {
@@ -626,5 +631,179 @@
       "saveChanges": "Simpan Perubahan",
       "createNew": "Buat Paket Baru"
     }
+  },
+  "transactions": {
+    "title": "Manajemen Transaksi",
+    "subtitle": "Pantau seluruh transaksi, audit pembayaran Xendit, dan analisa pendapatan platform.",
+    "summary": {
+      "totalRevenueTitle": "Total Pendapatan (Lunas)",
+      "totalRevenueSub": "Dari {{count}} transaksi lunas di halaman ini",
+      "paymentRatioTitle": "Rasio Pembayaran",
+      "paidRatio": "{{count}} Lunas",
+      "pendingRatio": "{{count}} Pending",
+      "failedRatio": "{{count}} Gagal",
+      "totalRecorded": "Total {{count}} transaksi tercatat",
+      "xenditAuditTitle": "Audit Xendit",
+      "xenditAuditSub": "Pencarian Email & Ref ID",
+      "xenditAuditDesc": "Salin Xendit Invoice ID untuk rekonsiliasi dashboard"
+    },
+    "columns": {
+      "date": "Tanggal",
+      "customer": "Pelanggan",
+      "referenceInvoice": "Referensi & Invoice",
+      "plan": "Paket",
+      "paymentMethod": "Metode Bayar",
+      "amount": "Nominal",
+      "status": "Status",
+      "actions": "Aksi"
+    },
+    "paidPrefix": "Lunas:",
+    "noName": "Tanpa Nama",
+    "refIdLabel": "Referensi ID",
+    "xenditInvoiceIdLabel": "Xendit Invoice ID",
+    "subscriberTypes": {
+      "USER": "Individu",
+      "ORGANIZATION": "Organisasi"
+    },
+    "statuses": {
+      "PAID": "Lunas",
+      "PENDING": "Menunggu",
+      "EXPIRED": "Kedaluwarsa",
+      "FAILED": "Gagal"
+    },
+    "subscriptionStatuses": {
+      "ACTIVE": "Aktif",
+      "CANCELED": "Dibatalkan",
+      "EXPIRED": "Kedaluwarsa",
+      "PAYMENT_PENDING": "Menunggu Pembayaran"
+    },
+    "copy": {
+      "success": "{{label}} berhasil disalin!",
+      "copiedTitle": "Berhasil disalin!",
+      "copyTitle": "Salin {{label}}"
+    },
+    "detail": {
+      "title": "Detail Transaksi",
+      "refPrefix": "Ref: {{ref}}",
+      "customerInfo": "Informasi Pelanggan",
+      "name": "Nama",
+      "email": "Email",
+      "subscriberType": "Tipe Subskriber",
+      "subscriberId": "Subscriber ID",
+      "paymentStatus": "Status Pembayaran",
+      "createdAt": "Tanggal Dibuat",
+      "paidAt": "Tanggal Bayar",
+      "expiredAt": "Tanggal Kadaluarsa",
+      "openXenditCheckout": "Buka Link Checkout Xendit",
+      "subscriptionTitle": "Detail Langganan Terkait",
+      "subscriptionId": "Subscription ID",
+      "subscriptionStatus": "Status Langganan",
+      "startDate": "Mulai",
+      "endDate": "Berakhir"
+    }
+  },
+  "billing": {
+    "badge": "Langganan & Tagihan",
+    "title": "Kelola Paket Anda",
+    "tabs": {
+      "payment": "Pembayaran",
+      "history": "Riwayat"
+    },
+    "help": {
+      "title": "Mengalami Kendala Pembayaran?",
+      "subtitle": "Tim admin kami siap membantu verifikasi atau kendala transaksi kamu.",
+      "contactAdmin": "Hubungi Admin WA",
+      "waMessage": "Halo Admin, saya mengalami kendala pada halaman pembayaran. Mohon bantuannya."
+    },
+    "checkingStatus": "Memeriksa status langganan...",
+    "activeSubscriptionBadge": "Langganan Aktif",
+    "activeSubscriptionTitle": "Langganan Sedang Aktif",
+    "planName": "Nama Paket",
+    "price": "Harga",
+    "seatCapacity": "Kapasitas Anggota",
+    "seatsCount": "{{count}} Seats",
+    "startDate": "Mulai Berlangganan",
+    "validUntil": "Berlaku Hingga",
+    "cancelSubscription": {
+      "button": "Batalkan Langganan (Upgrade / Downgrade)",
+      "confirmTitle": "Konfirmasi Pembatalan",
+      "confirmDescription": "Apakah Anda yakin ingin membatalkan langganan ini? Sesuai kebijakan, <bold>sisa masa aktif akan hangus</bold> dan akun Anda akan kembali ke status Gratis.",
+      "back": "Kembali",
+      "confirmButton": "Ya, Batalkan"
+    },
+    "cancelPaymentButton": "Batalkan & Pilih Paket Lain",
+    "loadingTransaction": "Memuat detail transaksi...",
+    "transactionNotFoundTitle": "Transaksi Tidak Ditemukan",
+    "transactionNotFoundDesc": "Gagal memuat detail transaksi. Silakan coba beberapa saat lagi.",
+    "pendingStatus": "Menunggu Pembayaran",
+    "completePayment": "Selesaikan Pembayaran",
+    "referenceCode": "Kode Referensi:",
+    "paymentNoticeTitle": "Instruksi Pembayaran",
+    "paymentNoticeDesc": "Silakan selesaikan transaksi melalui link pembayaran Xendit di bawah ini. Sistem akan mendeteksi otomatis.",
+    "openXenditPayment": "Buka Halaman Pembayaran Xendit",
+    "checkingPaymentAuto": "Mengecek status pembayaran secara otomatis...",
+    "confirmTitle": "Konfirmasi Pesanan",
+    "confirmSubtitle": "Periksa kembali rincian paket sebelum melanjutkan ke pembayaran.",
+    "selectedPlan": "Paket Dipilih",
+    "subscriptionDuration": "Durasi Berlangganan",
+    "durationDays": "{{count}} Hari",
+    "totalPayment": "Total Pembayaran",
+    "securePaymentNotice": "Transaksi diproses secara aman menggunakan gateway pembayaran resmi.",
+    "proceedToPayment": "Lanjutkan ke Pembayaran",
+    "accessDeniedTitle": "Akses Terbatas",
+    "accessDeniedDesc": "Halaman langganan hanya dapat diakses oleh Pemilik (Owner) atau Administrator organisasi.",
+    "trust": {
+      "ssl": "Pembayaran Aman SSL",
+      "instant": "Aktivasi Instan",
+      "noHiddenFees": "Tanpa Biaya Tersembunyi"
+    },
+    "recommended": "Rekomendasi",
+    "planCode": "Kode: {{code}}",
+    "activePeriod": "Masa aktif <bold>{{count}} hari</bold>",
+    "maxUsers": "Maksimal {{count}} pengguna",
+    "fullIndividualAccess": "Akses individu penuh",
+    "buyNow": "Beli Sekarang",
+    "history": {
+      "columns": {
+        "createdAt": "Tanggal Dibuat",
+        "reference": "Referensi",
+        "paymentMethod": "Metode Bayar",
+        "amount": "Nominal",
+        "status": "Status",
+        "paidAt": "Tanggal Bayar",
+        "actions": "Aksi"
+      },
+      "statuses": {
+        "PAID": "Lunas",
+        "PENDING": "Menunggu",
+        "EXPIRED": "Kedaluwarsa",
+        "FAILED": "Gagal"
+      },
+      "subscriptionStatuses": {
+        "ACTIVE": "Aktif",
+        "CANCELED": "Dibatalkan",
+        "EXPIRED": "Kedaluwarsa",
+        "PAYMENT_PENDING": "Menunggu Pembayaran"
+      },
+      "dialog": {
+        "title": "Detail Transaksi",
+        "expiredAt": "Tanggal Kadaluarsa",
+        "subscriptionTitle": "Detail Langganan",
+        "subscriptionStatus": "Status Langganan",
+        "startDate": "Mulai",
+        "endDate": "Berakhir",
+        "canceledAt": "Dibatalkan Pada"
+      }
+    }
+  },
+  "invite": {
+    "invalid_token": "Tautan undangan tidak valid atau rusak",
+    "invalidTitle": "Undangan Tidak Valid",
+    "invalidDescription": "Tautan undangan yang Anda ikuti sepertinya sudah rusak, kedaluwarsa, atau tidak valid. Silakan minta tautan baru kepada pengundang Anda.",
+    "backToHome": "Kembali ke Beranda",
+    "title": "Undangan Kolaborasi",
+    "description": "<inviter>{{invitedName}}</inviter> telah mengundang Anda untuk bergabung dan berkolaborasi di dalam ruang kerja <org>{{invitedOrganizationName}}</org>.",
+    "later": "Nanti Saja",
+    "accept": "Terima Undangan"
   }
 }

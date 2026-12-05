@@ -10,7 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { useState, type Dispatch } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { useCheckout, useGetSubscriptionPlans } from "../-api/billing.query";
 import Button from "../../../../../components/ui/Button";
 import Skeleton from "../../../../../components/ui/Skeleton";
@@ -51,7 +51,7 @@ const Actions = (props: SelectedPlanProps) => {
         onClick={handleConfirmCheckout}
         startIcon={<CreditCard className="w-4 h-4" />}
       >
-        Lanjutkan ke Pembayaran
+        {t("billing.proceedToPayment")}
       </Button>
     </>
   );
@@ -63,7 +63,10 @@ interface SelectedPlanProps {
 }
 
 const SelectedPlan = ({ selectedPlan, setSelectedPlan }: SelectedPlanProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language?.toLowerCase().startsWith("en")
+    ? "en-US"
+    : "id-ID";
   return (
     <div className="max-w-2xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
       <Card className="p-6 md:p-8 shadow-lg space-y-6">
@@ -73,13 +76,10 @@ const SelectedPlan = ({ selectedPlan, setSelectedPlan }: SelectedPlanProps) => {
           </div>
           <div className="flex-1">
             <h2 className="text-xl font-extrabold text-text-primary ">
-              {t("billing.confirmTitle", "Konfirmasi Pesanan")}
+              {t("billing.confirmTitle")}
             </h2>
             <p className="text-xs text-text-secondary">
-              {t(
-                "billing.confirmSubtitle",
-                "Periksa kembali rincian paket sebelum melanjutkan ke pembayaran.",
-              )}
+              {t("billing.confirmSubtitle")}
             </p>
           </div>
         </div>
@@ -87,32 +87,40 @@ const SelectedPlan = ({ selectedPlan, setSelectedPlan }: SelectedPlanProps) => {
         {/* Rincian Ringkasan */}
         <div className="bg-bg-default border border-divider rounded-2xl p-5 space-y-3 text-sm">
           <div className="flex justify-between items-center pb-3 border-b border-divider">
-            <span className="text-text-secondary">Paket Dipilih</span>
+            <span className="text-text-secondary">
+              {t("billing.selectedPlan")}
+            </span>
             <span className="font-bold text-text-primary">
               {selectedPlan.name}
             </span>
           </div>
 
           <div className="flex justify-between items-center pb-3 border-b border-divider">
-            <span className="text-text-secondary">Durasi Berlangganan</span>
+            <span className="text-text-secondary">
+              {t("billing.subscriptionDuration")}
+            </span>
             <span className="font-medium text-text-primary">
-              {selectedPlan.durationDays} Hari
+              {t("billing.durationDays", { count: selectedPlan.durationDays })}
             </span>
           </div>
 
           {(selectedPlan.maxSeats || 0) > 0 && (
             <div className="flex justify-between items-center pb-3 border-b border-divider">
-              <span className="text-text-secondary">Kapasitas Anggota</span>
+              <span className="text-text-secondary">
+                {t("billing.seatCapacity")}
+              </span>
               <span className="font-medium text-text-primary">
-                {selectedPlan.maxSeats || 0} Seats
+                {t("billing.seatsCount", { count: selectedPlan.maxSeats || 0 })}
               </span>
             </div>
           )}
 
           <div className="flex justify-between items-center pt-1 text-base font-bold">
-            <span className="text-text-primary">Total Pembayaran</span>
+            <span className="text-text-primary">
+              {t("billing.totalPayment")}
+            </span>
             <span className="text-primary-main">
-              Rp {selectedPlan.price.toLocaleString("id-ID")}
+              Rp {selectedPlan.price.toLocaleString(locale)}
             </span>
           </div>
         </div>
@@ -120,9 +128,7 @@ const SelectedPlan = ({ selectedPlan, setSelectedPlan }: SelectedPlanProps) => {
         {/* Jaminan Pembayaran */}
         <div className="flex items-center gap-2 text-xs text-text-secondary bg-success-main/5 p-3 rounded-xl border border-success-main/20">
           <ShieldCheck className="w-4 h-4 text-success-main shrink-0" />
-          <span>
-            Transaksi diproses secara aman menggunakan gateway pembayaran resmi.
-          </span>
+          <span>{t("billing.securePaymentNotice")}</span>
         </div>
 
         {/* Tombol Aksi */}
@@ -140,7 +146,10 @@ const SelectedPlan = ({ selectedPlan, setSelectedPlan }: SelectedPlanProps) => {
 const Plans = ({
   setSelectedPlan,
 }: Omit<SelectedPlanProps, "selectedPlan" | "setReferenceId">) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language?.toLowerCase().startsWith("en")
+    ? "en-US"
+    : "id-ID";
   const navigate = useNavigate();
   const { data, isLoading, error } = useGetSubscriptionPlans();
 
@@ -151,13 +160,10 @@ const Plans = ({
           <Lock className="w-8 h-8" />
         </div>
         <h3 className="text-xl font-bold text-text-primary mb-2">
-          {t("billing.accessDeniedTitle", "Akses Terbatas")}
+          {t("billing.accessDeniedTitle")}
         </h3>
         <p className="text-text-secondary text-sm leading-relaxed mb-6">
-          {t(
-            "billing.accessDeniedDesc",
-            "Halaman langganan hanya dapat diakses oleh Pemilik (Owner) atau Administrator organisasi.",
-          )}
+          {t("billing.accessDeniedDesc")}
         </p>
         <Button
           variant="outlined"
@@ -165,7 +171,7 @@ const Plans = ({
           startIcon={<ArrowLeft className="w-4 h-4" />}
           onClick={() => navigate({ to: "/dashboard" })}
         >
-          {t("common.backToDashboard", "Kembali ke Dashboard")}
+          {t("common.backToDashboard")}
         </Button>
       </Card>
     );
@@ -176,15 +182,15 @@ const Plans = ({
       <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-text-secondary border-y border-divider py-4">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-success-main" />
-          <span>Pembayaran Aman SSL</span>
+          <span>{t("billing.trust.ssl")}</span>
         </div>
         <div className="flex items-center gap-2">
           <Clock className="w-4 h-4 text-info-main" />
-          <span>Aktivasi Instan</span>
+          <span>{t("billing.trust.instant")}</span>
         </div>
         <div className="flex items-center gap-2">
           <CreditCard className="w-4 h-4 text-warning-main" />
-          <span>Tanpa Biaya Tersembunyi</span>
+          <span>{t("billing.trust.noHiddenFees")}</span>
         </div>
       </div>
 
@@ -215,7 +221,7 @@ const Plans = ({
               >
                 {isPopular && (
                   <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-primary-main text-white text-[10px] font-extrabold uppercase px-3 py-1 rounded-full">
-                    Rekomendasi
+                    {t("billing.recommended")}
                   </div>
                 )}
                 <div className="space-y-6">
@@ -227,20 +233,22 @@ const Plans = ({
                       {(plan.maxSeats || 0) > 0 && (
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-bg-default px-2.5 py-1 rounded-full text-text-secondary border border-divider">
                           <Users className="w-3 h-3" />
-                          {plan.maxSeats || 0} Seats
+                          {t("billing.seatsCount", {
+                            count: plan.maxSeats || 0,
+                          })}
                         </span>
                       )}
                     </div>
                     <p className="text-xs text-text-secondary uppercase font-semibold">
-                      Kode: {plan.code}
+                      {t("billing.planCode", { code: plan.code })}
                     </p>
                   </div>
                   <div className="border-b border-divider pb-6">
                     <span className="text-3xl font-extrabold text-text-primary">
-                      Rp {plan.price.toLocaleString("id-ID")}
+                      Rp {plan.price.toLocaleString(locale)}
                     </span>
                     <span className="text-xs text-text-secondary font-medium ml-1">
-                      / {plan.durationDays} Hari
+                      / {t("billing.durationDays", { count: plan.durationDays })}
                     </span>
                   </div>
                   <ul className="space-y-3 text-sm text-text-secondary">
@@ -249,7 +257,11 @@ const Plans = ({
                         <Check className="w-2.5 h-2.5" />
                       </div>
                       <span>
-                        Masa aktif <strong>{plan.durationDays} hari</strong>
+                        <Trans
+                          i18nKey="billing.activePeriod"
+                          values={{ count: plan.durationDays }}
+                          components={{ bold: <strong /> }}
+                        />
                       </span>
                     </li>
                     <li className="flex items-start gap-2.5">
@@ -258,8 +270,10 @@ const Plans = ({
                       </div>
                       <span>
                         {(plan.maxSeats || 0) > 0
-                          ? `Maksimal ${plan.maxSeats || 0} pengguna`
-                          : "Akses individu penuh"}
+                          ? t("billing.maxUsers", {
+                              count: plan.maxSeats || 0,
+                            })
+                          : t("billing.fullIndividualAccess")}
                       </span>
                     </li>
                   </ul>
@@ -272,7 +286,7 @@ const Plans = ({
                     onClick={() => setSelectedPlan(plan)}
                     startIcon={<CreditCard className="w-4 h-4" />}
                   >
-                    Beli Sekarang
+                    {t("billing.buyNow")}
                   </Button>
                 </div>
               </Card>

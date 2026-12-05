@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useOrganizationQuery } from "../../-api/organization.query";
 import { useAuthStore } from "../../../../../utils/authStore";
 import LeaveOrganization from "./LeaveOrganization";
+import formatDate from "../../../../../components/utility/formatDate";
 
 function InfoCard({
   icon: Icon,
@@ -153,11 +154,7 @@ function OrganizationInfoPage() {
             <InfoCard
               icon={Calendar}
               label="Tanggal Terdaftar"
-              value={new Date(org.createdAt).toLocaleDateString("id-ID", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
+              value={formatDate(org.createdAt)}
             />
           </div>
         </div>

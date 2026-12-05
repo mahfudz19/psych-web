@@ -1,4 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { CheckCircle2, Clock, Eye, X, XCircle } from "lucide-react";
 import { useGetTransactionHistory } from "../../-api/billing.query";
 import type { TransactionHistoryItem } from "../../-api/billing.type";
@@ -9,9 +10,14 @@ import {
 } from "../../../../../../components/reusebale-components/DataTable";
 import Dialog from "../../../../../../components/ui/Dialog";
 import IconButton from "../../../../../../components/ui/IconButton";
+import formatDate from "../../../../../../components/utility/formatDate";
 import { Route } from "../index";
 
 const HistoryContent = () => {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language?.toLowerCase().startsWith("en")
+    ? "en-US"
+    : "id-ID";
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
 
@@ -43,19 +49,14 @@ const HistoryContent = () => {
 
   const columns: ColumnDef<TransactionHistoryItem>[] = [
     {
-      header: "Tanggal Dibuat",
+      header: t("billing.history.columns.createdAt"),
       accessorKey: "createdAt",
       sortable: true,
       filterType: "date-range",
-      cell: (row) =>
-        new Date(row.createdAt).toLocaleDateString("id-ID", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        }),
+      cell: (row) => formatDate(row.createdAt, { noTime: true }),
     },
     {
-      header: "Referensi",
+      header: t("billing.history.columns.reference"),
       accessorKey: "referenceId",
       sortable: true,
       filterType: "text",
@@ -66,7 +67,7 @@ const HistoryContent = () => {
       ),
     },
     {
-      header: "Metode Bayar",
+      header: t("billing.history.columns.paymentMethod"),
       accessorKey: "paymentMethod",
       sortable: true,
       cell: (row) => (
@@ -76,21 +77,21 @@ const HistoryContent = () => {
       ),
     },
     {
-      header: "Nominal",
+      header: t("billing.history.columns.amount"),
       accessorKey: "amount",
       sortable: true,
-      cell: (row) => `Rp ${row.amount.toLocaleString("id-ID")}`,
+      cell: (row) => `Rp ${row.amount.toLocaleString(locale)}`,
     },
     {
-      header: "Status",
+      header: t("billing.history.columns.status"),
       accessorKey: "status",
       sortable: true,
       filterType: "faceted",
       filterOptions: [
-        { label: "PAID", value: "PAID" },
-        { label: "PENDING", value: "PENDING" },
-        { label: "EXPIRED", value: "EXPIRED" },
-        { label: "FAILED", value: "FAILED" },
+        { label: t("billing.history.statuses.PAID"), value: "PAID" },
+        { label: t("billing.history.statuses.PENDING"), value: "PENDING" },
+        { label: t("billing.history.statuses.EXPIRED"), value: "EXPIRED" },
+        { label: t("billing.history.statuses.FAILED"), value: "FAILED" },
       ],
       cell: (row) => (
         <span
@@ -107,25 +108,18 @@ const HistoryContent = () => {
           {(row.status === "FAILED" || row.status === "EXPIRED") && (
             <XCircle className="w-3 h-3" />
           )}
-          {row.status}
+          {t(`billing.history.statuses.${row.status}`)}
         </span>
       ),
     },
     {
-      header: "Tanggal Bayar",
+      header: t("billing.history.columns.paidAt"),
       accessorKey: "paidAt",
       sortable: true,
-      cell: (row) =>
-        row.paidAt
-          ? new Date(row.paidAt).toLocaleDateString("id-ID", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })
-          : "-",
+      cell: (row) => formatDate(row.paidAt, { noTime: true }),
     },
     {
-      header: "Aksi",
+      header: t("billing.history.columns.actions"),
       accessorKey: "referenceId",
       cell: (row) => (
         <Dialog
@@ -139,7 +133,7 @@ const HistoryContent = () => {
             <div className="p-6 flex flex-col gap-6">
               <div className="flex justify-between items-center">
                 <h3 className="text-lg font-bold text-text-primary">
-                  Detail Transaksi
+                  {t("billing.history.dialog.title")}
                 </h3>
                 <IconButton
                   variant="text"
@@ -153,66 +147,62 @@ const HistoryContent = () => {
 
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-text-secondary">Referensi</span>
+                  <span className="text-text-secondary">
+                    {t("billing.history.columns.reference")}
+                  </span>
                   <span className="font-mono font-medium">
                     {row.referenceId}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-text-secondary">Status</span>
-                  <span className="font-bold">{row.status}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-text-secondary">Nominal</span>
-                  <span className="font-medium">
-                    Rp {row.amount.toLocaleString("id-ID")}
+                  <span className="text-text-secondary">
+                    {t("billing.history.columns.status")}
+                  </span>
+                  <span className="font-bold">
+                    {t(`billing.history.statuses.${row.status}`)}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-text-secondary">Metode Bayar</span>
+                  <span className="text-text-secondary">
+                    {t("billing.history.columns.amount")}
+                  </span>
+                  <span className="font-medium">
+                    Rp {row.amount.toLocaleString(locale)}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-text-secondary">
+                    {t("billing.history.columns.paymentMethod")}
+                  </span>
                   <span className="font-medium">
                     {row.paymentMethod || "-"}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-text-secondary">Tanggal Dibuat</span>
+                  <span className="text-text-secondary">
+                    {t("billing.history.columns.createdAt")}
+                  </span>
                   <span className="font-medium">
-                    {new Date(row.createdAt).toLocaleString("id-ID", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
+                    {formatDate(row.createdAt)}
                   </span>
                 </div>
                 {row.paidAt && (
                   <div className="flex justify-between">
-                    <span className="text-text-secondary">Tanggal Bayar</span>
+                    <span className="text-text-secondary">
+                      {t("billing.history.columns.paidAt")}
+                    </span>
                     <span className="font-medium">
-                      {new Date(row.paidAt).toLocaleString("id-ID", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                      {formatDate(row.paidAt)}
                     </span>
                   </div>
                 )}
                 {row.expiredAt && (
                   <div className="flex justify-between">
                     <span className="text-text-secondary">
-                      Tanggal Kadaluarsa
+                      {t("billing.history.dialog.expiredAt")}
                     </span>
                     <span className="font-medium">
-                      {new Date(row.expiredAt).toLocaleString("id-ID", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                      {formatDate(row.expiredAt)}
                     </span>
                   </div>
                 )}
@@ -223,62 +213,42 @@ const HistoryContent = () => {
                   <hr className="border-divider" />
                   <div>
                     <h4 className="font-bold text-text-primary mb-3">
-                      Detail Langganan
+                      {t("billing.history.dialog.subscriptionTitle")}
                     </h4>
                     <div className="space-y-3 text-sm">
                       <div className="flex justify-between">
                         <span className="text-text-secondary">
-                          Status Langganan
+                          {t("billing.history.dialog.subscriptionStatus")}
                         </span>
                         <span className="font-bold">
-                          {row.subscription.status}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-text-secondary">Mulai</span>
-                        <span className="font-medium">
-                          {new Date(row.subscription.startDate).toLocaleString(
-                            "id-ID",
-                            {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            },
+                          {t(
+                            `billing.history.subscriptionStatuses.${row.subscription.status}`,
                           )}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-text-secondary">Berakhir</span>
+                        <span className="text-text-secondary">
+                          {t("billing.history.dialog.startDate")}
+                        </span>
                         <span className="font-medium">
-                          {new Date(row.subscription.endDate).toLocaleString(
-                            "id-ID",
-                            {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            },
-                          )}
+                          {formatDate(row.subscription.startDate)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-text-secondary">
+                          {t("billing.history.dialog.endDate")}
+                        </span>
+                        <span className="font-medium">
+                          {formatDate(row.subscription.endDate)}
                         </span>
                       </div>
                       {row.subscription.canceledAt && (
                         <div className="flex justify-between">
                           <span className="text-text-secondary">
-                            Dibatalkan Pada
+                            {t("billing.history.dialog.canceledAt")}
                           </span>
                           <span className="font-medium">
-                            {new Date(
-                              row.subscription.canceledAt,
-                            ).toLocaleString("id-ID", {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
+                            {formatDate(row.subscription.canceledAt)}
                           </span>
                         </div>
                       )}

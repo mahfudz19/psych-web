@@ -3,17 +3,7 @@ import { useGetAttempts } from "../../portal/-api/tests.query";
 import type { Attempt } from "../../portal/-api/tests.type";
 import IconButton from "../../../../../components/ui/IconButton";
 import { RotateCcw } from "lucide-react";
-
-const formatDate = (dateString: string | null) => {
-  if (!dateString) return "-";
-  return new Date(dateString).toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
+import formatDate from "../../../../../components/utility/formatDate";
 
 const getStatusBadge = (status: string) => {
   switch (status) {

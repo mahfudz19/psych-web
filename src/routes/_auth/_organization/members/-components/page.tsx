@@ -13,6 +13,7 @@ import { useAuthStore } from "../../../../../utils/authStore";
 import { Route } from "../index";
 import ModalMemberDetail from "./ModalMemberDetail";
 import Chip from "../../../../../components/ui/Chip";
+import formatDate from "../../../../../components/utility/formatDate";
 
 function getRoleBadgeClass(organizationRole?: string) {
   switch (organizationRole?.toLowerCase()) {
@@ -82,12 +83,7 @@ function OrganizationMembersPage() {
       accessorKey: "joinedAt",
       sortable: true,
       filterType: "date-range",
-      cell: (row) =>
-        new Date(row.createdAt).toLocaleDateString("id-ID", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        }),
+      cell: (row) => formatDate(row.createdAt),
     },
     {
       header: "",

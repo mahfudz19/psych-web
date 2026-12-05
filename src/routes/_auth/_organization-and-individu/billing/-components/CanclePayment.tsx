@@ -1,7 +1,9 @@
+import { useTranslation } from "react-i18next";
 import { useCancelTransaction } from "../-api/billing.query";
 import Button from "../../../../../components/ui/Button";
 
 const CanclePayment = ({ referenceId }: { referenceId: string | null }) => {
+  const { t } = useTranslation();
   const { mutate: doCancelTx, isPending: isCanceling } = useCancelTransaction();
 
   const handleCancelPayment = () => {
@@ -18,7 +20,7 @@ const CanclePayment = ({ referenceId }: { referenceId: string | null }) => {
       loading={isCanceling}
       disabled={isCanceling}
     >
-      Batalkan & Pilih Paket Lain
+      {t("billing.cancelPaymentButton")}
     </Button>
   );
 };

@@ -11,6 +11,7 @@ import type { Session } from "../../../../../../types/user";
 import { Route } from "../index";
 import Revoke from "./Revoke";
 import Chip from "../../../../../../components/ui/Chip";
+import formatDate from "../../../../../../components/utility/formatDate";
 
 function SessionPage() {
   const { t } = useTranslation();
@@ -85,13 +86,7 @@ function SessionPage() {
       accessorKey: "lastActive",
       sortable: true,
       filterType: "date-range",
-      cell: (row) => (
-        <p className="text-xs">
-          {row.lastActive
-            ? new Date(row.lastActive).toLocaleString("id-ID")
-            : "-"}
-        </p>
-      ),
+      cell: (row) => <p className="text-xs">{formatDate(row.lastActive)}</p>,
     },
     {
       header: t("profile.sessions.columns.status"),

@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { AlertTriangle } from "lucide-react";
 import Button from "../../../../../components/ui/Button";
 import { useCancelActiveSubscription } from "../-api/billing.query";
 
 export default function CancelActiveSubscription() {
+  const { t } = useTranslation();
   const [isConfirming, setIsConfirming] = useState(false);
   const { mutate, isPending } = useCancelActiveSubscription();
 
@@ -14,12 +16,13 @@ export default function CancelActiveSubscription() {
           <AlertTriangle className="w-5 h-5 text-error-main shrink-0 mt-0.5" />
           <div>
             <h4 className="text-sm font-bold text-error-main">
-              Konfirmasi Pembatalan
+              {t("billing.cancelSubscription.confirmTitle")}
             </h4>
             <p className="text-xs text-error-main/80 mt-1 leading-relaxed">
-              Apakah Anda yakin ingin membatalkan langganan ini? Sesuai
-              kebijakan, <strong>sisa masa aktif akan hangus</strong> dan akun
-              Anda akan kembali ke status Gratis.
+              <Trans
+                i18nKey="billing.cancelSubscription.confirmDescription"
+                components={{ bold: <strong /> }}
+              />
             </p>
           </div>
         </div>
@@ -32,7 +35,7 @@ export default function CancelActiveSubscription() {
             onClick={() => setIsConfirming(false)}
             disabled={isPending}
           >
-            Kembali
+            {t("billing.cancelSubscription.back")}
           </Button>
           <Button
             variant="contained"
@@ -42,7 +45,7 @@ export default function CancelActiveSubscription() {
             loading={isPending}
             onClick={() => mutate()}
           >
-            Ya, Batalkan
+            {t("billing.cancelSubscription.confirmButton")}
           </Button>
         </div>
       </div>
@@ -57,7 +60,7 @@ export default function CancelActiveSubscription() {
         fullWidth
         onClick={() => setIsConfirming(true)}
       >
-        Batalkan Langganan (Upgrade / Downgrade)
+        {t("billing.cancelSubscription.button")}
       </Button>
     </div>
   );

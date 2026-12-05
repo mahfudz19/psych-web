@@ -34,6 +34,7 @@
     "processing": "Processing...",
     "error": "An error occurred",
     "success": "Success",
+    "backToDashboard": "Back to Dashboard",
     "page": "page",
     "sort": {
       "asc": "Ascending (A-Z)",
@@ -344,6 +345,10 @@
       "unauthorized": "You don't have permission to access this organization",
       "ownerCannotDelete": "Please transfer ownership before deleting the organization",
       "invalidConfirmation": "Confirmation text does not match"
+    },
+    "join": {
+      "success": "Successfully joined the organization!",
+      "error": "Failed to join the organization"
     }
   },
   "profile": {
@@ -626,5 +631,179 @@
       "saveChanges": "Save Changes",
       "createNew": "Create New Plan"
     }
+  },
+  "transactions": {
+    "title": "Transaction Management",
+    "subtitle": "Monitor all transactions, audit Xendit payments, and analyze platform revenue.",
+    "summary": {
+      "totalRevenueTitle": "Total Revenue (Paid)",
+      "totalRevenueSub": "From {{count}} paid transactions on this page",
+      "paymentRatioTitle": "Payment Ratio",
+      "paidRatio": "{{count}} Paid",
+      "pendingRatio": "{{count}} Pending",
+      "failedRatio": "{{count}} Failed",
+      "totalRecorded": "Total {{count}} transactions recorded",
+      "xenditAuditTitle": "Xendit Audit",
+      "xenditAuditSub": "Search Email & Ref ID",
+      "xenditAuditDesc": "Copy Xendit Invoice ID for dashboard reconciliation"
+    },
+    "columns": {
+      "date": "Date",
+      "customer": "Customer",
+      "referenceInvoice": "Reference & Invoice",
+      "plan": "Plan",
+      "paymentMethod": "Payment Method",
+      "amount": "Amount",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "paidPrefix": "Paid:",
+    "noName": "Unnamed",
+    "refIdLabel": "Reference ID",
+    "xenditInvoiceIdLabel": "Xendit Invoice ID",
+    "subscriberTypes": {
+      "USER": "Individual",
+      "ORGANIZATION": "Organization"
+    },
+    "statuses": {
+      "PAID": "Paid",
+      "PENDING": "Pending",
+      "EXPIRED": "Expired",
+      "FAILED": "Failed"
+    },
+    "subscriptionStatuses": {
+      "ACTIVE": "Active",
+      "CANCELED": "Canceled",
+      "EXPIRED": "Expired",
+      "PAYMENT_PENDING": "Payment Pending"
+    },
+    "copy": {
+      "success": "{{label}} copied successfully!",
+      "copiedTitle": "Copied!",
+      "copyTitle": "Copy {{label}}"
+    },
+    "detail": {
+      "title": "Transaction Detail",
+      "refPrefix": "Ref: {{ref}}",
+      "customerInfo": "Customer Information",
+      "name": "Name",
+      "email": "Email",
+      "subscriberType": "Subscriber Type",
+      "subscriberId": "Subscriber ID",
+      "paymentStatus": "Payment Status",
+      "createdAt": "Created Date",
+      "paidAt": "Paid Date",
+      "expiredAt": "Expired Date",
+      "openXenditCheckout": "Open Xendit Checkout Link",
+      "subscriptionTitle": "Related Subscription Detail",
+      "subscriptionId": "Subscription ID",
+      "subscriptionStatus": "Subscription Status",
+      "startDate": "Start Date",
+      "endDate": "End Date"
+    }
+  },
+  "billing": {
+    "badge": "Billing & Subscription",
+    "title": "Manage Your Plan",
+    "tabs": {
+      "payment": "Payment",
+      "history": "History"
+    },
+    "help": {
+      "title": "Having Payment Issues?",
+      "subtitle": "Our admin team is ready to help with verification or transaction issues.",
+      "contactAdmin": "Contact Admin WA",
+      "waMessage": "Hello Admin, I am experiencing an issue on the payment page. Please help."
+    },
+    "checkingStatus": "Checking subscription status...",
+    "activeSubscriptionBadge": "Active Subscription",
+    "activeSubscriptionTitle": "Active Subscription",
+    "planName": "Plan Name",
+    "price": "Price",
+    "seatCapacity": "Member Capacity",
+    "seatsCount": "{{count}} Seats",
+    "startDate": "Subscription Start",
+    "validUntil": "Valid Until",
+    "cancelSubscription": {
+      "button": "Cancel Subscription (Upgrade / Downgrade)",
+      "confirmTitle": "Cancel Confirmation",
+      "confirmDescription": "Are you sure you want to cancel this subscription? Per policy, <bold>the remaining active period will be forfeited</bold> and your account will return to the Free tier.",
+      "back": "Back",
+      "confirmButton": "Yes, Cancel"
+    },
+    "cancelPaymentButton": "Cancel & Choose Another Plan",
+    "loadingTransaction": "Loading transaction details...",
+    "transactionNotFoundTitle": "Transaction Not Found",
+    "transactionNotFoundDesc": "Failed to load transaction details. Please try again later.",
+    "pendingStatus": "Waiting for Payment",
+    "completePayment": "Complete Payment",
+    "referenceCode": "Reference Code:",
+    "paymentNoticeTitle": "Payment Instructions",
+    "paymentNoticeDesc": "Please complete the transaction via the Xendit payment link below. The system will detect it automatically.",
+    "openXenditPayment": "Open Xendit Payment Page",
+    "checkingPaymentAuto": "Checking payment status automatically...",
+    "confirmTitle": "Order Confirmation",
+    "confirmSubtitle": "Review the plan details before proceeding to payment.",
+    "selectedPlan": "Selected Plan",
+    "subscriptionDuration": "Subscription Duration",
+    "durationDays": "{{count}} Days",
+    "totalPayment": "Total Payment",
+    "securePaymentNotice": "Transactions are processed securely using an official payment gateway.",
+    "proceedToPayment": "Proceed to Payment",
+    "accessDeniedTitle": "Restricted Access",
+    "accessDeniedDesc": "The subscription page can only be accessed by the organization Owner or Administrator.",
+    "trust": {
+      "ssl": "SSL Secure Payment",
+      "instant": "Instant Activation",
+      "noHiddenFees": "No Hidden Fees"
+    },
+    "recommended": "Recommended",
+    "planCode": "Code: {{code}}",
+    "activePeriod": "Active period <bold>{{count}} days</bold>",
+    "maxUsers": "Maximum {{count}} users",
+    "fullIndividualAccess": "Full individual access",
+    "buyNow": "Buy Now",
+    "history": {
+      "columns": {
+        "createdAt": "Created Date",
+        "reference": "Reference",
+        "paymentMethod": "Payment Method",
+        "amount": "Amount",
+        "status": "Status",
+        "paidAt": "Paid Date",
+        "actions": "Actions"
+      },
+      "statuses": {
+        "PAID": "Paid",
+        "PENDING": "Pending",
+        "EXPIRED": "Expired",
+        "FAILED": "Failed"
+      },
+      "subscriptionStatuses": {
+        "ACTIVE": "Active",
+        "CANCELED": "Canceled",
+        "EXPIRED": "Expired",
+        "PAYMENT_PENDING": "Payment Pending"
+      },
+      "dialog": {
+        "title": "Transaction Detail",
+        "expiredAt": "Expired Date",
+        "subscriptionTitle": "Subscription Detail",
+        "subscriptionStatus": "Subscription Status",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "canceledAt": "Canceled At"
+      }
+    }
+  },
+  "invite": {
+    "invalid_token": "Invitation link is invalid or corrupted",
+    "invalidTitle": "Invalid Invitation",
+    "invalidDescription": "The invitation link you followed appears to be corrupted, expired, or invalid. Please request a new link from your inviter.",
+    "backToHome": "Back to Home",
+    "title": "Collaboration Invitation",
+    "description": "<inviter>{{invitedName}}</inviter> has invited you to join and collaborate inside the <org>{{invitedOrganizationName}}</org> workspace.",
+    "later": "Maybe Later",
+    "accept": "Accept Invitation"
   }
 }

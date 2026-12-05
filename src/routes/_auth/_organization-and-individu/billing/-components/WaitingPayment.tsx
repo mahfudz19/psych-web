@@ -53,7 +53,7 @@ const WaitingPayment = ({ referenceId }: { referenceId: string }) => {
           {t("billing.completePayment", "Selesaikan Pembayaran")}
         </h2>
         <p className="text-text-secondary text-sm">
-          Kode Referensi:{" "}
+          {t("billing.referenceCode")}{" "}
           <code className="font-mono bg-bg-default px-2 py-1 rounded text-text-primary font-bold">
             {txRes.data.referenceId}
           </code>
@@ -61,15 +61,8 @@ const WaitingPayment = ({ referenceId }: { referenceId: string }) => {
       </div>
 
       <Alert severity="info" variant="outlined">
-        <AlertTitle>
-          {t("billing.paymentNoticeTitle", "Instruksi Pembayaran")}
-        </AlertTitle>
-        <AlertDescription>
-          {t(
-            "billing.paymentNoticeDesc",
-            "Silakan selesaikan transaksi melalui link pembayaran Xendit di bawah ini. Sistem akan mendeteksi otomatis.",
-          )}
-        </AlertDescription>
+        <AlertTitle>{t("billing.paymentNoticeTitle")}</AlertTitle>
+        <AlertDescription>{t("billing.paymentNoticeDesc")}</AlertDescription>
       </Alert>
 
       <div className="space-y-3 pt-2">
@@ -87,14 +80,14 @@ const WaitingPayment = ({ referenceId }: { referenceId: string }) => {
           }}
           endIcon={<ExternalLink className="w-4 h-4" />}
         >
-          Buka Halaman Pembayaran Xendit
+          {t("billing.openXenditPayment")}
         </Button>
         <CanclePayment referenceId={referenceId} />
       </div>
 
       <div className="flex items-center justify-center gap-2 text-xs text-text-secondary pt-4 border-t border-divider">
         <RefreshCw className="w-3.5 h-3.5 animate-spin text-primary-main" />
-        <span>Mengecek status pembayaran secara otomatis...</span>
+        <span>{t("billing.checkingPaymentAuto")}</span>
       </div>
     </Card>
   );

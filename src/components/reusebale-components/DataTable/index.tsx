@@ -267,25 +267,28 @@ export function DataTable<T, TState extends BaseListParams = BaseListParams>({
           )}
         </div>
         <div className="flex items-center gap-2 text-sm text-text-secondary shrink-0">
-          <span>{t("common.table.show")}</span>
-          <Select
-            value={state.limit || 10}
-            onChange={(e) =>
-              emitCleanState({
-                ...state,
-                limit: Number(e.target.value),
-                page: undefined,
-              })
-            }
-            size="sm"
-          >
-            {[5, 10, 25, 50, 100].map((size) => (
-              <option key={size} value={size}>
-                {size}
-              </option>
-            ))}
-          </Select>
-          <span>{t("common.table.rows")}</span>
+          <div className="inline-flex items-center gap-1.5 rounded-2xl border border-divider bg-divider/25 px-3 py-1.5 text-sm">
+            <span>{t("common.table.show")}</span>
+            <Select
+              value={state.limit || 10}
+              onChange={(e) =>
+                emitCleanState({
+                  ...state,
+                  limit: Number(e.target.value),
+                  page: undefined,
+                })
+              }
+              className="h-6 min-w-13 rounded-xl border-divider bg-divider/25 px-2 py-0 text-xs font-semibold shadow-2xs"
+              size="sm"
+            >
+              {[5, 10, 25, 50, 100].map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </Select>
+            <span>{t("common.table.rows")}</span>
+          </div>
           {onRefresh && (
             <IconButton
               size="sm"

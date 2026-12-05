@@ -349,7 +349,7 @@ export default function Tooltip({
             }
             className={twMerge(
               "relative rounded-lg px-2.5 py-1 text-xs font-medium shadow-md border border-divider",
-              "bg-bg-paper text-text-primary",
+              "bg-gray-600 border-gray-500 text-white",
               TOP_LAYER_PANEL_CLASSES,
               interaction === "hover" && !interactive
                 ? "pointer-events-none"

@@ -28,8 +28,7 @@ function Label({ children, required, ...props }: LabelProps) {
           position="top-center"
           interaction="hover"
           classNames={{
-            tooltip:
-              "max-w-62.5 text-center bg-gray-600 border-gray-500 text-white",
+            tooltip: "max-w-62.5 text-center",
           }}
           title={props.tooltip}
         >

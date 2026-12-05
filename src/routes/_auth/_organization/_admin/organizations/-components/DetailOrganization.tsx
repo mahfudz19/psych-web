@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   Calendar,
   Eye,
@@ -11,6 +12,8 @@ import {
 import Dialog from "../../../../../../components/ui/Dialog";
 import IconButton from "../../../../../../components/ui/IconButton";
 import { useOrganizationQuery } from "../../../-api/organization.query";
+import formatDate from "../../../../../../components/utility/formatDate";
+import Tooltip from "../../../../../../components/ui/Tooltip";
 
 function InfoItem({
   icon: Icon,
@@ -37,6 +40,8 @@ function InfoItem({
 }
 
 function ContentDetail({ id }: { id: string }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language === "en" ? "en-US" : "id-ID";
   const { data, isLoading } = useOrganizationQuery(id);
   const org = data?.data;
 
@@ -45,7 +50,7 @@ function ContentDetail({ id }: { id: string }) {
       <div className="flex flex-col items-center justify-center py-10 gap-3">
         <span className="w-8 h-8 border-4 border-primary-main border-t-transparent rounded-full animate-spin"></span>
         <span className="text-sm text-text-secondary animate-pulse">
-          Memuat detail pengguna...
+          {t("organizations.detail.loading")}
         </span>
       </div>
     );
@@ -54,7 +59,7 @@ function ContentDetail({ id }: { id: string }) {
   if (!org) {
     return (
       <div className="text-center py-10 text-text-secondary">
-        Pengguna tidak ditemukan.
+        {t("organizations.detail.notFound")}
       </div>
     );
   }
@@ -78,25 +83,37 @@ function ContentDetail({ id }: { id: string }) {
             {org.name}
           </h3>
           <p className="text-xs text-text-secondary truncate">
-            {org.description || "Tidak ada deskripsi"}
+            {org.description || t("organizations.detail.noDescription")}
           </p>
         </div>
         <div className="flex flex-col items-end gap-1.5 shrink-0">
           <span
             className={`px-2.5 py-0.5 text-xs font-semibold rounded-full ${org.status ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}
           >
-            {org.status ? "Aktif" : "Nonaktif"}
+            {org.status
+              ? t("organizations.statuses.active")
+              : t("organizations.statuses.inactive")}
           </span>
         </div>
       </div>
 
       {/* Grid Informasi */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <InfoItem icon={Mail} label="Email" value={org.email} />
-        <InfoItem icon={Phone} label="Telepon" value={org.phone} />
+        <Tooltip title={org.email} arrow>
+          <InfoItem
+            icon={Mail}
+            label={t("organizations.detail.fields.email")}
+            value={org.email}
+          />
+        </Tooltip>
+        <InfoItem
+          icon={Phone}
+          label={t("organizations.detail.fields.phone")}
+          value={org.phone}
+        />
         <InfoItem
           icon={Globe}
-          label="Website"
+          label={t("organizations.detail.fields.website")}
           value={
             org.website ? (
               <a
@@ -112,16 +129,26 @@ function ContentDetail({ id }: { id: string }) {
             )
           }
         />
-        <InfoItem icon={MapPin} label="Alamat" value={org.address} />
+        <Tooltip title={org.address} arrow>
+          <InfoItem
+            icon={MapPin}
+            label={t("organizations.detail.fields.address")}
+            value={org.address}
+          />
+        </Tooltip>
+
         <InfoItem
           icon={Users}
-          label="Kapasitas Seats"
-          value={`${org.seatsUsed} / ${org.seats} Terpakai`}
+          label={t("organizations.detail.fields.seats")}
+          value={t("organizations.detail.fields.seatsValue", {
+            used: org.seatsUsed,
+            total: org.seats,
+          })}
         />
         <InfoItem
           icon={Calendar}
-          label="Tanggal Dibuat"
-          value={new Date(org.createdAt).toLocaleDateString("id-ID")}
+          label={t("organizations.detail.fields.createdAt")}
+          value={formatDate(org.createdAt, locale)}
         />
       </div>
 
@@ -129,7 +156,9 @@ function ContentDetail({ id }: { id: string }) {
       {org.members && org.members.length > 0 && (
         <div>
           <h4 className="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">
-            Daftar Anggota ({org.members.length})
+            {t("organizations.detail.membersTitle", {
+              count: org.members.length,
+            })}
           </h4>
           <div className="flex flex-col gap-2 max-h-48 overflow-y-auto pr-1">
             {org.members.map((member) => (
@@ -156,6 +185,8 @@ function ContentDetail({ id }: { id: string }) {
 }
 
 function DetailOrganization({ id }: { id: string }) {
+  const { t } = useTranslation();
+
   return (
     <Dialog
       className="text-left p-0 overflow-hidden sm:max-w-lg"
@@ -172,10 +203,10 @@ function DetailOrganization({ id }: { id: string }) {
           <div className="sticky top-0 z-10 px-6 py-4 border-b border-divider bg-bg-paper flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold text-text-primary">
-                Detail Organisasi
+                {t("organizations.detail.title")}
               </h2>
               <p className="text-xs text-text-secondary mt-0.5">
-                Melihat informasi lengkap.
+                {t("organizations.detail.subtitle")}
               </p>
             </div>
             <IconButton

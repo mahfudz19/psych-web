@@ -537,5 +537,42 @@
         }
       }
     }
+  },
+  "organizations": {
+    "title": "Manajemen Organisasi",
+    "subtitle": "Kelola akses, profil, dan status organisasi platform.",
+    "columns": {
+      "name": "Organisasi",
+      "plan": "Plan",
+      "status": "Status",
+      "createdAt": "Tanggal Dibuat"
+    },
+    "plans": {
+      "free_trial": "Free Trial",
+      "free": "Free",
+      "premium": "Premium",
+      "enterprise": "Enterprise"
+    },
+    "statuses": {
+      "active": "Aktif",
+      "inactive": "Nonaktif"
+    },
+    "detail": {
+      "title": "Detail Organisasi",
+      "subtitle": "Melihat informasi lengkap.",
+      "loading": "Memuat detail organisasi...",
+      "notFound": "Organisasi tidak ditemukan.",
+      "noDescription": "Tidak ada deskripsi",
+      "fields": {
+        "email": "Email",
+        "phone": "Telepon",
+        "website": "Website",
+        "address": "Alamat",
+        "seats": "Kapasitas Seats",
+        "seatsValue": "{{used}} / {{total}} Terpakai",
+        "createdAt": "Tanggal Dibuat"
+      },
+      "membersTitle": "Daftar Anggota ({{count}})"
+    }
   }
 }

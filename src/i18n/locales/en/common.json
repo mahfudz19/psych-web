@@ -537,5 +537,42 @@
         }
       }
     }
+  },
+  "organizations": {
+    "title": "Organization Management",
+    "subtitle": "Manage access, profiles, and status of platform organizations.",
+    "columns": {
+      "name": "Organization",
+      "plan": "Plan",
+      "status": "Status",
+      "createdAt": "Created Date"
+    },
+    "plans": {
+      "free_trial": "Free Trial",
+      "free": "Free",
+      "premium": "Premium",
+      "enterprise": "Enterprise"
+    },
+    "statuses": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "detail": {
+      "title": "Organization Detail",
+      "subtitle": "View complete information.",
+      "loading": "Loading organization details...",
+      "notFound": "Organization not found.",
+      "noDescription": "No description",
+      "fields": {
+        "email": "Email",
+        "phone": "Phone",
+        "website": "Website",
+        "address": "Address",
+        "seats": "Seat Capacity",
+        "seatsValue": "{{used}} / {{total}} Used",
+        "createdAt": "Created Date"
+      },
+      "membersTitle": "Member List ({{count}})"
+    }
   }
 }

@@ -1,4 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { useGetOrganizations } from "../../../-api/organization.query";
 import {
   DataTable,
@@ -10,8 +11,11 @@ import { Route } from "../index";
 import DetailOrganization from "./DetailOrganization";
 import PageHeader from "../../../../../../components/reusebale-components/PageHeader";
 import Chip from "../../../../../../components/ui/Chip";
+import formatDate from "../../../../../../components/utility/formatDate";
 
 function OrganizationsPage() {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language === "en" ? "en-US" : "id-ID";
   const tableState = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
 
@@ -29,7 +33,7 @@ function OrganizationsPage() {
 
   const columns: ColumnDef<Organization>[] = [
     {
-      header: "Organisasi",
+      header: t("organizations.columns.name"),
       accessorKey: "name",
       sortable: true,
       filterType: "text",
@@ -41,38 +45,40 @@ function OrganizationsPage() {
       ),
     },
     {
-      header: "Plan",
+      header: t("organizations.columns.plan"),
       accessorKey: "plan",
       sortable: true,
       filterType: "faceted",
       filterOptions: [
-        { label: "Free Trial", value: "free_trial" },
-        { label: "Free", value: "free" },
-        { label: "Premium", value: "premium" },
-        { label: "Enterprise", value: "enterprise" },
+        { label: t("organizations.plans.free_trial"), value: "free_trial" },
+        { label: t("organizations.plans.free"), value: "free" },
+        { label: t("organizations.plans.premium"), value: "premium" },
+        { label: t("organizations.plans.enterprise"), value: "enterprise" },
       ],
     },
     {
-      header: "Status",
+      header: t("organizations.columns.status"),
       accessorKey: "status",
       sortable: true,
       filterType: "faceted",
       filterOptions: [
-        { label: "Aktif", value: "true" },
-        { label: "Nonaktif", value: "false" },
+        { label: t("organizations.statuses.active"), value: "true" },
+        { label: t("organizations.statuses.inactive"), value: "false" },
       ],
       cell: (row) => (
         <Chip color={row.status ? "success" : "error"}>
-          {row.status ? "Aktif" : "Nonaktif"}
+          {row.status
+            ? t("organizations.statuses.active")
+            : t("organizations.statuses.inactive")}
         </Chip>
       ),
     },
     {
-      header: "Tanggal Dibuat",
+      header: t("organizations.columns.createdAt"),
       accessorKey: "createdAt",
       sortable: true,
       filterType: "date-range",
-      cell: (row) => new Date(row.createdAt).toLocaleDateString("id-ID"),
+      cell: (row) => formatDate(row.createdAt, locale),
     },
     {
       header: "",
@@ -87,9 +93,9 @@ function OrganizationsPage() {
   return (
     <>
       <PageHeader
-        title="Manajemen Oragnisation"
-        subtitle="Kelola akses, profil, dan status organisasi platform."
-        breadcrumbs={["Manajemen Oragnisation"]}
+        title={t("organizations.title")}
+        subtitle={t("organizations.subtitle")}
+        breadcrumbs={[t("organizations.title")]}
       />
 
       <DataTable<Organization>

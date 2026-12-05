@@ -8,6 +8,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { type TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 import Button from "../Button";
 import Carousel from "../Carousel";
@@ -32,21 +34,6 @@ const years = Array.from(
   { length: length },
   (_, i) => today.getFullYear() + 5 - i,
 );
-const daysOfWeek = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
-const monthNames = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "Mei",
-  "Jun",
-  "Jul",
-  "Agu",
-  "Sep",
-  "Okt",
-  "Nov",
-  "Des",
-];
 
 const HelperFunction = (
   activeInputRef: React.RefObject<"start" | "end">,
@@ -1520,6 +1507,9 @@ const RenderFunction = (
   handleClear: (e: React.MouseEvent) => void,
   handleToday: (e: React.MouseEvent) => void,
   handlerClose: () => void,
+  t: TFunction,
+  daysOfWeek: string[],
+  monthNames: string[],
 ) => {
   const currentMonthRef = useRef<HTMLDivElement>(null);
 
@@ -1651,6 +1641,7 @@ const RenderFunction = (
       handleDateChange,
       activeInputRef,
       calendarDayRefs,
+      daysOfWeek,
     ],
   );
 
@@ -1714,6 +1705,7 @@ const RenderFunction = (
       hourInputRefs,
       minuteInputRefs,
       activeInputRef,
+      monthNames,
     ],
   );
   // Fungsi untuk render konten kalender
@@ -1835,7 +1827,8 @@ const RenderFunction = (
               {selectsRange && showTimeSelect ? (
                 <>
                   <span className="text-xs font-thin capitalize">
-                    Start {startDate?.getFullYear()}
+                    {t("components.inputDate.labels.start")}{" "}
+                    {startDate?.getFullYear()}
                   </span>
                   <div className="flex justify-between mb-2">
                     <div className="flex flex-col">
@@ -1854,7 +1847,8 @@ const RenderFunction = (
                     </div>
                   </div>
                   <span className="text-xs font-thin capitalize">
-                    End {endDate?.getFullYear()}
+                    {t("components.inputDate.labels.end")}{" "}
+                    {endDate?.getFullYear()}
                   </span>
                   <div className="flex justify-between">
                     <div className="flex flex-col">
@@ -1876,7 +1870,7 @@ const RenderFunction = (
               ) : selectsRange ? (
                 <>
                   <span className="text-xs font-thin capitalize">
-                    Select Date Range
+                    {t("components.inputDate.labels.selectDateRange")}
                   </span>
 
                   <div className="pb-4 pt-2 flex gap-4 items-end font-thin">
@@ -1886,7 +1880,7 @@ const RenderFunction = (
                       </div>
                       {startDate
                         ? `${monthNames[startDate.getMonth()]} ${startDate.getDate()}`
-                        : "Start"}
+                        : t("components.inputDate.labels.start")}
                     </div>
                     <span>-</span>
                     <div>
@@ -1895,14 +1889,14 @@ const RenderFunction = (
                       </div>
                       {endDate
                         ? `${monthNames[endDate.getMonth()]} ${endDate.getDate()}`
-                        : "End"}
+                        : t("components.inputDate.labels.end")}
                     </div>
                   </div>
                 </>
               ) : showTimeSelect ? (
                 <>
                   <span className="capitalize text-xs font-thin">
-                    Select Date & Time
+                    {t("components.inputDate.labels.selectDateTime")}
                   </span>
                   <div className="flex justify-between items-end">
                     <div className="flex flex-col">
@@ -1927,7 +1921,7 @@ const RenderFunction = (
               ) : (
                 <>
                   <div className="capitalize text-xs font-thin">
-                    Select Date
+                    {t("components.inputDate.labels.selectDate")}
                   </div>
 
                   <div className="font-thin -mb-2">
@@ -2007,7 +2001,7 @@ const RenderFunction = (
                   variant="text"
                   size="sm"
                   onClick={handlePrevMonth}
-                  aria-label="Bulan sebelumnya"
+                  aria-label={t("components.inputDate.aria.prevMonth")}
                   className="rotate-90 sm:rotate-0 absolute top-1 right-12 bg-bg-paper z-10"
                   tabIndex={-1}
                 >
@@ -2019,7 +2013,7 @@ const RenderFunction = (
                   variant="text"
                   size="sm"
                   onClick={handleNextMonth}
-                  aria-label="Bulan berikutnya"
+                  aria-label={t("components.inputDate.aria.nextMonth")}
                   className="rotate-90 sm:rotate-0 absolute top-1 right-3 bg-bg-paper z-10"
                   tabIndex={-1}
                 >
@@ -2096,13 +2090,13 @@ const RenderFunction = (
                       setDateState((p) => ({ ...p, activeIndex: 0 }));
                     }}
                     tabIndex={0}
-                    aria-label="Hapus tanggal"
+                    aria-label={t("components.inputDate.aria.clearDate")}
                     color="error"
                     variant="text"
                     size="sm"
                     className="px-2"
                   >
-                    Hapus
+                    {t("components.inputDate.labels.clear")}
                   </Button>
                 )}
               </div>
@@ -2115,7 +2109,7 @@ const RenderFunction = (
                   size="sm"
                   className="px-2 self-end"
                 >
-                  Setel
+                  {t("components.inputDate.labels.set")}
                 </Button>
 
                 {!selectsRange && (
@@ -2127,12 +2121,12 @@ const RenderFunction = (
                       setDateState((p) => ({ ...p, activeIndex: 0 }));
                     }}
                     tabIndex={0}
-                    aria-label="Hapus tanggal"
+                    aria-label={t("components.inputDate.aria.todayDate")}
                     variant="text"
                     size="sm"
                     className="px-2"
                   >
-                    Hari ini
+                    {t("components.inputDate.labels.today")}
                   </Button>
                 )}
               </div>
@@ -2158,7 +2152,7 @@ const RenderFunction = (
                 variant="text"
                 size="sm"
                 onClick={handlePrevMonth}
-                aria-label="Bulan sebelumnya"
+                aria-label={t("components.inputDate.aria.prevMonth")}
                 className="rotate-90 sm:rotate-0 absolute top-3 left-3 bg-bg-paper z-10"
                 tabIndex={-1}
               >
@@ -2170,7 +2164,7 @@ const RenderFunction = (
                 variant="text"
                 size="sm"
                 onClick={handleNextMonth}
-                aria-label="Bulan berikutnya"
+                aria-label={t("components.inputDate.aria.nextMonth")}
                 className="rotate-90 sm:rotate-0 absolute top-3 right-3 bg-bg-paper z-10"
                 tabIndex={-1}
               >
@@ -2212,13 +2206,13 @@ const RenderFunction = (
                       ref={clearButtonRef}
                       onClick={handleClear}
                       tabIndex={0}
-                      aria-label="Hapus tanggal"
+                      aria-label={t("components.inputDate.aria.clearDate")}
                       color="error"
                       variant="text"
                       size="sm"
                       className="px-2"
                     >
-                      Hapus
+                      {t("components.inputDate.labels.clear")}
                     </Button>
                   )}
                   {!selectsRange && (
@@ -2231,12 +2225,12 @@ const RenderFunction = (
                           setDateState((p) => ({ ...p, activeIndex: 0 }));
                         }}
                         tabIndex={0}
-                        aria-label="Hapus tanggal"
+                        aria-label={t("components.inputDate.aria.todayDate")}
                         variant="text"
                         size="sm"
                         className="px-2"
                       >
-                        Hari ini
+                        {t("components.inputDate.labels.today")}
                       </Button>
                     </div>
                   )}
@@ -2314,6 +2308,9 @@ const RenderFunction = (
       minuteInputRefs,
       activeInputRef,
       handleToday,
+      t,
+      daysOfWeek,
+      monthNames,
     ],
   );
 
@@ -2462,6 +2459,14 @@ type DateInputType = "start" | "end";
 
 // ===== MAIN COMPONENT =====
 const InputDate = forwardRef<DateInputRef, InputDateProps>((props, ref) => {
+  const { t } = useTranslation();
+  const daysOfWeek = t("components.inputDate.daysShort", {
+    returnObjects: true,
+  }) as string[];
+  const monthNames = t("components.inputDate.monthsShort", {
+    returnObjects: true,
+  }) as string[];
+
   const {
     id,
     name,
@@ -2741,6 +2746,9 @@ const InputDate = forwardRef<DateInputRef, InputDateProps>((props, ref) => {
     handleClear,
     handleToday,
     customHandlerClose,
+    t,
+    daysOfWeek,
+    monthNames,
   );
 
   // ===== EFFECTS =====
@@ -2817,7 +2825,7 @@ const InputDate = forwardRef<DateInputRef, InputDateProps>((props, ref) => {
             }}
             className="w-full outline-none"
             tabIndex={0}
-            aria-label="Kalender"
+            aria-label={t("components.inputDate.aria.calendar")}
           >
             {renderCalendarContent(sm, isClearable)}
           </div>

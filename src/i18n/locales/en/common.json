@@ -25,6 +25,63 @@
     "imageEditorMain": {
       "sizeLimitError": "Image limit is only {{limit}} MB, uploaded image is {{current}} MB",
       "dropInstruction": "Drag & drop image or click to upload"
+    },
+    "inputDate": {
+      "daysShort": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+      "monthsShort": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ],
+      "monthsFull": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December"
+      ],
+      "aria": {
+        "calendar": "Calendar",
+        "selectMonth": "Select month",
+        "selectYear": "Select year",
+        "prevMonth": "Previous month",
+        "nextMonth": "Next month",
+        "clearDate": "Clear date",
+        "todayDate": "Select today",
+        "selectTimePart": "Select {{part}} {{value}}",
+        "hour": "hour",
+        "minute": "minute",
+        "increaseHour": "{{label}} increase hour",
+        "decreaseHour": "{{label}} decrease hour",
+        "increaseMinute": "{{label}} increase minute",
+        "decreaseMinute": "{{label}} decrease minute"
+      },
+      "labels": {
+        "selectDate": "Select Date",
+        "selectDateTime": "Select Date & Time",
+        "selectDateRange": "Select Date Range",
+        "start": "Start",
+        "end": "End",
+        "clear": "Clear",
+        "set": "Apply",
+        "today": "Today"
+      }
     }
   },
   "common": {

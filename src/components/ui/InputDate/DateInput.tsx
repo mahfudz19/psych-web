@@ -7,6 +7,7 @@ import {
   useImperativeHandle,
   useState,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 import { type DateState } from ".";
 import IconButton from "../IconButton";
@@ -749,6 +750,7 @@ export interface DateInputRef {
 
 const DateInput = memo(
   forwardRef<DateInputRef, DateInputContainerProps>((props, ref) => {
+    const { t } = useTranslation();
     let {
       id,
       monthNames,
@@ -1028,6 +1030,7 @@ const DateInput = memo(
                 type="button"
                 variant="text"
                 size="sm"
+                aria-label={t("components.inputDate.aria.clearDate")}
                 disabled={disabled || rest.readOnly}
                 onClick={(e) => {
                   handleClear(e);
@@ -1041,6 +1044,7 @@ const DateInput = memo(
               type="button"
               variant="text"
               size="sm"
+              aria-label={t("components.inputDate.aria.calendar")}
               disabled={disabled || rest.readOnly}
               onClick={(e) => {
                 if (sm) return;

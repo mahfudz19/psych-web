@@ -1,5 +1,6 @@
 "use client";
 import { memo } from "react";
+import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 import { type DateState } from ".";
 import IconButton from "../IconButton";
@@ -36,6 +37,7 @@ const CalendarDay = memo(
     onMouseEnter: (date: Date) => void;
     registerDayRef: (date: Date, el: HTMLButtonElement | null) => void;
   }) => {
+    const { t } = useTranslation();
     const { date, isCurrentMonth } = dayInfo;
 
     const isToday = date.toDateString() === new Date().toDateString();
@@ -46,20 +48,9 @@ const CalendarDay = memo(
     const isHovered = selectsRange && isDateHovered(date);
     const isDisabled = isDateDisabled(date);
 
-    const monthNames = [
-      "Januari",
-      "Februari",
-      "Maret",
-      "April",
-      "Mei",
-      "Juni",
-      "Juli",
-      "Agustus",
-      "September",
-      "Oktober",
-      "November",
-      "Desember",
-    ];
+    const monthNames = t("components.inputDate.monthsFull", {
+      returnObjects: true,
+    }) as string[];
 
     return (
       <IconButton

@@ -3,11 +3,13 @@
 import { ChevronDown, ChevronUp, Clock } from "lucide-react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
 const SelectorTime = (
   props: TimeSelectorProps & { focusedElement: "hour" | "minute" },
 ) => {
+  const { t } = useTranslation();
   const {
     hourValue,
     minuteValue,
@@ -223,7 +225,10 @@ const SelectorTime = (
             }}
             tabIndex={disabled ? -1 : 0}
             role="button"
-            aria-label={`Pilih ${focusedElement} ${value}`}
+            aria-label={t("components.inputDate.aria.selectTimePart", {
+              part: t(`components.inputDate.aria.${focusedElement}`),
+              value,
+            })}
           >
             {value}
           </div>
@@ -257,7 +262,7 @@ const SelectorTime = (
         className="absolute inset-0 opacity-0 pointer-events-none"
         tabIndex={0}
         disabled={disabled}
-        aria-label={focusedElement}
+        aria-label={t(`components.inputDate.aria.${focusedElement}`)}
       />
       <button
         type="button"
@@ -341,6 +346,7 @@ function RangeTimePill({
   onFocus,
   disabled = false,
 }: RangeTimePillProps) {
+  const { t } = useTranslation();
   const hourRef = useRef<HTMLInputElement | null>(null);
   const minuteRef = useRef<HTMLInputElement | null>(null);
 
@@ -398,7 +404,7 @@ function RangeTimePill({
             type="button"
             tabIndex={-1}
             disabled={disabled}
-            aria-label={`${label} tambah jam`}
+            aria-label={t("components.inputDate.aria.increaseHour", { label })}
             onClick={(e) => {
               e.stopPropagation();
               commitStep("hour", 1);
@@ -418,7 +424,7 @@ function RangeTimePill({
             placeholder="00"
             value={hourValue}
             disabled={disabled}
-            aria-label={`${label} jam`}
+            aria-label={`${label} ${t("components.inputDate.aria.hour")}`}
             onFocus={(e) => {
               e.target.select();
               onFocus("hourInput", dateType);
@@ -432,7 +438,7 @@ function RangeTimePill({
             type="button"
             tabIndex={-1}
             disabled={disabled}
-            aria-label={`${label} kurangi jam`}
+            aria-label={t("components.inputDate.aria.decreaseHour", { label })}
             onClick={(e) => {
               e.stopPropagation();
               commitStep("hour", -1);
@@ -451,7 +457,9 @@ function RangeTimePill({
             type="button"
             tabIndex={-1}
             disabled={disabled}
-            aria-label={`${label} tambah menit`}
+            aria-label={t("components.inputDate.aria.increaseMinute", {
+              label,
+            })}
             onClick={(e) => {
               e.stopPropagation();
               commitStep("minute", 1);
@@ -471,7 +479,7 @@ function RangeTimePill({
             placeholder="00"
             value={minuteValue}
             disabled={disabled}
-            aria-label={`${label} menit`}
+            aria-label={`${label} ${t("components.inputDate.aria.minute")}`}
             onFocus={(e) => {
               e.target.select();
               onFocus("minuteInput", dateType);
@@ -487,7 +495,9 @@ function RangeTimePill({
             type="button"
             tabIndex={-1}
             disabled={disabled}
-            aria-label={`${label} kurangi menit`}
+            aria-label={t("components.inputDate.aria.decreaseMinute", {
+              label,
+            })}
             onClick={(e) => {
               e.stopPropagation();
               commitStep("minute", -1);
@@ -529,6 +539,8 @@ export function RangeTimeSelector({
   onFocus,
   stacked = false,
 }: RangeTimeSelectorProps) {
+  const { t } = useTranslation();
+
   return (
     <div
       className={twMerge(
@@ -537,7 +549,7 @@ export function RangeTimeSelector({
       )}
     >
       <RangeTimePill
-        label="Start"
+        label={t("components.inputDate.labels.start")}
         hourValue={startHour}
         minuteValue={startMinute}
         dateType="start"
@@ -549,7 +561,7 @@ export function RangeTimeSelector({
       />
       {!stacked && <span className="text-text-secondary font-medium">&ndash;</span>}
       <RangeTimePill
-        label="End"
+        label={t("components.inputDate.labels.end")}
         hourValue={endHour}
         minuteValue={endMinute}
         dateType="end"

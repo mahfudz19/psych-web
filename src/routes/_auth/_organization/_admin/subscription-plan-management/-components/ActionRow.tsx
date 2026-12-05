@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { EllipsisVertical, Pen, Trash, AlertTriangle } from "lucide-react";
 import type { SubscriptionPlan } from "../-api/subscriptionPlan.type";
 import IconButton from "../../../../../../components/ui/IconButton";
@@ -13,6 +14,8 @@ interface Props {
 }
 
 function DialogEdit(props: Props & { closeMenu: () => void }) {
+  const { t } = useTranslation();
+
   return (
     <Dialog
       isDynamic={true}
@@ -23,7 +26,7 @@ function DialogEdit(props: Props & { closeMenu: () => void }) {
           }}
           iconStart={<Pen size={16} />}
         >
-          Edit
+          {t("subscriptionPlan.actions.edit")}
         </MenuItem>
       )}
     >
@@ -31,7 +34,7 @@ function DialogEdit(props: Props & { closeMenu: () => void }) {
         <div className="p-6 space-y-4 max-w-lg w-full">
           <div className="flex items-center justify-between pb-2 border-b border-gray-200 dark:border-gray-800">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-              Edit Subscription Plan
+              {t("subscriptionPlan.dialog.editTitle")}
             </h3>
           </div>
           <SubscriptionPlanForm
@@ -48,6 +51,7 @@ function DialogEdit(props: Props & { closeMenu: () => void }) {
 }
 
 function DialogDelete(props: Props & { closeMenu: () => void }) {
+  const { t } = useTranslation();
   const deleteMutation = useDeleteSubscriptionPlanMutation();
 
   return (
@@ -63,7 +67,7 @@ function DialogDelete(props: Props & { closeMenu: () => void }) {
           }}
           iconStart={<Trash size={16} />}
         >
-          Delete
+          {t("subscriptionPlan.actions.delete")}
         </MenuItem>
       )}
     >
@@ -74,14 +78,12 @@ function DialogDelete(props: Props & { closeMenu: () => void }) {
           </div>
           <div>
             <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-              Hapus Paket Langganan
+              {t("subscriptionPlan.dialog.deleteTitle")}
             </h3>
             <p className="mt-2 text-sm text-gray-500">
-              Apakah Anda yakin ingin menghapus paket{" "}
-              <strong className="text-gray-900 dark:text-gray-100">
-                {props.subscriptionPlan.name}
-              </strong>
-              ? Tindakan ini tidak dapat dibatalkan.
+              {t("subscriptionPlan.dialog.deleteConfirm", {
+                name: props.subscriptionPlan.name,
+              })}
             </p>
           </div>
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-800">
@@ -91,7 +93,7 @@ function DialogDelete(props: Props & { closeMenu: () => void }) {
               onClick={close}
               disabled={deleteMutation.isPending}
             >
-              Batal
+              {t("common.cancel")}
             </Button>
             <Button
               type="button"
@@ -106,7 +108,9 @@ function DialogDelete(props: Props & { closeMenu: () => void }) {
               }}
               disabled={deleteMutation.isPending}
             >
-              {deleteMutation.isPending ? "Menghapus..." : "Hapus"}
+              {deleteMutation.isPending
+                ? t("subscriptionPlan.dialog.deleting")
+                : t("common.delete")}
             </Button>
           </div>
         </div>

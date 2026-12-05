@@ -1,4 +1,5 @@
 import type React from "react";
+import { useTranslation } from "react-i18next";
 import {
   useCreateSubscriptionPlanMutation,
   useUpdateSubscriptionPlanMutation,
@@ -24,6 +25,7 @@ function SubscriptionPlanForm({
   onSuccessCallback,
   onCancel,
 }: Props) {
+  const { t } = useTranslation();
   const isEdit = Boolean(subscriptionPlan);
 
   const createMutation = useCreateSubscriptionPlanMutation();
@@ -65,13 +67,14 @@ function SubscriptionPlanForm({
         id="recommended"
         name="recommended"
         defaultChecked={subscriptionPlan?.recommended}
-        label="Rekomendasikan Paket Ini"
+        label={t("subscriptionPlan.form.recommended")}
       />
 
       {/* NAME */}
       <div>
         <Label htmlFor="name" className="mb-1.5">
-          Nama Paket <span className="text-error-main">*</span>
+          {t("subscriptionPlan.form.name")}{" "}
+          <span className="text-error-main">*</span>
         </Label>
         <Input
           id="name"
@@ -79,7 +82,7 @@ function SubscriptionPlanForm({
           type="text"
           required
           defaultValue={subscriptionPlan?.name}
-          placeholder="Contoh: Organization Pro"
+          placeholder={t("subscriptionPlan.form.namePlaceholder")}
           className="w-full"
         />
       </div>
@@ -87,7 +90,8 @@ function SubscriptionPlanForm({
       {/* CODE */}
       <div>
         <Label htmlFor="code" className="mb-1.5">
-          Kode Unik <span className="text-error-main">*</span>
+          {t("subscriptionPlan.form.code")}{" "}
+          <span className="text-error-main">*</span>
         </Label>
         <Input
           id="code"
@@ -95,7 +99,7 @@ function SubscriptionPlanForm({
           type="text"
           required
           defaultValue={subscriptionPlan?.code}
-          placeholder="Contoh: ORG_PRO"
+          placeholder={t("subscriptionPlan.form.codePlaceholder")}
           disabled={isEdit}
           className="w-full uppercase"
         />
@@ -105,7 +109,8 @@ function SubscriptionPlanForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <Label htmlFor="price" className="mb-1.5">
-            Harga (Rp) <span className="text-error-main">*</span>
+            {t("subscriptionPlan.form.price")}{" "}
+            <span className="text-error-main">*</span>
           </Label>
           <Input
             id="price"
@@ -115,14 +120,15 @@ function SubscriptionPlanForm({
             step="1000"
             required
             defaultValue={subscriptionPlan?.price}
-            placeholder="Contoh: 150000"
+            placeholder={t("subscriptionPlan.form.pricePlaceholder")}
             className="w-full"
           />
         </div>
 
         <div>
           <Label htmlFor="durationDays" className="mb-1.5">
-            Durasi (Hari) <span className="text-error-main">*</span>
+            {t("subscriptionPlan.form.durationDays")}{" "}
+            <span className="text-error-main">*</span>
           </Label>
           <Input
             id="durationDays"
@@ -131,7 +137,7 @@ function SubscriptionPlanForm({
             min="1"
             required
             defaultValue={subscriptionPlan?.durationDays}
-            placeholder="Contoh: 30"
+            placeholder={t("subscriptionPlan.form.durationPlaceholder")}
             className="w-full"
           />
         </div>
@@ -140,7 +146,8 @@ function SubscriptionPlanForm({
       {/* TARGET AUDIENCE */}
       <div>
         <Label htmlFor="targetAudience" className="mb-1.5">
-          Target Pengguna <span className="text-error-main">*</span>
+          {t("subscriptionPlan.form.targetAudience")}{" "}
+          <span className="text-error-main">*</span>
         </Label>
         <Select
           id="targetAudience"
@@ -150,19 +157,21 @@ function SubscriptionPlanForm({
           className="w-full"
         >
           <option value="" disabled>
-            -- Pilih Target --
+            {t("subscriptionPlan.form.targetPlaceholder")}
           </option>
-          <option value="USER">Individu (USER)</option>
-          <option value="ORGANIZATION">Organisasi (ORGANIZATION)</option>
+          <option value="USER">{t("subscriptionPlan.form.targetUser")}</option>
+          <option value="ORGANIZATION">
+            {t("subscriptionPlan.form.targetOrganization")}
+          </option>
         </Select>
       </div>
 
       {/* MAX SEATS */}
       <div>
         <Label htmlFor="maxSeats" className="mb-1.5">
-          Maksimal Kursi{" "}
+          {t("subscriptionPlan.form.maxSeats")}{" "}
           <span className="text-text-secondary font-normal lowercase">
-            (opsional / kosongkan jika unlimited)
+            {t("subscriptionPlan.form.maxSeatsHint")}
           </span>
         </Label>
         <Input
@@ -171,7 +180,7 @@ function SubscriptionPlanForm({
           type="number"
           min="1"
           defaultValue={subscriptionPlan?.maxSeats ?? undefined}
-          placeholder="Contoh: 50"
+          placeholder={t("subscriptionPlan.form.maxSeatsPlaceholder")}
           className="w-full"
         />
       </div>
@@ -185,15 +194,15 @@ function SubscriptionPlanForm({
             onClick={onCancel}
             disabled={isLoading}
           >
-            Batal
+            {t("common.cancel")}
           </Button>
         )}
         <Button type="submit" disabled={isLoading}>
           {isLoading
-            ? "Menyimpan..."
+            ? t("subscriptionPlan.form.saving")
             : isEdit
-              ? "Simpan Perubahan"
-              : "Buat Paket Baru"}
+              ? t("subscriptionPlan.form.saveChanges")
+              : t("subscriptionPlan.form.createNew")}
         </Button>
       </div>
     </form>

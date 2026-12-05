@@ -1,4 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { Route } from "..";
 import { useGetSubscriptionPlans } from "../-api/subscriptionPlan.query";
 import {
@@ -14,14 +15,17 @@ import { Plus } from "lucide-react";
 import SubscriptionPlanForm from "./Form";
 import PageHeader from "../../../../../../components/reusebale-components/PageHeader";
 import Chip from "../../../../../../components/ui/Chip";
+import formatDate from "../../../../../../components/utility/formatDate";
 
 function DialogCreate() {
+  const { t } = useTranslation();
+
   return (
     <Dialog
       isDynamic={true}
       trigger={(openDialog) => (
         <Button onClick={openDialog} startIcon={<Plus size={16} />}>
-          Subscription Plan
+          {t("subscriptionPlan.actions.addButton")}
         </Button>
       )}
     >
@@ -29,7 +33,7 @@ function DialogCreate() {
         <div className="p-6 space-y-4 max-w-lg w-full">
           <div className="flex items-center justify-between pb-2 border-b border-gray-200 dark:border-gray-800">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-              Add Subscription Plan
+              {t("subscriptionPlan.dialog.createTitle")}
             </h3>
           </div>
           <SubscriptionPlanForm onSuccessCallback={() => close()} />
@@ -39,14 +43,18 @@ function DialogCreate() {
   );
 }
 
-const formatCurrency = (val: number) =>
-  new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(val);
+const formatCurrency = (val: number, language: string) =>
+  new Intl.NumberFormat(
+    language?.toLowerCase().startsWith("en") ? "en-US" : "id-ID",
+    {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    },
+  ).format(val);
 
 function SubscriptionPlanManagement() {
+  const { t, i18n } = useTranslation();
   const tableState = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const { data, isLoading, isFetching } = useGetSubscriptionPlans(tableState);
@@ -60,7 +68,7 @@ function SubscriptionPlanManagement() {
 
   const columns: ColumnDef<SubscriptionPlan>[] = [
     {
-      header: "Paket Langganan",
+      header: t("subscriptionPlan.columns.name"),
       accessorKey: "name",
       sortable: true,
       filterType: "text",
@@ -74,59 +82,60 @@ function SubscriptionPlanManagement() {
       ),
     },
     {
-      header: "Target Market",
+      header: t("subscriptionPlan.columns.targetAudience"),
       accessorKey: "targetAudience",
       sortable: true,
       filterType: "faceted",
       filterOptions: [
-        { label: "Individual", value: "USER" },
-        { label: "Organisasi", value: "ORGANIZATION" },
+        { label: t("subscriptionPlan.audiences.USER"), value: "USER" },
+        {
+          label: t("subscriptionPlan.audiences.ORGANIZATION"),
+          value: "ORGANIZATION",
+        },
       ],
       cell: (row) => (
         <Chip
           color={row.targetAudience === "ORGANIZATION" ? "warning" : "success"}
         >
-          {row.targetAudience === "ORGANIZATION" ? "Organisasi" : "Individual"}
+          {t(`subscriptionPlan.audiences.${row.targetAudience}`)}
         </Chip>
       ),
     },
     {
-      header: "Harga",
+      header: t("subscriptionPlan.columns.price"),
       accessorKey: "price",
       sortable: true,
       cell: (row) => (
         <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-          {formatCurrency(row.price)}
+          {formatCurrency(row.price, i18n.language)}
         </span>
       ),
     },
     {
-      header: "Durasi",
+      header: t("subscriptionPlan.columns.duration"),
       accessorKey: "durationDays",
       sortable: true,
-      cell: (row) => `${row.durationDays} Hari`,
+      cell: (row) =>
+        t("subscriptionPlan.durationDays", { count: row.durationDays }),
     },
     {
-      header: "Maks. Kursi",
+      header: t("subscriptionPlan.columns.maxSeats"),
       accessorKey: "maxSeats",
       sortable: true,
       cell: (row) => (
         <span className="text-sm">
-          {row.maxSeats ? `${row.maxSeats} Kursi` : "Unlimited"}
+          {row.maxSeats
+            ? t("subscriptionPlan.seatsCount", { count: row.maxSeats })
+            : t("subscriptionPlan.unlimited")}
         </span>
       ),
     },
     {
-      header: "Dibuat",
+      header: t("subscriptionPlan.columns.createdAt"),
       accessorKey: "createdAt",
       sortable: true,
       filterType: "date-range",
-      cell: (row) =>
-        new Date(row.createdAt).toLocaleDateString("id-ID", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        }),
+      cell: (row) => formatDate(row.createdAt),
     },
     {
       header: "",
@@ -144,9 +153,9 @@ function SubscriptionPlanManagement() {
   return (
     <>
       <PageHeader
-        title="Katalog Paket Langganan"
-        subtitle="Kelola opsi paket langganan, harga, dan batasan kursi untuk pengguna & organisasi."
-        breadcrumbs={["Katalog Paket Langganan"]}
+        title={t("subscriptionPlan.title")}
+        subtitle={t("subscriptionPlan.subtitle")}
+        breadcrumbs={[t("subscriptionPlan.title")]}
         other={<DialogCreate />}
       />
 

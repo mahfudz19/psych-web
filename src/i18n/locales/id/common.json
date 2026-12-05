@@ -574,5 +574,57 @@
       },
       "membersTitle": "Daftar Anggota ({{count}})"
     }
+  },
+  "subscriptionPlan": {
+    "title": "Katalog Paket Langganan",
+    "subtitle": "Kelola opsi paket langganan, harga, dan batasan kursi untuk pengguna & organisasi.",
+    "columns": {
+      "name": "Paket Langganan",
+      "targetAudience": "Target Market",
+      "price": "Harga",
+      "duration": "Durasi",
+      "maxSeats": "Maks. Kursi",
+      "createdAt": "Dibuat"
+    },
+    "audiences": {
+      "USER": "Individual",
+      "ORGANIZATION": "Organisasi"
+    },
+    "durationDays": "{{count}} Hari",
+    "seatsCount": "{{count}} Kursi",
+    "unlimited": "Unlimited",
+    "actions": {
+      "addButton": "Paket Langganan",
+      "edit": "Edit",
+      "delete": "Hapus"
+    },
+    "dialog": {
+      "createTitle": "Tambah Paket Langganan",
+      "editTitle": "Edit Paket Langganan",
+      "deleteTitle": "Hapus Paket Langganan",
+      "deleteConfirm": "Apakah Anda yakin ingin menghapus paket {{name}}? Tindakan ini tidak dapat dibatalkan.",
+      "deleting": "Menghapus..."
+    },
+    "form": {
+      "recommended": "Rekomendasikan Paket Ini",
+      "name": "Nama Paket",
+      "namePlaceholder": "Contoh: Organization Pro",
+      "code": "Kode Unik",
+      "codePlaceholder": "Contoh: ORG_PRO",
+      "price": "Harga (Rp)",
+      "pricePlaceholder": "Contoh: 150000",
+      "durationDays": "Durasi (Hari)",
+      "durationPlaceholder": "Contoh: 30",
+      "targetAudience": "Target Pengguna",
+      "targetPlaceholder": "-- Pilih Target --",
+      "targetUser": "Individu (USER)",
+      "targetOrganization": "Organisasi (ORGANIZATION)",
+      "maxSeats": "Maksimal Kursi",
+      "maxSeatsHint": "(opsional / kosongkan jika unlimited)",
+      "maxSeatsPlaceholder": "Contoh: 50",
+      "saving": "Menyimpan...",
+      "saveChanges": "Simpan Perubahan",
+      "createNew": "Buat Paket Baru"
+    }
   }
 }

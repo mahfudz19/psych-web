@@ -35,7 +35,7 @@ function Transactions({ userId }: { userId: string }) {
       accessorKey: "createdAt",
       sortable: true,
       filterType: "date-range",
-      cell: (row) => formatDate(row.createdAt, locale),
+      cell: (row) => formatDate(row.createdAt),
     },
     {
       header: t("users.detail.transactions.columns.reference"),
@@ -111,7 +111,7 @@ function Transactions({ userId }: { userId: string }) {
       header: t("users.detail.transactions.columns.paidAt"),
       accessorKey: "paidAt",
       sortable: true,
-      cell: (row) => formatDate(row.paidAt, locale),
+      cell: (row) => formatDate(row.paidAt),
     },
     {
       header: t("users.detail.transactions.columns.actions"),
@@ -178,7 +178,7 @@ function Transactions({ userId }: { userId: string }) {
                     {t("users.detail.transactions.columns.createdAt")}
                   </span>
                   <span className="font-medium">
-                    {formatDate(row.createdAt, locale)}
+                    {formatDate(row.createdAt)}
                   </span>
                 </div>
                 {row.paidAt && (
@@ -187,7 +187,7 @@ function Transactions({ userId }: { userId: string }) {
                       {t("users.detail.transactions.columns.paidAt")}
                     </span>
                     <span className="font-medium">
-                      {formatDate(row.paidAt, locale)}
+                      {formatDate(row.paidAt)}
                     </span>
                   </div>
                 )}
@@ -197,7 +197,7 @@ function Transactions({ userId }: { userId: string }) {
                       {t("users.detail.transactions.columns.paidAt")}
                     </span>
                     <span className="font-medium">
-                      {formatDate(row.paidAt, locale)}
+                      {formatDate(row.paidAt)}
                     </span>
                   </div>
                 )}
@@ -207,7 +207,7 @@ function Transactions({ userId }: { userId: string }) {
                       {t("users.detail.transactions.dialog.expiredAt")}
                     </span>
                     <span className="font-medium">
-                      {formatDate(row.expiredAt, locale)}
+                      {formatDate(row.expiredAt)}
                     </span>
                   </div>
                 )}
@@ -238,7 +238,7 @@ function Transactions({ userId }: { userId: string }) {
                           {t("users.detail.transactions.dialog.startDate")}
                         </span>
                         <span className="font-medium">
-                          {formatDate(row.subscription.startDate, locale)}
+                          {formatDate(row.subscription.startDate)}
                         </span>
                       </div>
                       <div className="flex justify-between">
@@ -246,7 +246,7 @@ function Transactions({ userId }: { userId: string }) {
                           {t("users.detail.transactions.dialog.endDate")}
                         </span>
                         <span className="font-medium">
-                          {formatDate(row.subscription.endDate, locale)}
+                          {formatDate(row.subscription.endDate)}
                         </span>
                       </div>
                       {row.subscription.canceledAt && (
@@ -255,7 +255,7 @@ function Transactions({ userId }: { userId: string }) {
                             {t("users.detail.transactions.dialog.canceledAt")}
                           </span>
                           <span className="font-medium">
-                            {formatDate(row.subscription.canceledAt, locale)}
+                            {formatDate(row.subscription.canceledAt)}
                           </span>
                         </div>
                       )}

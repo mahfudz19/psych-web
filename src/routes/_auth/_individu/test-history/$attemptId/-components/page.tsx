@@ -1,19 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { Route } from "..";
-import Card from "../../../../../../components/ui/Card";
-import Chip from "../../../../../../components/ui/Chip";
-import {
-  useGetAttempt,
-  useGetAttemptAnswers,
-  useGetTestDetail,
-} from "../../../portal/-api/tests.query";
-import type {
-  AttemptAnswerDocument,
-  AttemptAnswerItem,
-  AttemptResponse,
-  KraepelinColumnAnswer,
-  StandardItemAnswerItem,
-} from "../../../portal/-api/tests.type";
 import {
   ArrowLeft,
   ArrowRight,
@@ -30,7 +15,21 @@ import {
   RefreshCw,
   Timer,
 } from "lucide-react";
+import { Route } from "..";
+import Card from "../../../../../../components/ui/Card";
+import Chip from "../../../../../../components/ui/Chip";
 import type { PausePolicy } from "../../../../_organization/_admin/test-management/-api/test-definitions.type";
+import {
+  useGetAttempt,
+  useGetAttemptAnswers,
+  useGetTestDetail,
+} from "../../../portal/-api/tests.query";
+import type {
+  AttemptAnswerItem,
+  AttemptResponse,
+  KraepelinColumnAnswer,
+  StandardItemAnswerItem,
+} from "../../../portal/-api/tests.type";
 
 const PAUSE_POLICY_LABEL: Record<PausePolicy, string> = {
   FREE: "Bebas Jeda",

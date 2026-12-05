@@ -40,8 +40,7 @@ function InfoItem({
 }
 
 function ContentDetail({ id }: { id: string }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.language === "en" ? "en-US" : "id-ID";
+  const { t } = useTranslation();
   const { data, isLoading } = useOrganizationQuery(id);
   const org = data?.data;
 
@@ -148,7 +147,7 @@ function ContentDetail({ id }: { id: string }) {
         <InfoItem
           icon={Calendar}
           label={t("organizations.detail.fields.createdAt")}
-          value={formatDate(org.createdAt, locale)}
+          value={formatDate(org.createdAt)}
         />
       </div>
 

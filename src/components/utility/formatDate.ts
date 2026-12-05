@@ -1,18 +1,19 @@
+import i18n from "../../i18n";
+
 function formatDate(
   date?: string | null,
-  language = "en",
-  noTime = false,
-  options?: Intl.DateTimeFormatOptions,
+  options?: Intl.DateTimeFormatOptions & { noTime: false },
 ) {
+  const language = i18n.language;
   if (!date) return "-";
 
   return new Date(date).toLocaleDateString(
-    language === "en" ? "en-US" : "id-ID",
+    language?.toLowerCase().startsWith("en") ? "en-US" : "id-ID",
     {
       day: "2-digit",
       month: "short",
       year: "numeric",
-      ...(noTime
+      ...(options?.noTime
         ? {}
         : {
             hour: "2-digit",

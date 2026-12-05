@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { Eye } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useGetUsers } from "../-api/user.query";
 import type { Users } from "../-api/user.type";
@@ -7,15 +8,14 @@ import {
   type BaseListParams,
   type ColumnDef,
 } from "../../../../../../components/reusebale-components/DataTable";
-import { Route } from "../index";
-import IconButton from "../../../../../../components/ui/IconButton";
-import { Eye } from "lucide-react";
 import PageHeader from "../../../../../../components/reusebale-components/PageHeader";
 import Chip from "../../../../../../components/ui/Chip";
+import IconButton from "../../../../../../components/ui/IconButton";
 import formatDate from "../../../../../../components/utility/formatDate";
+import { Route } from "../index";
 
 function UsersPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const tableState = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const { data, isLoading, isFetching } = useGetUsers(tableState);
@@ -87,7 +87,7 @@ function UsersPage() {
       accessorKey: "createdAt",
       filterType: "date-range",
       sortable: true,
-      cell: (row) => formatDate(row.createdAt, i18n.language),
+      cell: (row) => formatDate(row.createdAt),
     },
     {
       header: "",

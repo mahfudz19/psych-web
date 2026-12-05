@@ -574,5 +574,57 @@
       },
       "membersTitle": "Member List ({{count}})"
     }
+  },
+  "subscriptionPlan": {
+    "title": "Subscription Plan Catalog",
+    "subtitle": "Manage subscription plan options, pricing, and seat limits for users & organizations.",
+    "columns": {
+      "name": "Subscription Plan",
+      "targetAudience": "Target Market",
+      "price": "Price",
+      "duration": "Duration",
+      "maxSeats": "Max Seats",
+      "createdAt": "Created"
+    },
+    "audiences": {
+      "USER": "Individual",
+      "ORGANIZATION": "Organization"
+    },
+    "durationDays": "{{count}} Days",
+    "seatsCount": "{{count}} Seats",
+    "unlimited": "Unlimited",
+    "actions": {
+      "addButton": "Subscription Plan",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "dialog": {
+      "createTitle": "Add Subscription Plan",
+      "editTitle": "Edit Subscription Plan",
+      "deleteTitle": "Delete Subscription Plan",
+      "deleteConfirm": "Are you sure you want to delete the {{name}} plan? This action cannot be undone.",
+      "deleting": "Deleting..."
+    },
+    "form": {
+      "recommended": "Recommend This Plan",
+      "name": "Plan Name",
+      "namePlaceholder": "Example: Organization Pro",
+      "code": "Unique Code",
+      "codePlaceholder": "Example: ORG_PRO",
+      "price": "Price (Rp)",
+      "pricePlaceholder": "Example: 150000",
+      "durationDays": "Duration (Days)",
+      "durationPlaceholder": "Example: 30",
+      "targetAudience": "Target Audience",
+      "targetPlaceholder": "-- Select Target --",
+      "targetUser": "Individual (USER)",
+      "targetOrganization": "Organization (ORGANIZATION)",
+      "maxSeats": "Max Seats",
+      "maxSeatsHint": "(optional / leave blank for unlimited)",
+      "maxSeatsPlaceholder": "Example: 50",
+      "saving": "Saving...",
+      "saveChanges": "Save Changes",
+      "createNew": "Create New Plan"
+    }
   }
 }

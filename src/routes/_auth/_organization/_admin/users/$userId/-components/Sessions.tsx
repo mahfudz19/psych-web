@@ -1,19 +1,18 @@
-import { useState } from "react";
 import { Laptop, Smartphone } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSessionsByUserIdQuery } from "../../-api/user.query";
 import {
   DataTable,
   type BaseListParams,
   type ColumnDef,
 } from "../../../../../../../components/reusebale-components/DataTable";
-import { useSessionsByUserIdQuery } from "../../-api/user.query";
-import type { Session } from "../../../../../../../types/user";
 import Chip from "../../../../../../../components/ui/Chip";
 import formatDate from "../../../../../../../components/utility/formatDate";
+import type { Session } from "../../../../../../../types/user";
 
 function Sessions({ userId }: { userId: string }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.language === "en" ? "en-US" : "id-ID";
+  const { t } = useTranslation();
 
   const [tableState, setTableState] = useState<BaseListParams>({
     page: 1,
@@ -88,9 +87,7 @@ function Sessions({ userId }: { userId: string }) {
       accessorKey: "lastActive",
       sortable: true,
       filterType: "date-range",
-      cell: (row) => (
-        <p className="text-xs">{formatDate(row.lastActive, locale)}</p>
-      ),
+      cell: (row) => <p className="text-xs">{formatDate(row.lastActive)}</p>,
     },
     {
       header: t("profile.sessions.columns.status", "Status"),

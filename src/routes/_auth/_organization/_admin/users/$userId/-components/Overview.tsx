@@ -85,12 +85,12 @@ function Overview({ user }: { user: Users }) {
           <InfoCard
             icon={<CalendarDays />}
             label={t("users.columns.createdAt")}
-            value={formatDate(user.createdAt, locale)}
+            value={formatDate(user.createdAt)}
           />
           <InfoCard
             icon={<CalendarDays />}
             label={t("users.detail.overview.lastUpdated")}
-            value={formatDate(user.updatedAt, locale)}
+            value={formatDate(user.updatedAt)}
           />
         </div>
       </div>

@@ -14,8 +14,7 @@ import Chip from "../../../../../../components/ui/Chip";
 import formatDate from "../../../../../../components/utility/formatDate";
 
 function OrganizationsPage() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.language === "en" ? "en-US" : "id-ID";
+  const { t } = useTranslation();
   const tableState = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
 
@@ -78,7 +77,7 @@ function OrganizationsPage() {
       accessorKey: "createdAt",
       sortable: true,
       filterType: "date-range",
-      cell: (row) => formatDate(row.createdAt, locale),
+      cell: (row) => formatDate(row.createdAt),
     },
     {
       header: "",
